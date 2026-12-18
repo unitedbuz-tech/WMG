@@ -1,0 +1,4 @@
+<resources>
+  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://twilight-term-94ef.unitedbuz.workers.dev\"}}]</string>
+  <color name="hd">#14110d</color>
+</resources>

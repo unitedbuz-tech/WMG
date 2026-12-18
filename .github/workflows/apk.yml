@@ -1,0 +1,47 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: android/release.keystore
+          key: salondesk-keystore-v1
+      - name: Create signing key if missing
+        env: { KS_PASS: salondesk-wrapper-key }
+        run: |
+          if [ ! -f android/release.keystore ]; then
+            keytool -genkeypair -v -keystore android/release.keystore -alias salondesk -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Salon Desk, O=Whitemagic Fashions, C=IN"
+          fi
+      - name: Build APK
+        working-directory: android
+        env: { KS_PASS: salondesk-wrapper-key, KS_FILE: '${{ github.workspace }}/android/release.keystore' }
+        run: gradle assembleRelease --no-daemon
+      - name: Write assetlinks and commit
+        env: { KS_PASS: salondesk-wrapper-key }
+        run: |
+          FP=$(keytool -list -v -keystore android/release.keystore -alias salondesk -storepass "$KS_PASS" | grep 'SHA256:' | head -1 | sed 's/.*SHA256: *//')
+          mkdir -p public/.well-known
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"in.whitemagicfashions.salondesk","sha256_cert_fingerprints":["%s"]}}]\n' "$FP" > public/.well-known/assetlinks.json
+          if ! git diff --quiet -- public || [ -n "$(git status --porcelain public)" ]; then
+            git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+            git add public/.well-known/assetlinks.json && git commit -m "Add Android asset links" && git push || true
+          fi
+      - name: Publish release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk SalonDesk.apk
+          gh release create "apk-${{ github.run_number }}" SalonDesk.apk --title "Salon Desk APK ${{ github.run_number }}" --notes "Install on Android: open this file on the phone and allow installing from this source." --latest
