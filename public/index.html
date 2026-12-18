@@ -1099,7 +1099,8 @@ function viewReviews(){const c=CX(),d=S.rvdate||TODAY,o=RVD(S.salon,d),m=d.slice
  const days=[...Array(14).keys()].map(i=>addD(d,i-13)),mx=Math.max(1,c.revDay,...days.map(x=>RVD(S.salon,x).n));
  const staff=[...STAFF().filter(x=>x.active!==false).map(x=>x.name)],by={};Object.entries(S.reviews[S.salon]||{}).forEach(([k,v])=>{if(k.slice(0,7)===m)Object.entries(v.by||{}).forEach(([n,q])=>by[n]=(by[n]||0)+q)});
  return `<div class="row" style="margin-top:12px"><button class="pill" data-act="rvday" data-n="-1">‹</button><input type="date" id="rvdate" value="${d}" max="${TODAY}" style="flex:1"><button class="pill" data-act="rvday" data-n="1">›</button></div>
-<div class="card" style="text-align:center;margin-top:12px"><div class="mut">⭐ ${d===TODAY?t('rvToday'):t('rvOnDay')}</div><div class="row" style="justify-content:center;gap:22px;margin:6px 0"><button class="btn g" style="width:64px;height:64px;font-size:30px" data-act="rvsub">−</button><div style="font-size:60px;font-weight:800;line-height:1">${o.n}</div><button class="btn" style="width:64px;height:64px;font-size:30px" data-act="rvplus">+</button></div>
+<div class="card" style="text-align:center;margin-top:12px"><div class="mut">⭐ ${d===TODAY?t('rvToday'):t('rvOnDay')}</div><div class="row" style="justify-content:center;gap:22px;margin:6px 0"><button class="btn g" style="width:64px;height:64px;font-size:30px" data-act="rvsub">−</button><div style="font-size:60px;font-weight:800;line-height:1">${o.n}${S.rvp?`<span style="font-size:26px;color:${S.rvp>0?'var(--ok)':'var(--bad)'}"> ${S.rvp>0?'+':''}${S.rvp}</span>`:''}</div><button class="btn" style="width:64px;height:64px;font-size:30px" data-act="rvplus">+</button></div>
+${S.rvp?`<div class="row" style="justify-content:center;gap:10px;margin:6px 0"><button class="btn g" data-act="rvcancel">${t('cancel')}</button><button class="btn" data-act="rvsave">💾 ${t('save')}${S.rvwho?' · '+esc(S.rvwho):''}</button></div><div id="rverr" class="mut" style="color:var(--bad);text-align:center"></div>`:''}
 ${c.revDay?`<div style="height:10px;background:var(--line);border-radius:6px;margin:8px 0"><div style="height:10px;width:${pct}%;background:${pct>=100?'var(--ok)':'linear-gradient(90deg,#a67c2e,#e0c27a)'};border-radius:6px"></div></div><div class="mut">${t('rvDayT')}: ${c.revDay} ${o.n>=c.revDay?'✓':'· '+(c.revDay-o.n)+' '+t('rvToGo')}</div>`:''}</div>
 <label>${t('rvCredit')}</label><div class="chips">${staff.map(n=>`<span class="chip ${S.rvwho===n?'on':''}" data-act="rvwho" data-id="${esc(n)}">${esc(n)}</span>`).join('')||'<span class="mut">—</span>'}</div>
 <div class="kpis" style="margin-top:12px">${kpi(mt,t('rvMonth'))}${kpi(c.revMonth?Math.round(mt/c.revMonth*100)+'%':'—',t('rvMonthT')+(c.revMonth?' '+c.revMonth:''))}${kpi((mt/Math.max(1,dayN)).toFixed(1),t('rvAvg'))}</div>
@@ -1451,10 +1452,12 @@ else if(a==='fmode'){S.fmode=id;render()}else if(a==='payopen'){S.pay2={i:+id,m:
  else if(a==='dsel'){S.dsel=id;render()}
  else if(a==='hsauto'){hsPut(+id,hsAuto(+id));render()}
  else if(a==='hszero'){hsPut(+id,{clients:0,waiting:0,ongoing:0,billed:0});render()}
- else if(a==='rvplus'){rvAdd(S.rvdate||TODAY,1,S.rvwho);render()}
- else if(a==='rvsub'){rvAdd(S.rvdate||TODAY,-1,S.rvwho);render()}
+ else if(a==='rvplus'){S.rvp=(S.rvp||0)+1;render()}
+ else if(a==='rvsub'){S.rvp=(S.rvp||0)-1;render()}
+ else if(a==='rvsave'){const k=S.rvp||0,e=document.getElementById('rverr');if(!k)return;if(!S.rvwho){if(e)e.textContent='Select who gets the credit first';return}for(let i=0;i<Math.abs(k);i++)rvAdd(S.rvdate||TODAY,k>0?1:-1,S.rvwho);S.rvp=0;render()}
+ else if(a==='rvcancel'){S.rvp=0;render()}
  else if(a==='rvwho'){S.rvwho=S.rvwho===id?'':id;render()}
- else if(a==='rvday'){const x=addD(S.rvdate||TODAY,+el.dataset.n);if(x<=TODAY){S.rvdate=x;render()}}
+ else if(a==='rvday'){const x=addD(S.rvdate||TODAY,+el.dataset.n);if(x<=TODAY){S.rvdate=x;S.rvp=0;render()}}
  else if(a==='optog'){const[sid,cid]=id.split(':'),o=SALONS.find(x=>x.id===sid),i=o.parents.indexOf(cid);if(i<0)o.parents.push(cid);else if(o.parents.length>1)o.parents.splice(i,1);save();render()}
  else if(a==='cxt'){cxSet(id,!CX()[id]);render()}
  else if(a==='lsdel'){const[k,i]=id.split(':');S.lists[k].splice(+i,1);if(k==='sources')syncSrc();save();render()}
