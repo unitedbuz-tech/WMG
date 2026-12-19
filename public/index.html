@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b270539';
+const BUILD_ID='6b2706ee';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2795,6 +2795,47 @@ function viewChkSet(){const c=ckCfg();return `<div class="ckwrap">${setBack()}<h
  ${c.areas.map((a,i)=>`<div class="card"><div class="row"><input class="sp" data-cks="an.${i}" value="${esc(a.name)}"><button class="pill" data-act="ck_srm" data-id="${i}" style="color:var(--bad)">${CK.rm===i?'Tap again':'✕'}</button></div><label>Items (one per line)</label><textarea data-cks="ai.${i}" rows="${Math.min(12,a.items.length+2)}">${esc(a.items.map(x=>x.t).join('\n'))}</textarea></div>`).join('')}
  <button class="btn g" data-act="ck_sadd" style="width:100%">＋ Add an area</button><button class="pill" data-act="ck_reset" style="margin-top:12px;color:var(--bad)">${CK.rs?'Tap again to restore the default list':'↺ Restore default list'}</button></div>`}
 const _ckVS=viewSettings;viewSettings=function(){if(S.sub==='chkset')return viewChkSet();return _ckVS.apply(this,arguments)};
+
+/* ================= Staff alerts: checklist due, roster check-in, missed check-out ================= */
+const SA={open:false,seen:{},st:null};
+function saStore(){if(SA.st&&SA.st.date===TODAY)return SA.st;let o=null;try{o=JSON.parse(localStorage.getItem('wm_sa')||'null')}catch(e){}if(!o||o.date!==TODAY)o={date:TODAY,z:{},d:{},mute:0};SA.st=o;return o}
+function saPut(){try{localStorage.setItem('wm_sa',JSON.stringify(SA.st))}catch(e){}}
+function saList(){if(!S.user||!(S.user.role==='owner'||S.user.role==='manager'))return[];const out=[],nm=mins(nowHM()),sv=S.salon;
+ try{mySalons().forEach(x=>{S.salon=x.id;const sid=x.id,nmx=x.name;const cfg=(S.chkcfg&&S.chkcfg[sid])||CK_SEED();
+  if(CX().open!==undefined&&false)return;
+  cfg.slots.filter(s=>s.on).forEach(s=>{const done=(S.chks||[]).some(r=>r.salon===sid&&r.date===TODAY&&r.slot===s.id);if(done)return;const dm=mins(s.due);
+   if(nm>=dm)out.push({key:sid+'|ck|'+s.id+'|c',sid,sn:nmx,sev:'crit',ic:'📋',t:'Checklist not done: '+s.name,s:'Was due at '+fmtT(s.due)+' · '+(nm-dm)+' min late',tab:'chk',slot:s.id,age:nm-dm});
+   else if(dm-nm<=15)out.push({key:sid+'|ck|'+s.id+'|w',sid,sn:nmx,sev:'warn',ic:'📋',t:'Checklist due soon: '+s.name,s:'Due at '+fmtT(s.due)+' · in '+(dm-nm)+' min',tab:'chk',slot:s.id,age:0})});
+  const late=[],soon=[],noout=[];actStaff().forEach(st=>{const f=dayInfo(st.id,TODAY),sh=f.sh;if(!sh||f.c==='O')return;const r=f.r,gr=num(CX().grace),sm=mins(sh[0]),em=mins(sh[1]);
+   if(!r||(!r.in&&!r.st)){if(nm>=sm+gr)late.push({st,min:nm-sm,sh});else if(nm>=sm-10)soon.push({st,sm,sh})}
+   else if(r.in&&!r.out&&nm>=em+30&&f.open)noout.push({st,sh})});
+  const nl=a=>a.slice(0,4).map(z=>z.st.name).join(', ')+(a.length>4?' +'+(a.length-4)+' more':'');
+  if(late.length)out.push({key:sid+'|in|c|'+late.map(z=>z.st.id).join(','),sid,sn:nmx,sev:'crit',ic:'🕘',t:late.length===1?late[0].st.name+' has not checked in':late.length+' staff have not checked in',s:(late.length>1?nl(late)+' · ':'')+'Roster shift '+fmtT(late[0].sh[0])+' · up to '+Math.max(...late.map(z=>z.min))+' min late',tab:'attendance',age:Math.max(...late.map(z=>z.min))});
+  if(soon.length)out.push({key:sid+'|in|w|'+soon.map(z=>z.st.id).join(','),sid,sn:nmx,sev:'warn',ic:'🕘',t:soon.length===1?soon[0].st.name+' shift '+(nm>=soon[0].sm?'has started':'starts soon'):soon.length+' staff shifts '+(nm>=soon[0].sm?'have started':'start soon'),s:'Not checked in yet'+(soon.length>1?' · '+nl(soon):''),tab:'attendance',age:0});
+  if(noout.length)out.push({key:sid+'|out|w|'+noout.map(z=>z.st.id).join(','),sid,sn:nmx,sev:'warn',ic:'🚪',t:noout.length===1?noout[0].st.name+' has not checked out':noout.length+' staff have not checked out',s:(noout.length>1?nl(noout)+' · ':'')+'Shift ended, still shown at work',tab:'attendance',age:0})})}finally{S.salon=sv}
+ const z=saStore();return out.filter(a=>!(z.z[a.key]&&z.z[a.key]>Date.now())&&!z.d[a.key]).sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1)||b.age-a.age)}
+function saPing(a){const z=saStore();if(z.mute)return;
+ try{const ttl=(a.sev==='crit'?'⚠ ':'⏰ ')+a.t,body=(S.user&&mySalons().length>1?a.sn+' · ':'')+a.s;
+  if(window.Notification&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>{if(g&&g.showNotification)g.showNotification(ttl,{body,tag:a.key,renotify:true,vibrate:[200,100,200]});else new Notification(ttl,{body})}).catch(()=>{try{new Notification(ttl,{body})}catch(e){}});else new Notification(ttl,{body})}}catch(e){}}
+function saRefresh(){let box=document.getElementById('sabox');if(!S.user){if(box)box.style.display='none';return}
+ if(!box){box=document.createElement('div');box.id='sabox';document.body.appendChild(box)}
+ const L=saList();if(!L.length||(S.user.role!=='owner'&&S.user.role!=='manager')){box.style.display='none';SA.open=false;return}
+ const fresh=L.filter(a=>!SA.seen[a.key]);fresh.forEach(a=>{SA.seen[a.key]=1;saPing(a)});
+ if(fresh.length&&!saStore().mute){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);const ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=660;o.start();o.stop(ac.currentTime+0.3)}catch(e){}if(fresh.some(a=>a.sev==='crit'))SA.open=true}
+ const crit=L.filter(a=>a.sev==='crit').length,multi=mySalons().length>1;
+ box.style.display='';box.className=crit?'crit':'warn';
+ box.innerHTML=`<button class="sapill" data-act="sa_tog">🔔 ${L.length} ${L2('alert'+(L.length>1?'s':''),'അലേർട്ട്')}</button>${SA.open?`<div class="sasheet"><div class="row"><b class="sp">🔔 ${L2('Staff & checklist alerts','സ്റ്റാഫ് / ചെക്ക്‌ലിസ്റ്റ് അലേർട്ട്')}</b><button class="pill" data-act="sa_tog">✕</button></div>${L.map(a=>`<div class="saitem ${a.sev}"><div class="row"><span style="font-size:20px">${a.ic}</span><div class="sp"><b>${esc(a.t)}</b><div class="mut" style="font-size:12.5px">${multi?'<b>'+esc(a.sn)+'</b> · ':''}${esc(a.s)}</div></div></div><div class="ab"><button class="btn" data-act="sa_go" data-id="${esc(a.key)}">${a.tab==='chk'?L2('Open checklist','ചെക്ക്‌ലിസ്റ്റ് തുറക്കുക'):L2('Open attendance','അറ്റൻഡൻസ് തുറക്കുക')}</button><button class="pill" data-act="sa_snz" data-id="${esc(a.key)}">+15 min</button><button class="pill" data-act="sa_dis" data-id="${esc(a.key)}">✕</button></div></div>`).join('')}<div class="mut" style="font-size:12px;margin-top:8px"><span data-act="sa_mute" style="text-decoration:underline;cursor:pointer">${saStore().mute?L2('🔔 Unmute sound & pop-ups','🔔 ശബ്ദം ഓൺ'):L2('🔕 Mute sound today','🔕 ഇന്ന് ശബ്ദം ഓഫ്')}</span></div></div>`:''}`}
+(function(){const s=document.createElement('style');s.textContent=`#sabox{position:fixed;left:10px;bottom:78px;z-index:9500;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100vw - 20px)}.sapill{border:0;border-radius:22px;padding:10px 16px;font-weight:800;font-size:13.5px;color:#fff;box-shadow:0 4px 16px #0004;cursor:pointer}#sabox.crit .sapill{background:#d92d20;animation:alp2 .9s infinite alternate}#sabox.warn .sapill{background:#d99a00}.sasheet{order:-1;background:#fff;color:#222;border-radius:16px;box-shadow:0 8px 30px #0005;padding:12px;width:min(400px,calc(100vw - 20px));max-height:60vh;overflow:auto}.saitem{border-left:4px solid #d99a00;background:#fffaf0;border-radius:10px;padding:8px 10px;margin-top:8px}.saitem.crit{border-color:#d92d20;background:#fff4f2}.saitem .ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}`;document.head.appendChild(s)})();
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=sa_]');if(!el)return;e.stopPropagation();const a=el.dataset.act,k=el.dataset.id,z=saStore();
+ if(a==='sa_tog'){SA.open=!SA.open}
+ else if(a==='sa_snz'){z.z[k]=Date.now()+15*60000;saPut()}
+ else if(a==='sa_dis'){z.d[k]=1;saPut()}
+ else if(a==='sa_mute'){z.mute=z.mute?0:1;saPut()}
+ else if(a==='sa_go'){const it=saList().find(x=>x.key===k);if(it){SA.open=false;if(S.salon!==it.sid&&(S.user.salons||[]).some(s=>s==='*'||s===it.sid||true)){S.salon=it.sid}S.adm=false;S.tab=it.tab;if(it.tab==='chk'){CK.slot=null;CK.hist=false;try{ckStart(it.slot)}catch(_){}}else{S.atm='today';S.atd=TODAY}render();scrollTo(0,0)}return}
+ saRefresh()},true);
+{const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{saRefresh()}catch(e){}return r}}
+setInterval(()=>{try{if(S.user)saRefresh()}catch(e){}},30000);
+document.addEventListener('click',()=>{try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}},{once:true});
 
 </script>
 </body>
