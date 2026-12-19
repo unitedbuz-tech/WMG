@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b270de5';
+const BUILD_ID='6b270f17';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2345,7 +2345,7 @@ function dbBanners(){const L=ST.banners.filter(b=>b.active).sort((a,b)=>num(a.so
 function dbInner(b){return (b.noad?'':`<span class="dbl">${esc(ST.settings.ad_label||'Sponsored')}</span>`)+(b.title?`<div class="dbh">${esc(b.title)}</div>`:'')+(b.subtitle?`<div class="dbs">${esc(b.subtitle)}</div>`:'')}
 function dbAd(){if(!ST.loaded&&!ST.dbDone&&!dbLoading){dbLoading=true;ST.dbDone=true;(async()=>{await 0;try{if(CLOUD){ST.banners=(await stRest('store_banners?select=*&order=sort,created_at'))||[];const s=await stRest('store_settings?id=eq.1&select=*');if(s&&s[0])Object.assign(ST.settings,s[0])}else stLocalLoad()}catch(e){}dbLoading=false;if(S.tab==='dash')render()})()}
  const B=dbBanners(),b=B[dbIdx%B.length],canS=can('tab_store');
- return `<div class="dbad${b.image_url?' dbimg':''}" id="dbad" style="${stBanStyle(b)};color:${b.image_url?'#fff':esc(b.fg||'#ecd194')}">${stBanShade(b)}${isSuper()?'<button class="dbed" data-act="st_banedit">✎ Banners</button>':''}<div class="dbt" ${b.id?`data-act="tab" data-id="store"`:''}>${dbInner(b)}</div>${canS?`<button class="dbb" data-act="tab" data-id="store">🛍 Store <span>›</span></button>`:''}</div>`}
+ return `<div class="dbad${b.image_url?' dbimg':''}" id="dbad" style="${stBanStyle(b)};color:${b.image_url?'#fff':esc(b.fg||'#ecd194')}">${stBanShade(b)}<div class="dbt" ${b.id?`data-act="tab" data-id="store"`:''}>${dbInner(b)}</div>${canS?`<button class="dbb" data-act="tab" data-id="store">🛍 Store <span>›</span></button>`:''}</div>`}
 setInterval(()=>{try{if(S.tab!=='dash')return;const B=dbBanners();if(B.length<2)return;dbIdx++;const e=document.getElementById('dbad');if(!e)return;const b=B[dbIdx%B.length];e.setAttribute('style',stBanStyle(b)+';color:'+(b.image_url?'#fff':(b.fg||'#ecd194')));e.classList.toggle('dbimg',!!b.image_url);const sh=e.firstElementChild&&e.firstElementChild.className!=='dbt'?e.firstElementChild:null;if(sh)sh.remove();if(b.image_url&&(b.title||b.subtitle))e.insertAdjacentHTML('afterbegin',stBanShade(b));e.querySelector('.dbt').innerHTML=dbInner(b)}catch(e){}},6000);
 
 setInterval(()=>{try{if(S.user&&S.tab==='store'&&ST.page==='orders'&&!document.hidden&&ST.orders.some(o=>o.status==='dispatched'))render()}catch(e){}},30000);
@@ -2994,8 +2994,6 @@ function stBanPick(el){const f=el.files&&el.files[0];if(!f||el._h===f)return;el.
  h=h.replace(/<label class="pill" style="cursor:pointer;margin:0">📷 Choose image/,`<label class="btn" style="cursor:pointer;margin:0;text-transform:none;letter-spacing:0;color:#fff;font-size:15px;padding:12px 18px">📷 ${got?'Change image':'Choose image'}`);
  if(got)h=h.replace('<div class="row" style="gap:8px;margin-top:6px">',`<div style="background:#e6f7ee;color:#0d6b3a;border:1px solid #9fd8b8;border-radius:10px;padding:9px 12px;margin-top:8px;font-weight:700">✓ Image added${ST.bName?' — '+esc(ST.bName):''}. Now press Save.</div><div class="row" style="gap:8px;margin-top:6px">`);
  return h+`<div style="height:84px"></div><div class="stsav"><button class="btn g" data-act="st_bcancel" style="flex:1">Cancel</button><button class="btn" data-act="st_bsave" style="flex:2">${got?'✓ Save banner':'Save banner'}</button></div>`}}
-/* dashboard banner: quick edit shortcut for the admin */
-document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-act=st_banedit]');if(!x)return;e.stopPropagation();S.tab='settings';S.sub='storeadm';ST.adm='banners';ST.bedit=null;render()},true);
 (function(){const c=document.createElement('style');c.textContent=`
 .stct{margin:14px 0 4px}.stctg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}@media(min-width:640px){.stctg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.stctg{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .stctt{border-radius:16px;padding:12px 11px 10px;display:flex;flex-direction:column;gap:8px;cursor:pointer;border:1px solid rgba(0,0,0,.06);box-shadow:0 3px 10px rgba(20,17,13,.07);transition:transform .15s}.stctt:active{transform:scale(.98)}.stctt b{font-size:14px;line-height:1.2;color:#1b1307;min-height:34px}
