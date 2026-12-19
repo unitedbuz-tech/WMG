@@ -764,7 +764,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  else if(a==='qbpay'){q.pay=id;R2()}
  else if(a==='qbmgr'){q.mgr=q.mgr===id?'':id;R2()}else if(a==='qbpo'){q.pOpen=id==='1';if(id!=='1'){q.sold=[];q.other=''}R2()}
  else if(a==='qbsave')qbSave(id==='1');else return;e.stopImmediatePropagation()},true);
-document.addEventListener('input',e=>{const d=e.target.dataset||{};if(d.qb!==undefined){if(!S.qb)S.qb=QB0();S.qb[d.qb]=e.target.value;if(d.qb==='q'){const el=document.getElementById('qbsv');if(el)el.innerHTML=qbChips()}else qbUpd();e.stopImmediatePropagation()}
+document.addEventListener('input',e=>{const d=e.target.dataset||{};if(d.qb!==undefined){if(!S.qb)S.qb=QB0();S.qb[d.qb]=e.target.value;if(d.qb==='phone'&&typeof cdAuto==='function')cdAuto('qb');if(d.qb==='q'){const el=document.getElementById('qbsv');if(el)el.innerHTML=qbChips()}else qbUpd();e.stopImmediatePropagation()}
  else if(d.qbp!==undefined){S.qb.lines[+d.qbp].price=num(e.target.value);qbUpd();e.stopImmediatePropagation()}},true);
 /* ---------- thermal printer ---------- */
 const PRN_DEF={mode:'browser',w:58,cpl:32,copies:1,auto:false,cut:true,drawer:false,feed:3,big:true,addr:true,phone:true,gst:true,tax:true,sty:false,rev:false,extra:'',btsvc:''};
@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b270312';
+const BUILD_ID='6b27043f';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2598,7 +2598,7 @@ function cdRcLines(r,n,P,two,wrapT){if(!r.card)return;const c=cdById(r.card.id);
 
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act=cardapply],[data-act=cardx]');if(!el)return;e.stopPropagation();e.preventDefault();
  const a=el.dataset.act,parts=String(el.dataset.id||'').split(':'),mode=parts[0],qb=mode==='qb',o=qb?S.qb:(S.edit&&S.edit.draft);if(!o)return;
- if(a==='cardx'){o.card=null;o.cardno='';o.cardUse='';o.cardmsg='';const y=scrollY;render();scrollTo(0,y);return}
+ if(a==='cardx'){o.card=null;o.cardAuto=false;o.cardno='';o.cardUse='';o.cardmsg='';const y=scrollY;render();scrollTo(0,y);return}
  const typed=parts[1]||o.cardno||(document.querySelector(qb?'[data-qb=cardno]':'[data-f=cardno]')||{}).value,card=cdFind(typed);
  if(!card){o.cardmsg='Card not found in this outlet';const y=scrollY;render();scrollTo(0,y);return}
  const st=cdState(card);if(st!=='active'){o.cardmsg='This card is '+st+(st==='expired'?' (valid till '+cdDate(card.exp)+')':'');const y=scrollY;render();scrollTo(0,y);return}
@@ -2692,6 +2692,14 @@ function cdOfferShow(d){const old=document.getElementById('cdoffer');if(old)old.
 function toastCard(c){try{stToast('Card issued: '+cdFmt(c.no))}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=cd_set]');if(!b)return;e.stopPropagation();S.tab='settings';S.more=S.sub='cardset';render()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=cd_ask]');if(!b)return;e.stopPropagation();const P=cpEdit();P.noask=!P.noask;save();render()},true);
+
+/* ---------- auto-apply card when the phone number matches ---------- */
+function cdAuto(f){setTimeout(()=>{const qb=f==='qb',o=qb?S.qb:(S.edit&&S.edit.draft);if(!o)return;const ph0=(o.phone||'').replace(/\D/g,'');let ch=false;
+  if(/^\d{10}$/.test(ph0)){const L=cdOfPhone(ph0);if(L.length&&(!o.card||o.cardAuto&&o.card.id!==L[0].id)){const k=L.find(x=>x.kind==='pre')||L[0];o.card=cdRef(k);o.cardAuto=true;o.cardUse='';o.cardmsg='';ch=true}else if(!L.length&&o.card&&o.cardAuto){o.card=null;o.cardAuto=false;o.cardUse='';ch=true}}
+  else if(o.card&&o.cardAuto){o.card=null;o.cardAuto=false;o.cardUse='';ch=true}
+  if(!ch)return;const b=document.getElementById('cdblock');if(b){const tmp=document.createElement('div');tmp.innerHTML=cdBlock(o,f);b.replaceWith(tmp.firstElementChild)}
+  try{qb?qbUpd():updBill()}catch(x){}},0)}
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.f==='phone')cdAuto('ed')},true);
 
 </script>
 </body>
