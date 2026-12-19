@@ -1755,8 +1755,8 @@ const CL=!CLOUD?null:(()=>{
   const rej=[],is4=e=>/^4\d\d /.test(e.message||''),done=x=>{if(x.deleted)snap.delete(x.id);else snap.set(x.id,{h:cur.get(x.id).h,salon:x.salon,kind:x.kind})},P=b=>rest('docs?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:b});
   for(let i=0;i<up.length;i+=100){const b=up.slice(i,i+100);try{await P(b);b.forEach(done)}catch(e){if(!is4(e))throw e;for(const x of b){try{await P([x]);done(x)}catch(e2){if(!is4(e2))throw e2;rej.push((salonName(x.salon)||x.salon)+': '+e2.message);done(x)}}}}
   S.syncRej=rej.length?rej:null;
-  const sr=[];SALONS.forEach(z=>CLSETK.forEach(k=>{const v=S[k]&&S[k][z.id];if(v===undefined)return;const h=JSON.stringify(v);if(ssnap.get(z.id+'|'+k)!==h)sr.push({salon:z.id,key:k,data:v,h})}));
-  if(sr.length){await rest('settings?on_conflict=salon,key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:sr.map(x=>({salon:x.salon,key:x.key,data:x.data}))});sr.forEach(x=>ssnap.set(x.salon+'|'+x.key,x.h))}
+  const sr=[],okS=isGO()?null:new Set(mySalons().map(x=>x.id||x));SALONS.forEach(z=>okS&&!okS.has(z.id)?0:CLSETK.forEach(k=>{const v=S[k]&&S[k][z.id];if(v===undefined)return;const h=JSON.stringify(v);if(ssnap.get(z.id+'|'+k)!==h)sr.push({salon:z.id,key:k,data:v,h})}));
+  if(sr.length){const PS=b=>rest('settings?on_conflict=salon,key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:b.map(x=>({salon:x.salon,key:x.key,data:x.data}))});try{await PS(sr);sr.forEach(x=>ssnap.set(x.salon+'|'+x.key,x.h))}catch(e){if(!is4(e))throw e;for(const x of sr){try{await PS([x]);ssnap.set(x.salon+'|'+x.key,x.h)}catch(e2){if(!is4(e2))throw e2;rej.push((salonName(x.salon)||x.salon)+' settings: '+e2.message);ssnap.set(x.salon+'|'+x.key,x.h)}}}S.syncRej=rej.length?rej:null}
   if(isGO()){const j=JSON.stringify(orgData());if(j!==osnap){await rest('org_config?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{id:1,data:orgData()}});osnap=j}}
   if(isGO()){const j2=JSON.stringify([S.cat.items,S.cat.cats]);if(j2!==csnap){S.cat.v=Date.now();await rest('org_config?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{id:2,data:S.cat}});csnap=j2}}
   if(S.syncRej)badge('⚠ '+S.syncRej.length+' '+T2('entries not saved — ','എൻട്രികൾ സേവ് ആയില്ല — ')+S.syncRej[0],true);else badge('● '+T2('synced','സിങ്ക് ആയി'))}catch(e){fail(e)}finally{busy=false;if(pend){pend=false;dirty()}}}
@@ -1917,7 +1917,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b26b264';
+const BUILD_ID='6b26b2d5';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
