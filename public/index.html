@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b27043f';
+const BUILD_ID='6b270456';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2570,7 +2570,7 @@ const cdRef=c=>({id:c.id,no:c.no,kind:c.kind,pct:c.pct,plan:c.plan});
 .ccard>*{position:relative}.ccard .cb{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.35)}.ccard .cp{font-size:12px;font-weight:700;opacity:.95}
 .ccard .cc{width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#f6e3a1,#b98d2c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .ccard .cn{font-size:21px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.4)}.ccard .cl{font-size:9.5px;opacity:.8;letter-spacing:.1em;text-transform:uppercase}.ccard .cv{font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.ccard.dead{filter:grayscale(.85) brightness(.9)}.ccard.sm{padding:9px 11px;border-radius:12px;box-shadow:0 4px 12px rgba(20,17,13,.2)}.ccard.sm .cn{font-size:13px}.ccard.sm .cc{width:26px;height:19px}.ccard.sm .cb{font-size:10px}.ccard.sm .cv{font-size:10px}.ccard.sm .cl{font-size:7.5px}.ccard.sm .cp{font-size:10px}`;document.head.appendChild(s)})();(function(){const s=document.createElement('style');s.textContent="nav [data-id=cards]::before{content:'💳'}";document.head.appendChild(s)})();
+.ccard.dead{filter:grayscale(.85) brightness(.9)}.ccard.sm{padding:9px 11px;border-radius:12px;box-shadow:0 4px 12px rgba(20,17,13,.2)}.ccard.sm .cn{font-size:13px}.ccard.sm .cc{width:26px;height:19px}.ccard.sm .cb{font-size:10px}.ccard.sm .cv{font-size:10px}.ccard.sm .cl{font-size:7.5px}.ccard.sm .cp{font-size:10px}`;document.head.appendChild(s)})();(function(){const s=document.createElement('style');s.textContent='.cdwrap{grid-column:1/-1;width:100%;max-width:640px;margin:0 auto}.cdwrap .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}.cdwrap .ccard{margin:0 auto}';document.head.appendChild(s)})();(function(){const s=document.createElement('style');s.textContent="nav [data-id=cards]::before{content:'💳'}";document.head.appendChild(s)})();
 function cdVisual(c,sm){const ok=cdOk(c),pre=c.kind==='pre',cf=CFG();return `<div class="ccard${sm?' sm':''}${ok?'':' dead'}" style="background:linear-gradient(135deg,${c.c1||'#1a1510'},${c.c2||'#6b5a3a'})"><div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="cb">${esc(cf.brand||'Salon')}</span><span class="cp">${esc(c.plan)}${ok?'':' · '+cdState(c).toUpperCase()}</span></div><div class="cc"></div><div><div class="cn">${cdFmt(c.no)}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:${sm?4:8}px"><div><div class="cl">Member</div><div class="cv">${esc(c.name||'')}</div></div><div style="text-align:center"><div class="cl">Valid thru</div><div class="cv">${cdThru(c.exp)}</div></div><div style="text-align:right"><div class="cl">${pre?'Balance':'Benefit'}</div><div class="cv">${pre?inr(c.bal):c.pct+'% OFF'}</div></div></div></div></div>`}
 
 /* ---------- billing glue (shared by Quick bill and appointment bill) ---------- */
@@ -2608,7 +2608,8 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 /* ---------- screens ---------- */
 const CD={tab:'list',q:'',f:'all',sel:'',plan:'disc',sname:'',sphone:'',spay:'',msg:'',done:null};
 const cdMgr=()=>can('cards_manage');
-function viewCards(){if(!(can('cards_sell')||can('cards_manage')))return `${setBack()}<p class="mut">Not allowed.</p>`;
+function viewCards(){return `<div class="cdwrap">${viewCards0()}</div>`}
+function viewCards0(){if(!(can('cards_sell')||can('cards_manage')))return `${setBack()}<p class="mut">Not allowed.</p>`;
  const back=S.tab==='cards'&&CD.tab==='list'?'':CD.tab==='list'?setBack():`<button class="pill" data-act="cd_tab" data-id="list" style="margin-top:12px">‹ Cards</button>`;
  if(CD.tab==='sell')return back+cdSell();if(CD.tab==='plans'&&cdMgr())return back+cdPlans();if(CD.tab==='one'&&cdById(CD.sel))return back+cdOne(cdById(CD.sel));
  const L=cdAll(),act=L.filter(cdOk),liab=act.filter(c=>c.kind==='pre').reduce((a,c)=>a+num(c.bal),0),mon=TODAY.slice(0,7),sold=L.filter(c=>(c.issued||'').slice(0,7)===mon).reduce((a,c)=>a+num(c.price),0);
@@ -2666,7 +2667,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 const _cdRd=rptData;rptData=function(id){if(id!=='cards')return _cdRd.apply(this,arguments);const SS=scopeSalons().map(s=>s.id),o={head:['Card no','Type','Plan','Holder','Phone','Sold on','Sold by','Paid via','Price','Service value','Balance','Valid till','Status','Times used','Outlet'],rows:[]};
  (S.cards||[]).filter(c=>SS.includes(c.salon)&&(c.issued||'').slice(0,10)>=S.rfrom&&(c.issued||'').slice(0,10)<=S.rto).forEach(c=>o.rows.push([c.no,c.kind==='pre'?'Prepaid':'Privilege',c.plan,c.name,c.phone,(c.issued||'').slice(0,10),c.by||'',c.pay||'',c.price,c.kind==='pre'?c.value:'',c.kind==='pre'?c.bal:'',c.exp,cdState(c),(c.uses||[]).length,salonName(c.salon)]));return o};
 if(!RPTS.some(r=>r[0]==='cards'))RPTS.push(['cards','Membership cards (sales & balance)']);
-const _cdVS=viewSettings;viewSettings=function(){if(S.sub==='cardset'){if(!can('cards_manage'))return `${setBack()}<p class="mut">Only the owner can change membership settings.</p>`;CD.tab='plans';return `${setBack()}${cdPlans()}`}if(S.sub==='cards'){if(CD.tab==='plans')CD.tab='list';return viewCards()}return _cdVS.apply(this,arguments)};
+const _cdVS=viewSettings;viewSettings=function(){if(S.sub==='cardset'){if(!can('cards_manage'))return `${setBack()}<p class="mut">Only the owner can change membership settings.</p>`;CD.tab='plans';return `<div class="cdwrap">${setBack()}${cdPlans()}</div>`}if(S.sub==='cards'){if(CD.tab==='plans')CD.tab='list';return viewCards()}return _cdVS.apply(this,arguments)};
 
 /* ---------- main-menu tab + offer at completion ---------- */
 function cdPlanList(){const P=cpl();return [{k:'disc',name:P.disc.name,pay:P.disc.price,pct:P.disc.pct,months:P.disc.months,excl:P.disc.excl||[],c1:'#1a1510',c2:'#6b5a3a',kind:'disc'}].concat(P.tiers.map(x=>({k:x.id,name:x.name,pay:x.pay,value:x.value,months:x.months,excl:x.excl||[],c1:x.c1,c2:x.c2,kind:'pre'})))}
