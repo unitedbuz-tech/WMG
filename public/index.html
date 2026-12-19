@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b270a80';
+const BUILD_ID='6b270c52';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2949,6 +2949,18 @@ const _stVS1=viewStoreShop;viewStoreShop=function(){let h=_stVS1();const n=stDea
  if(n){const i=h.indexOf('data-act="st_cat" data-id="All"');if(i>0){const j=h.lastIndexOf('<span',i);h=h.slice(0,j)+`<span class="chip ${ST.cat==='__deals'?'on':''}" data-act="st_cat" data-id="__deals" style="white-space:nowrap;${ST.cat==='__deals'?'':'background:#fff1ef;border-color:#f1b9b2;color:#d92d20;font-weight:800'}">🔥 Today's Deals · ${n}</span>`+h.slice(j)}}
  return h};
 {const _f=stFiltered;stFiltered=function(){if(ST.cat!=='__deals')return _f();const c=ST.cat;ST.cat='All';let L;try{L=_f()}finally{ST.cat=c}return L.filter(p=>stDeal(p)).sort((a,b)=>stDeal(b).pct-stDeal(a).pct)}}
+
+/* ===== Amazon-style: Shop by category tiles + furniture & equipment showcase ===== */
+const ST_CATBG={'Pins & Accessories':'#e8f0ff','Hair Colour':'#ffe9e0','Shampoo & Conditioner':'#e2f6f0','Treatments & Spa':'#f3e8ff','Skin & Facial':'#fff3d6','Waxing & Threading':'#ffe8ee','Tools & Appliances':'#e6eefc','Disposables & Hygiene':'#e8f7e4','Nails':'#ffe6f4','Furniture & Equipment':'#fdebc8'};
+function stCatTiles(){const n={};ST.products.filter(p=>p.active).forEach(p=>n[p.category]=(n[p.category]||0)+1);
+ const L=ST_CATS.filter(c=>n[c[0]]).sort((a,b)=>(a[0]==='Furniture & Equipment'?-1:0)-(b[0]==='Furniture & Equipment'?-1:0));if(!L.length)return '';
+ return `<div class="stct"><div class="row" style="align-items:center"><b class="sp" style="font-size:17px">Shop by category</b></div><div class="stctg">${L.map(c=>`<div class="stctt" data-act="st_cat" data-id="${esc(c[0])}" style="background:${ST_CATBG[c[0]]||'#f4efe6'}"><span class="stcti">${c[1]}</span><b>${esc(c[0])}</b><span class="mut">${n[c[0]]} items</span></div>`).join('')}</div></div>`}
+function stFurnRow(){const L=ST.products.filter(p=>p.active&&p.stock>0&&p.category==='Furniture & Equipment').slice(0,10);if(L.length<3)return '';
+ return `<div class="stfl"><div class="row" style="align-items:center"><b class="sp" style="font-size:17px">🪑 Salon furniture &amp; equipment <span class="chip" data-act="st_cat" data-id="Furniture &amp; Equipment" style="margin-left:6px;font-size:12px">See all ›</span></b></div><div class="mut" style="font-size:12.5px">Shampoo / backwash units, styling chairs, trolleys, mirrors, reception furniture</div><div class="stfr">${L.map(p=>`<div class="stfc">${stCard(p)}</div>`).join('')}</div></div>`}
+{const _v=viewStoreShop;viewStoreShop=function(){let h=_v();if(ST.cat!=='All'||ST.brand!=='All'||(ST.q||'').trim())return h;
+ const i=h.indexOf('<div class="note" style="margin:6px 0">');let j=i>0?h.indexOf('</div>',i)+6:-1;if(j>0)h=h.slice(0,j)+stCatTiles()+h.slice(j);
+ const k=h.indexOf('<input id="stq"');if(k>0)h=h.slice(0,k)+stFurnRow()+h.slice(k);return h}}
+(function(){const c=document.createElement('style');c.textContent=`.stct{margin:12px 0 4px}.stctg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}@media(min-width:640px){.stctg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:960px){.stctg{grid-template-columns:repeat(5,minmax(0,1fr))}}.stctt{border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-height:96px;border:1px solid var(--line)}.stctt b{font-size:13.5px;line-height:1.2;color:#1b1307}.stctt .mut{font-size:11.5px}.stcti{font-size:30px;line-height:1}`;document.head.appendChild(c)})();
 
 </script>
 </body>
