@@ -1915,7 +1915,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b26ac34';
+const BUILD_ID='6b26ae4d';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -1942,12 +1942,12 @@ const ST_IMGC=new Map();
 function stImg(p){const key=(p.id||p.sku||p.name)+'|'+p.name+'|'+(p.swatch||'');if(ST_IMGC.has(key))return ST_IMGC.get(key);
  const h=stHue(['Salon Furniture','Generic'].includes(p.brand)?p.name:(p.brand||p.name)),k=stKind(p),bc=`hsl(${h} 52% 40%)`,dk=`hsl(${h} 45% 20%)`,lt=`hsl(${h} 60% 90%)`,
   sw=p.swatch||stShade(p.name)||`hsl(${(h+30)%360} 60% 55%)`,ab=String(p.brand||'').replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase()||'SD',
-  shade=(String(p.name).match(/(\d{1,2}\.\d)/)||[])[1]||'',w1=String(p.name||'').split(' ')[0].slice(0,9).replace(/[<>&"]/g,'');
+  shade=(String(p.name).match(/\s(UL-[A-Z]{2}|\d{1,2}(?:[.\/-]\d{1,3}|[A-Z]{1,3}\+?)?)(?:\s|$)/)||[])[1]||'',w1=String(p.name||'').split(' ')[0].slice(0,9).replace(/[<>&"]/g,'');
  const T=(x,y,s,t,f,wt)=>`<text x="${x}" y="${y}" font-family="Arial,Helvetica,sans-serif" font-size="${s}" font-weight="${wt||700}" text-anchor="middle" fill="${f||'#222'}">${t}</text>`;
  const lab=(x,y,w,hh)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="#fff" opacity=".95"/>`+T(x+w/2,y+hh/2-1,9,ab,bc)+T(x+w/2,y+hh/2+9,6.5,w1,'#444',600);
  let g='';
  switch(k){
- case 'tube':g=`<path d="M60 112 Q92 98 90 56" stroke="${sw}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".95"/><path d="M92 40 q8 18 -2 34" stroke="${sw}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".95" transform="translate(0,-6)"/><path d="M34 22 L72 22 L68 98 L38 98Z" fill="${bc}"/><rect x="38" y="98" width="30" height="7" rx="1" fill="${dk}"/><rect x="42" y="8" width="22" height="16" rx="3" fill="${dk}"/><rect x="38" y="40" width="30" height="40" rx="3" fill="#fff" opacity=".95"/>${T(53,52,8,ab,bc)}${T(53,69,13,shade||'•',sw)}<rect x="42" y="74" width="22" height="3.5" rx="1.5" fill="${sw}"/>`;break;
+ case 'tube':g=`<path d="M60 112 Q92 98 90 56" stroke="${sw}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".95"/><path d="M92 40 q8 18 -2 34" stroke="${sw}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".95" transform="translate(0,-6)"/><path d="M34 22 L72 22 L68 98 L38 98Z" fill="${bc}"/><rect x="38" y="98" width="30" height="7" rx="1" fill="${dk}"/><rect x="42" y="8" width="22" height="16" rx="3" fill="${dk}"/><rect x="38" y="40" width="30" height="40" rx="3" fill="#fff" opacity=".95"/>${T(53,52,8,ab,bc)}${T(53,69,shade.length>4?11:13,shade||'•','#222')}<rect x="42" y="74" width="22" height="3.5" rx="1.5" fill="${sw}"/>`;break;
  case 'bottle':g=`<rect x="58" y="6" width="6" height="14" fill="${dk}"/><rect x="50" y="6" width="22" height="5" rx="2" fill="${dk}"/><rect x="52" y="18" width="18" height="12" rx="3" fill="${dk}"/><rect x="40" y="28" width="42" height="76" rx="10" fill="${bc}"/><rect x="45" y="34" width="5" height="62" rx="2.5" fill="#fff" opacity=".25"/>${lab(46,52,30,32)}`;break;
  case 'jar':g=`<rect x="26" y="34" width="68" height="14" rx="5" fill="${dk}"/><rect x="30" y="46" width="60" height="50" rx="9" fill="${bc}"/><rect x="35" y="52" width="5" height="38" rx="2.5" fill="#fff" opacity=".25"/>${lab(42,58,38,28)}`;break;
  case 'can':g=`<rect x="54" y="6" width="12" height="10" rx="2" fill="${dk}"/><path d="M40 30 Q60 10 80 30Z" fill="${dk}"/><rect x="40" y="28" width="40" height="76" rx="6" fill="${bc}"/><rect x="45" y="34" width="4" height="62" rx="2" fill="#fff" opacity=".25"/>${lab(46,52,28,32)}`;break;
@@ -1991,28 +1991,44 @@ const ST_SAMPLE=[
 ['Disposables & Hygiene',[['Generic','Nitrile gloves','box of 100',480],['Generic','Disposable salon towels','pack of 50',420],['Generic','Neck strips','pack of 100',120],['Generic','Cutting capes (disposable)','pack of 50',350],['Generic','Cotton rolls 500 g','pack',190],['Generic','Tissue paper rolls','pack of 12',340],['Generic','Surface disinfectant 5 L','can',690],['Generic','Hand sanitiser 5 L','can',840],['Generic','Barber sanitising spray 500 ml','bottle',260],['Generic','Disposable shower caps','pack of 100',160],['Generic','Face masks (3-ply)','box of 50',90]]],
 ['Nails',[['OPI','Gel polish 15 ml (all shades)','bottle',1450],['OPI','Nail lacquer 15 ml','bottle',980],['Gelish','Soak-off gel polish 15 ml','bottle',1500],['Generic','UV/LED nail lamp 48 W','pc',1700],['Generic','Acetone remover 1 L','bottle',290],['Generic','Nail files / buffers','pack of 50',160],['Generic','Cuticle oil 15 ml','bottle',120],['Generic','Nail art brush set','set',260]]],
 ];
-/* ---- hair colour: many brands, many shades (swatch colour is computed from the shade number) ---- */
-const ST_LVN={1:'Black',2:'Darkest Brown',3:'Dark Brown',4:'Brown',5:'Light Brown',6:'Dark Blonde',7:'Blonde',8:'Light Blonde',9:'Very Light Blonde',10:'Lightest Blonde'};
-const ST_TNN={0:'Natural',1:'Ash',2:'Violet',3:'Golden',4:'Copper',5:'Mahogany',6:'Red'};
+/* ---- hair colour: brand-specific shade codes (L'Oréal 6.34, Wella 6/34, Igora 6-88, Matrix 6NA ...); swatch computed from code ---- */
+const ST_LVN={0:'',1:'Black',2:'Darkest Brown',3:'Dark Brown',4:'Brown',5:'Light Brown',6:'Dark Blonde',7:'Blonde',8:'Light Blonde',9:'Very Light Blonde',10:'Lightest Blonde',11:'High-Lift Blonde',12:'Ultra Blonde'};
+const ST_TH={nat:['Natural','#7d7468',.0],ash:['Ash','#8a9099',.32],vio:['Violet','#7a4f8f',.34],gold:['Gold','#d9a437',.4],cop:['Copper','#b5622e',.45],mah:['Mahogany','#7a2f2c',.45],red:['Red','#b0262a',.5],mat:['Matte','#6f7d58',.3],moc:['Mocha','#7a5a46',.4],pearl:['Pearl','#b9b4c7',.38],beige:['Beige','#b8a58c',.32],brown:['Chocolate','#5b3a29',.38]};
+const ST_TM={
+ lor:{0:'nat',1:'ash',2:'vio',3:'gold',4:'cop',5:'mah',6:'red',7:'mat',8:'moc'},
+ wel:{0:'nat',1:'ash',2:'mat',3:'gold',4:'red',5:'mah',6:'vio',7:'brown',8:'pearl'},
+ igo:{0:'nat',1:'ash',2:'mat',3:'gold',4:'beige',5:'gold',6:'brown',7:'cop',8:'red',9:'vio'},
+ std:{0:'nat',1:'ash',2:'vio',3:'gold',4:'cop',5:'mah',6:'red',7:'mat',8:'moc'},
+ mtx:{N:'nat',A:'ash',V:'vio',C:'cop',G:'gold',R:'red',M:'moc',P:'pearl',B:'brown',W:'gold'}};
+function stParseShade(code,map){const M=ST_TM[map];let L=0,tones=[],m;
+ if((m=code.match(/^UL-([A-Z]+)$/))){L=11;tones=m[1].split('').map(x=>M[x]||'nat')}
+ else if((m=code.match(/^(\d{1,2})([A-Z]{1,3})\+?$/))){L=+m[1];tones=m[2].split('').map(x=>M[x]||'nat')}
+ else if((m=code.match(/^(\d{1,2})(?:[.\/-](\d{1,3}))?$/))){L=+m[1];tones=(m[2]||'0').split('').map(x=>M[+x]||'nat')}
+ return{L,tones}}
+function stShadeInfo(code,map){const{L,tones}=stParseShade(code,map);let c=L>0?ST_LV[Math.min(10,L)]:'#cfc6bc';const w=[1,.55,.3];
+ tones.forEach((t,i)=>{const h=ST_TH[t];if(!h)return;c=stMix(c,h[1],L===0?Math.min(.85,.5+i*.2):Math.min(.75,h[2]*w[i]*(L>=8?1.5:1)))});
+ let nm=(ST_LVN[L]||'');const tn=[];tones.forEach((t,i)=>{const lab=ST_TH[t]&&ST_TH[t][0];if(lab&&lab!=='Natural'&&!(i>0&&tones[i-1]===t))tn.push(lab);});
+ const dbl=tones.length>1&&tones.every(t=>t===tones[0])&&tones[0]!=='nat';
+ nm=(dbl?'Intense ':'')+(tn.length?tn.join(' '):'')+(tn.length&&nm?' ':'')+nm;if(L===0&&!nm)nm='Special Mix';else if(L===0)nm='Special Mix '+nm;
+ return{swatch:c,name:nm.trim()}}
 const ST_HC=[
-['L\'Oréal Professionnel','Majirel',580,'50 g tube',['3.0','4.0','5.0','6.0','7.0','8.0','9.0','10.1']],
-['L\'Oréal Professionnel','Inoa',880,'60 g tube',['4.0','5.0','6.0','7.0']],
-['Wella Professionals','Koleston Perfect',480,'60 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.3','6.3','7.3','6.4']],
-['Schwarzkopf Professional','Igora Royal',560,'60 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.5','6.6','7.1','8.1']],
-['Matrix','SoColor',420,'90 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.3','6.4','7.1','4.5']],
-['Indola','Profession Permanent',400,'60 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.3','6.3','7.1','6.6']],
-['Revlon Professional','Revlonissimo Colorsmetique',380,'60 ml tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.4','6.6','7.3','5.5']],
-['Goldwell','Topchic',600,'60 ml tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','6.3','7.1','5.5','6.6']],
-['Keune','Tinta Color',450,'60 ml tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.3','6.4','7.1','4.5']],
-['Alfaparf Milano','Evolution of the Color',520,'60 ml tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','6.3','7.1','5.6','6.4']],
-['Streax Professional','Creme Hair Colour',260,'60 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','4.5','5.3','6.6']],
-['Godrej Professional','Expert Rich Creme',190,'50 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','4.5','5.6']],
-['Bblunt','Salon Secret Colour',350,'100 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','4.5','6.6']],
-['Lakmé Salon','Absolute Permanent',300,'60 g tube',['1.0','3.0','4.0','5.0','6.0','7.0','5.3','4.5']]
+['L\'Oréal Professionnel','Majirel',580,'50 g tube','lor',['3','4','5','5.0','5.1','5.3','5.4','5.5','5.6','6.0','6.1','6.3','6.34','6.4','6.45','6.46','6.64','6.8','7.0','7.1','7.11','7.13','7.23','7.3','7.31','7.35','7.4','7.43','7.44','7.45','7.8','8.0','8.04','8.1','8.11','8.13','8.21','8.3','8.31','8.34','8.43','9.03','9.1','9.11','9.12','9.13','9.22','9.3','9.31','10','10.12','10.21','10.31']],
+['L\'Oréal Professionnel','Inoa',880,'60 g tube','lor',['3','4','5','6','7','8','5.3','6.3','7.3','6.45','7.43','8.1']],
+['Wella Professionals','Koleston Perfect',480,'60 g tube','wel',['0/00','0/11','0/28','0/30','0/33','0/44','0/65','0/66','2/0','2/8','3/0','4/0','4/07','4/3','5/0','5/1','5/3','5/4','5/5','5/6','6/0','6/1','6/3','6/7','6/71','7/0','7/1','7/3','7/31','7/7','7/43','8/0','8/1','8/3','9/0','9/1','10/0']],
+['Schwarzkopf Professional','Igora Royal',560,'60 g tube','igo',['1-0','3-0','4-0','4-6','4-68','5-0','5-5','5-6','5-68','5-88','6-0','6-5','6-6','6-88','7-0','7-1','7-4','7-5','7-77','8-0','8-1','8-4','9-0','9-1','4-88','5-99']],
+['Matrix','SoColor Pre-Bonded',420,'90 ml tube','mtx',['3N','4N','4M','4A','5N','5A','5M','5MG','5BC','5RR','6N','6A','6M','6C','6G','7N','7A','7C','7M','7AV','8N','8A','8P','8AV','8G','9N','9A','9P','UL-AA','UL-NV','UL-VV','11A']],
+['Indola','Profession Permanent',400,'60 g tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.3','6.3','7.1','6.66','5.4','7.3','8.1']],
+['Revlon Professional','Revlonissimo Colorsmetique',380,'60 ml tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.4','6.6','7.3','5.5']],
+['Goldwell','Topchic',600,'60 ml tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','6.3','7.1','5.5','6.6']],
+['Keune','Tinta Color',450,'60 ml tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','5.3','6.4','7.1','4.5']],
+['Alfaparf Milano','Evolution of the Color',520,'60 ml tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','9.0','6.3','7.1','5.6','6.4']],
+['Streax Professional','Creme Hair Colour',260,'60 g tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','8.0','4.5','5.3','6.6']],
+['Godrej Professional','Expert Rich Creme',190,'50 g tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','4.5','5.6']],
+['Bblunt','Salon Secret Colour',350,'100 g tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','4.5','6.6']],
+['Lakmé Salon','Absolute Permanent',300,'60 g tube','std',['1.0','3.0','4.0','5.0','6.0','7.0','5.3','4.5']]
 ];
 const ST_DEV=[['Developer 6% (20 vol)','1000 ml',360],['Developer 9% (30 vol)','1000 ml',380],['Developer 12% (40 vol)','1000 ml',400]];
-const stShadeName=sh=>{const[m,t]=sh.split('.').map(Number);return (ST_TNN[t]!=='Natural'?ST_TNN[t]+' ':'')+(ST_LVN[m]||'')};
-function stHairRows(){const r=[];let n=0;ST_HC.forEach(([brand,line,mrp,unit,shades])=>{shades.forEach((sh,i)=>{const nm=line+' '+sh+' '+stShadeName(sh).trim();r.push({sku:'DEMO-HC-'+String(++n).padStart(3,'0'),name:nm,brand,category:'Hair Colour',unit,mrp,price:Math.round(mrp*0.88),gst:18,stock:60,image_url:'',swatch:stShade(sh),description:'',featured:i<1,active:true})});});
+function stHairRows(){const r=[];let n=0;ST_HC.forEach(([brand,line,mrp,unit,map,shades])=>{shades.forEach((sh,i)=>{const inf=stShadeInfo(sh,map);r.push({sku:'DEMO-HC-'+String(++n).padStart(3,'0'),name:line+' '+sh+' '+inf.name,brand,category:'Hair Colour',unit,mrp,price:Math.round(mrp*0.88),gst:18,stock:60,image_url:'',swatch:inf.swatch,description:'',featured:i<1,active:true})});});
  const dv=[...new Set(ST_HC.map(x=>x[0]))];dv.forEach((brand,k)=>{if(k<8)ST_DEV.slice(0,2).forEach(([nm,unit,mrp],i)=>r.push({sku:'DEMO-HC-'+String(++n).padStart(3,'0'),name:nm,brand,category:'Hair Colour',unit,mrp,price:Math.round(mrp*0.9),gst:18,stock:60,image_url:'',swatch:'',description:'',featured:false,active:true}))});
  [['Bleaching powder 500 g','jar',720],['Bleach cream lightener 500 g','jar',690],['Colour remover 250 ml','bottle',540],['Colour mixing bowl & brush set','set',190]].forEach(([nm,unit,mrp],i)=>r.push({sku:'DEMO-HC-'+String(++n).padStart(3,'0'),name:nm,brand:'Generic',category:'Hair Colour',unit,mrp,price:Math.round(mrp*.9),gst:18,stock:60,image_url:'',swatch:'',description:'',featured:false,active:true}));
  return r}
