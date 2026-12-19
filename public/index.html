@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2702a1';
+const BUILD_ID='6b2702b8';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2617,7 +2617,7 @@ function viewCards(){if(!(can('cards_sell')||can('cards_manage')))return `${setB
  R2.sort((a,b)=>String(b.issued).localeCompare(String(a.issued)));
  const kp=(k,l,v,col)=>`<div class="kpi ${F===k?'sel':''}" data-act="cd_f" data-id="${k}" style="cursor:pointer;border-left:4px solid ${col}"><b>${v}</b><span>${l}</span></div>`,kn=(l,v,col)=>`<div class="kpi" style="border-left:4px solid ${col}"><b>${v}</b><span>${l}</span></div>`;
  return `${back}<div class="kpis" style="margin-top:12px">${kp('all','All cards',L.length,'var(--acc)')}${kp('active','Active',act.length,'var(--ok)')}${kp('old','Expired / used',L.length-act.length,'var(--bad)')}</div><div class="kpis">${kp('pre','Prepaid',L.filter(c=>c.kind==='pre').length,'var(--blue)')}${kp('disc','Yearly discount',L.filter(c=>c.kind==='disc').length,'var(--acc)')}</div><div class="kpis">${kn('Prepaid balance',inr(liab),'var(--ok)')}${kn('Sold this month',inr(sold),'var(--blue)')}</div>
- <div class="row" style="gap:8px;margin:10px 0"><button class="btn sp" data-act="cd_tab" data-id="sell">＋ Sell membership card</button>${cdMgr()?`<button class="pill" data-act="cd_set">⚙ Settings</button>`:''}</div>
+ <div class="row" style="gap:8px;margin:10px 0"><button class="btn sp" data-act="cd_tab" data-id="sell">＋ Sell membership card</button></div>
  <input id="cdq" placeholder="Search card number, name or phone" value="${esc(CD.q)}" autocomplete="off">
  <div class="cardgrid">${R2.slice(0,100).map(c=>`<div class="card" data-act="cd_open" data-id="${c.id}" style="cursor:pointer"><div class="row"><b class="sp">${esc(c.name)}</b><span class="badge s-New">${esc(c.plan)}</span></div><div class="row"><span class="mut sp">${esc(ph(c.phone)||c.phone||'')} · ${cdFmt(c.no).slice(-9)} · ${cdState(c)==='active'?'till '+cdDate(c.exp):cdState(c).toUpperCase()}</span><b>${c.kind==='pre'?inr(c.bal):c.pct+'% off'}</b></div></div>`).join('')||'<p class="mut" style="text-align:center;margin:26px 0">No membership cards yet. Tap “Sell membership card”.</p>'}</div>`}
 function cdSell(){const P=cpl(),plans=[{k:'disc',name:P.disc.name,pay:P.disc.price,pct:P.disc.pct,months:P.disc.months,c1:'#1a1510',c2:'#6b5a3a'}].concat(P.tiers.map(t0=>({k:t0.id,name:t0.name,pay:t0.pay,value:t0.value,months:t0.months,c1:t0.c1,c2:t0.c2}))),pl=plans.find(x=>x.k===CD.plan)||plans[0];
