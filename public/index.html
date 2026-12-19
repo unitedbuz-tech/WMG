@@ -1878,6 +1878,11 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
  if(a==='orgaddhere'){e.stopPropagation();S.fk.nsp=id;render();const f=document.getElementById('nso');if(f){f.scrollIntoView({block:'center'});f.focus()}return}
  if(a==='pwset'){e.stopPropagation();if(!isAdmin())return;const u=S.users.find(x=>x.id===id);if(!u)return;askIn('New password for '+(u.email||u.name),'Min 8 characters',async v=>{if((v||'').length<8){alert('Password must be at least 8 characters');return}try{if(CLOUD)await CL.setPw(u.id,v);else u.password=v;actLog('Settings','Password changed for '+(u.email||u.name),[]);S.flash='Password changed for '+(u.email||u.name);render()}catch(x){alert(x.message||'Could not change the password')}});const i=document.getElementById('askin');if(i){i.type='password';i.autocomplete='new-password'}return}
 },true);
+
+/* ---------- auto update check ---------- */
+const BUILD_ID='6b26a497';
+async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 </script>
 </body>
 </html>
