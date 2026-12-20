@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2758f4';
+const BUILD_ID='6b275cb0';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3172,13 +3172,13 @@ function aiCtl(){const L=[['orig','↩ '+L2('Original','ഒറിജിനൽ')]
  `<div class="aistr"><span>${L2('Hair area','മുടിയുടെ ഭാഗം')}</span><input type="range" id="aithr" min="0" max="100" value="${Math.round((.65-AIE.thr)/.4*100)}"></div>
  <div class="aibtns" style="display:flex;gap:8px"><button class="btn g" id="aihold" style="flex:1">👁 ${L2('Hold: before','പിടിച്ചാൽ: മുമ്പ്')}</button><button class="btn" data-act="ai_snap" style="flex:1">📸 ${L2('Save photo','ഫോട്ടോ സേവ്')}</button><button class="btn g" data-act="ai_retake" style="flex:1">↺ ${L2('Retake','വീണ്ടും')}</button></div>`}
 function aiShow(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';document.body.appendChild(o)}
- const photo=AI.mode==='colour'&&AI.shot;
+ if(typeof lnStop==='function')lnStop();const photo=AI.mode==='colour'&&AI.shot;
  o.innerHTML=`<div class="aiw"><div class="aibar"><b>✨ ${L2('AI Style Studio','AI സ്റ്റൈൽ സ്റ്റുഡിയോ')}</b><button data-act="ai_close" class="aix">✕</button></div>
- <div class="aitabs"><span class="${AI.mode==='colour'?'on':''}" data-act="ai_mode" data-id="colour">🎨 ${L2('Hair studio','ഹെയർ സ്റ്റുഡിയോ')}</span><span class="${AI.mode==='face'?'on':''}" data-act="ai_mode" data-id="face">🧴 ${L2('Skin analysis','സ്കിൻ അനാലിസിസ്')}</span></div>
- <div class="aicam">${photo?'<canvas id="aicv"></canvas>':'<video id="aivid" autoplay playsinline muted></video><div class="aiguide"></div>'}<div class="aiph" id="aiph">📷<br>${L2('Starting camera…','ക്യാമറ തുടങ്ങുന്നു…')}</div></div>
- ${AI.mode==='colour'?(photo?aiCtl():`<div class="sk" style="padding-top:10px"><div class="sk-tip">${L2('Ask the client to look straight at the camera with her hair down and visible — plain background, good light. Take the photo, then try the filters below.','ക്ലയൻ്റിനോട് മുടി അഴിച്ചിട്ട്, മുടി കാണുന്ന രീതിയിൽ നേരെ ക്യാമറയിലേക്ക് നോക്കാൻ പറയുക — ലളിതമായ പശ്ചാത്തലം, നല്ല വെളിച്ചം. ഫോട്ടോ എടുത്ത ശേഷം താഴെയുള്ള ഫിൽട്ടറുകൾ നോക്കാം.')}</div><label class="sk-cons"><input type="checkbox" id="aiok"> ${L2('Client has agreed. The photo stays on this phone and is not uploaded.','ക്ലയൻ്റ് സമ്മതിച്ചു. ഫോട്ടോ ഈ ഫോണിൽ മാത്രം, അപ്‌ലോഡ് ചെയ്യില്ല.')}</label><div class="aibtns"><button class="btn" data-act="ai_cap">📸 ${L2('Take photo','ഫോട്ടോ എടുക്കുക')}</button></div></div>`):skUI()}
+ <div class="aitabs"><span class="${AI.mode==='colour'?'on':''}" data-act="ai_mode" data-id="colour">🎨 ${L2('Hair studio','ഹെയർ സ്റ്റുഡിയോ')}</span><span class="${AI.mode==='face'?'on':''}" data-act="ai_mode" data-id="face">🧴 ${L2('Skin','സ്കിൻ')}</span><span class="${AI.mode==='lens'?'on':''}" data-act="ai_mode" data-id="lens">✨ ${L2('Lenses','ലെൻസ്')}</span></div>
+ <div class="aicam">${AI.mode==='lens'?'<canvas id="lncv"></canvas><video id="aivid" autoplay playsinline muted style="position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;transform:none"></video>':photo?'<canvas id="aicv"></canvas>':'<video id="aivid" autoplay playsinline muted></video><div class="aiguide"></div>'}<div class="aiph" id="aiph">📷<br>${L2('Starting camera…','ക്യാമറ തുടങ്ങുന്നു…')}</div></div>
+ ${AI.mode==='lens'?lnUI():AI.mode==='colour'?(photo?aiCtl():`<div class="sk" style="padding-top:10px"><div class="sk-tip">${L2('Ask the client to look straight at the camera with her hair down and visible — plain background, good light. Take the photo, then try the filters below.','ക്ലയൻ്റിനോട് മുടി അഴിച്ചിട്ട്, മുടി കാണുന്ന രീതിയിൽ നേരെ ക്യാമറയിലേക്ക് നോക്കാൻ പറയുക — ലളിതമായ പശ്ചാത്തലം, നല്ല വെളിച്ചം. ഫോട്ടോ എടുത്ത ശേഷം താഴെയുള്ള ഫിൽട്ടറുകൾ നോക്കാം.')}</div><label class="sk-cons"><input type="checkbox" id="aiok"> ${L2('Client has agreed. The photo stays on this phone and is not uploaded.','ക്ലയൻ്റ് സമ്മതിച്ചു. ഫോട്ടോ ഈ ഫോണിൽ മാത്രം, അപ്‌ലോഡ് ചെയ്യില്ല.')}</label><div class="aibtns"><button class="btn" data-act="ai_cap">📸 ${L2('Take photo','ഫോട്ടോ എടുക്കുക')}</button></div></div>`):skUI()}
  <div class="aifoot">🔒 ${L2('Ask the client’s permission before using the camera. Nothing is saved or uploaded.','ക്യാമറ ഉപയോഗിക്കുന്നതിന് മുമ്പ് ക്ലയൻ്റിൻ്റെ അനുമതി ചോദിക്കുക. ഒന്നും സേവ് / അപ്‌ലോഡ് ചെയ്യില്ല.')}</div></div>`;
- AI.on=true;aiFab();if(photo){bindHold();aiProcess()}else aiCam()}
+ AI.on=true;aiFab();if(photo){bindHold();aiProcess()}else if(AI.mode==='lens'){aiCam();lnStart()}else aiCam()}
 async function aiCam(){const v=document.getElementById('aivid');if(!v)return;if(AI.stream){v.srcObject=AI.stream;const p=document.getElementById('aiph');if(p)p.style.display='none';return}
  try{AI.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});const v2=document.getElementById('aivid');if(v2){v2.srcObject=AI.stream;const p=document.getElementById('aiph');if(p)p.style.display='none'}}catch(e){const p=document.getElementById('aiph');if(p)p.innerHTML='🚫<br>'+L2('Camera not allowed. Allow camera for this app and try again.','ക്യാമറ അനുവദിച്ചിട്ടില്ല. ഈ ആപ്പിന് ക്യാമറ അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.')}}
 function aiClose(){if(AI.stream){AI.stream.getTracks().forEach(t=>t.stop());AI.stream=null}AI.on=false;const o=document.getElementById('aiov');if(o)o.remove();aiFab()}
@@ -3216,6 +3216,78 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 .aibtns{padding:0 14px}.aibtns .btn{width:100%}
 .aifs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px}.aifs div{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 2px;text-align:center;font-size:12px}.aifs b{display:block;font-size:12.5px}.aifs span{opacity:.5}
 .aifoot{padding:12px 16px;font-size:12px;opacity:.7;text-align:center}`;document.head.appendChild(st)})();
+
+/* ---- Live face lenses: stick to the face while the head moves (MediaPipe FaceLandmarker, VIDEO mode) ---- */
+const LN={lens:'bridal',raf:0,lm:null,loading:null,run:false,ph:{},ps:[],t0:0,last:null,mouth:0};
+const LENSES=[
+ {id:'bridal',en:'Bridal jewels',ml:'ബ്രൈഡൽ ആഭരണം',ic:'👑',draw:lnBridal},
+ {id:'glow',en:'Golden glow',ml:'ഗോൾഡൻ ഗ്ലോ',ic:'✨',draw:lnGlow}];
+async function lnLandmarker(){if(LN.lm)return LN.lm;if(window.__LN_MOCK)return LN.lm=window.__LN_MOCK;if(LN.loading)return LN.loading;
+ LN.loading=(async()=>{if(!/^https?:/.test(location.protocol))throw new Error(L2('Lenses run in the live app (not in this preview).','ലെൻസുകൾ ലൈവ് ആപ്പിൽ മാത്രമേ പ്രവർത്തിക്കൂ (ഈ പ്രിവ്യൂവിൽ അല്ല).'));
+  const m=await import('/mp/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks('/mp');
+  const mk=d=>m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:SK_MODEL,delegate:d},runningMode:'VIDEO',numFaces:1});
+  try{LN.lm=await mk('GPU')}catch(e){LN.lm=await mk('CPU')}return LN.lm})();
+ try{return await LN.loading}catch(e){LN.loading=null;throw e}}
+function lnUI(){return `<div class="aitq" id="lnchips">${LENSES.map(l=>`<span class="${LN.lens===l.id?'on':''}" data-act="ln_pick" data-id="${l.id}">${l.ic} ${L2(l.en,l.ml)}</span>`).join('')}</div>
+ <div class="mut" style="padding:2px 14px 8px;font-size:12px">${L2('Look at the camera and move your head — the lens follows. Open your mouth for a sparkle burst. Nothing is recorded or uploaded.','ക്യാമറയിൽ നോക്കി തല ചലിപ്പിക്കൂ — ലെൻസ് പിന്തുടരും. വായ തുറന്നാൽ സ്പാർക്കിൾ വരും. ഒന്നും റെക്കോർഡ് / അപ്‌ലോഡ് ചെയ്യില്ല.')}</div>
+ <div class="aibtns" style="display:flex;gap:8px"><button class="btn" data-act="ln_snap" style="flex:1">📸 ${L2('Take photo','ഫോട്ടോ എടുക്കുക')}</button></div>`}
+async function lnStart(){lnStop();const cv=document.getElementById('lncv'),v=document.getElementById('aivid');if(!cv||!v)return;LN.run=true;
+ const ph=document.getElementById('aiph');if(ph){ph.style.display='flex';ph.innerHTML='<div class="aispin"></div>'+L2('Loading the AI (first time only)…','AI ലോഡ് ചെയ്യുന്നു (ആദ്യ തവണ മാത്രം)…')}
+ let lm;try{lm=await lnLandmarker()}catch(e){if(ph)ph.innerHTML='⚠️<br>'+esc((e&&e.message&&/live app|ലൈവ്/.test(e.message))?e.message:L2('Could not load the AI. Check the internet and try again.','AI ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. ഇൻ്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കുക.'));return}
+ if(ph)ph.style.display='none';LN.t0=performance.now();LN.last=null;LN.ph={};LN.ps=[];const x=cv.getContext('2d');let lastTs=-1;
+ const loop=()=>{if(!LN.run||!document.getElementById('lncv'))return;LN.raf=requestAnimationFrame(loop);
+  if(v.readyState<2||!v.videoWidth)return;const W=v.videoWidth,H=v.videoHeight;if(cv.width!==W){cv.width=W;cv.height=H}
+  x.save();x.translate(W,0);x.scale(-1,1);x.drawImage(v,0,0,W,H);x.restore();
+  const now=performance.now();let pts=null;try{const ts=Math.max(now,lastTs+1);lastTs=ts;const r=lm.detectForVideo?lm.detectForVideo(v,ts):lm.detect(v);const L=r&&r.faceLandmarks&&r.faceLandmarks[0];if(L)pts=L.map(p=>({x:(1-p.x)*W,y:p.y*H,z:p.z*W}))}catch(e){}
+  if(!pts){LN.last=null;return}const f=lnFace(pts,W,H),dt=Math.min(.05,(now-(LN.pt||now))/1000||.016);LN.pt=now;const t=(now-LN.t0)/1000;
+  const L=LENSES.find(l=>l.id===LN.lens);if(L)L.draw(x,f,t,dt);LN.last=f};
+ loop()}
+function lnStop(){LN.run=false;cancelAnimationFrame(LN.raf)}
+function lnFace(p,W,H){const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y);const fh=d(10,152),fw=d(234,454),roll=Math.atan2(p[454].y-p[234].y,p[454].x-p[234].x);
+ const cx=(p[234].x+p[454].x)/2,yaw=(p[1].x-cx)/Math.max(1,fw);const ax={x:(p[10].x-p[152].x)/fh,y:(p[10].y-p[152].y)/fh};
+ return{p,W,H,fh,fw,roll,yaw,ax,mouth:d(13,14)/fh,vx:LN.last?(p[1].x-LN.last.p[1].x):0}}
+/* spring pendulum: angle follows head roll, swings with sideways head movement */
+function lnSwing(k,target,vx,dt,m){const s=LN.ph[k]||(LN.ph[k]={a:target,v:0});s.v+=(-26*(s.a-target)-3.2*s.v)*dt-vx*(m||.012);s.a+=s.v*dt;s.a=Math.max(target-1.1,Math.min(target+1.1,s.a));return s.a}
+function lnGold(x,x0,y0,r){const g=x.createRadialGradient(x0-r*.3,y0-r*.3,r*.1,x0,y0,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,'#ecc65a');g.addColorStop(1,'#8a5f12');return g}
+function lnBead(x,px,py,r,col){x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=col||lnGold(x,px,py,r);x.fill();x.strokeStyle='rgba(90,55,5,.7)';x.lineWidth=Math.max(1,r*.12);x.stroke();x.beginPath();x.arc(px-r*.3,py-r*.35,r*.22,0,7);x.fillStyle='rgba(255,255,255,.75)';x.fill()}
+function lnJhumka(x,ax,ay,s,ang){x.save();x.translate(ax,ay);x.rotate(ang);
+ lnBead(x,0,0,s*.09);x.beginPath();x.moveTo(-s*.32,s*.42);x.bezierCurveTo(-s*.32,s*.05,s*.32,s*.05,s*.32,s*.42);x.closePath();x.fillStyle=lnGold(x,0,s*.2,s*.45);x.fill();x.strokeStyle='#7a520e';x.lineWidth=s*.03;x.stroke();
+ for(let i=-2;i<=2;i++)lnBead(x,i*s*.12,s*.28+Math.abs(i)*s*.02,s*.035,'#fff');
+ x.beginPath();x.moveTo(-s*.34,s*.42);x.lineTo(s*.34,s*.42);x.strokeStyle='#7a520e';x.lineWidth=s*.04;x.stroke();
+ for(let i=-3;i<=3;i++)lnBead(x,i*s*.1,s*.47,s*.04,'#f5efe0');
+ x.restore()}
+function lnBridal(x,f,t,dt){const p=f.p,s=f.fw;const a=f.ax;
+ /* maang tikka on the hair parting */
+ const hx=p[10].x-a.x*f.fh*.03,hy=p[10].y-a.y*f.fh*.03,top={x:p[10].x+a.x*f.fh*.2,y:p[10].y+a.y*f.fh*.2};
+ const ang=lnSwing('t',f.roll,f.vx,dt,.004);x.save();x.lineCap='round';x.strokeStyle='#d9a93f';x.lineWidth=Math.max(2,s*.012);x.beginPath();x.moveTo(top.x,top.y);x.lineTo(hx,hy);x.stroke();
+ x.translate(hx,hy);x.rotate(ang-f.roll+f.roll);
+ x.strokeStyle='#d9a93f';x.lineWidth=s*.012;x.beginPath();x.moveTo(0,0);x.lineTo(0,s*.08);x.stroke();lnBead(x,0,s*.1,s*.055);
+ x.beginPath();x.moveTo(0,s*.2);x.bezierCurveTo(s*.07,s*.14,s*.07,s*.1,0,s*.1);x.restore();
+ x.save();x.translate(hx,hy);x.rotate(ang-f.roll+f.roll);const g=x.createRadialGradient(-s*.01,s*.2,1,0,s*.22,s*.05);g.addColorStop(0,'#ff8a8a');g.addColorStop(1,'#8a0f1f');x.beginPath();x.moveTo(0,s*.17);x.bezierCurveTo(s*.05,s*.22,s*.045,s*.29,0,s*.3);x.bezierCurveTo(-s*.045,s*.29,-s*.05,s*.22,0,s*.17);x.fillStyle=g;x.fill();x.strokeStyle='#7a520e';x.lineWidth=s*.012;x.stroke();x.restore();
+ /* jhumkas: hide the far-side one when the head turns */
+ const yaw=f.yaw;[[234,-1],[454,1]].forEach(([i,side])=>{const vis=side<0?Math.min(1,Math.max(0,1+yaw*5)):Math.min(1,Math.max(0,1-yaw*5));if(vis<.05)return;
+  const ax0=p[i].x-side*s*.015+ -a.x*0,ay0=p[i].y+f.fh*.13;const an=lnSwing('e'+i,f.roll,f.vx*side*-1,dt,.02);x.globalAlpha=vis;lnJhumka(x,ax0,ay0,s*.42*(.6+.4*vis),an-f.roll);x.globalAlpha=1});
+ /* nose pin */
+ const np=p[49];lnBead(x,np.x,np.y+f.fh*.005,s*.014,'#fff');x.fillStyle='rgba(255,255,255,.9)'}
+function lnGlow(x,f,t,dt){const p=f.p,s=f.fw;x.save();x.globalCompositeOperation='screen';
+ [50,280].forEach(i=>{const g=x.createRadialGradient(p[i].x,p[i].y,0,p[i].x,p[i].y,s*.2);g.addColorStop(0,'rgba(255,214,120,.55)');g.addColorStop(1,'rgba(255,214,120,0)');x.fillStyle=g;x.beginPath();x.arc(p[i].x,p[i].y,s*.2,0,7);x.fill()});
+ /* halo of stars orbiting above the head (back half behind, front half in front) */
+ const cx=p[10].x+f.ax.x*f.fh*.28,cy=p[10].y+f.ax.y*f.fh*.28,R=s*.62,n=9;
+ for(let k=0;k<n;k++){const th=t*1.1+k*Math.PI*2/n,depth=Math.sin(th),sx=cx+Math.cos(th)*R*Math.cos(f.roll)-depth*R*.28*Math.sin(f.roll),sy=cy+Math.cos(th)*R*Math.sin(f.roll)+depth*R*.28*Math.cos(f.roll)-Math.abs(0)*0;
+  const sz=s*(.035+.02*(depth+1)/2),tw=.6+.4*Math.sin(t*6+k*2);x.globalAlpha=(.55+.45*(depth+1)/2)*tw;lnStar(x,sx,sy,sz,t*2+k)}
+ x.globalAlpha=1;
+ /* glitter from the face outline; mouth open = burst */
+ const mo=f.mouth>.06;if(mo&&!LN.mo){for(let k=0;k<28;k++)lnSpawn(p[13].x,p[13].y,s,true)}LN.mo=mo;
+ const idx=[234,454,127,356,93,323,58,288,172,397,132,361];if(Math.random()<.55)lnSpawn(p[idx[(Math.random()*idx.length)|0]].x,p[idx[(Math.random()*idx.length)|0]].y,s);
+ LN.ps=LN.ps.filter(q=>(q.l-=dt)>0);LN.ps.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;const a=Math.min(1,q.l/q.L*1.8);x.globalAlpha=a*(.6+.4*Math.sin(q.l*14+q.ph));lnStar(x,q.x,q.y,q.s,q.l*3+q.ph)});x.globalAlpha=1;x.restore()}
+function lnSpawn(px,py,s,burst){const sp=burst?s*.9:s*.12;LN.ps.push({x:px,y:py,vx:(Math.random()-.5)*sp,vy:(Math.random()-(burst?.8:.2))*sp,g:burst?s*.5:-s*.05,l:burst?1.3:1.1,L:burst?1.3:1.1,s:s*(.012+Math.random()*.018),ph:Math.random()*6});if(LN.ps.length>260)LN.ps.shift()}
+function lnStar(x,px,py,r,rot){x.save();x.translate(px,py);x.rotate(rot||0);x.fillStyle='#fff2b8';x.shadowColor='#ffcf5a';x.shadowBlur=r*2.2;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.28:r;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill();x.restore()}
+function lnSnap(){const cv=document.getElementById('lncv');if(!cv||!LN.last){stToast(L2('No face found yet','മുഖം ഇതുവരെ കണ്ടെത്തിയില്ല'),true);return}
+ const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const z=o.getContext('2d');z.drawImage(cv,0,0);const l=LENSES.find(q=>q.id===LN.lens);z.fillStyle='rgba(0,0,0,.55)';z.fillRect(0,o.height-40,o.width,40);z.fillStyle='#ecd194';z.font='bold 20px system-ui,sans-serif';z.fillText('✨ '+l.en+' · Salon Desk',14,o.height-13);
+ const url=o.toDataURL('image/jpeg',.9);let p=document.getElementById('aisnap');if(p)p.remove();p=document.createElement('div');p.id='aisnap';p.innerHTML=`<div class="aisb"><img src="${url}"><div class="aibtns" style="display:flex;gap:8px;padding:10px 0 0"><a class="btn" style="flex:1;text-align:center;text-decoration:none" download="lens-${l.id}.jpg" href="${url}">⬇ ${L2('Save to phone','ഫോണിൽ സേവ് ചെയ്യുക')}</a><button class="btn g" style="flex:1" data-act="ai_snapx">${L2('Close','അടയ്ക്കുക')}</button></div></div>`;document.getElementById('aiov').appendChild(p)}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=ln_]');if(!el)return;e.stopPropagation();const a=el.dataset.act;
+ if(a==='ln_pick'){LN.lens=el.dataset.id;LN.ps=[];LN.ph={};document.querySelectorAll('#lnchips span').forEach(s=>s.classList.toggle('on',s.dataset.id===LN.lens))}else if(a==='ln_snap')lnSnap()},true);
+{const _c=aiClose;aiClose=function(){lnStop();return _c.apply(this,arguments)}}
 
 /* AI Skin Analysis — on-device face scan -> detailed downloadable report (PNG / PDF). Nothing is uploaded. */
 const SKN={res:null,lm:null,loading:null,busy:false,img:null};
