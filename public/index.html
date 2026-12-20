@@ -653,7 +653,8 @@ function ctMerge(){const have=new Set((S.cat.items||[]).map(x=>x.name));let n=0;
 
 function tabsFor(){if(netAdm())return [['network','x'],['store','x'],['reports','x'],['settings','x']].map(x=>[x[0],x[0]==='network'?t('network'):x[0]==='store'?'Store admin':t(x[0])]);const all={quick:'bill_finish',today:'tab_today',catalog:'tab_catalog',attendance:'tab_attendance',chk:'tab_chk',finance:'tab_finance',clients:'tab_clients',cards:'cards_sell',contact:'tab_contact',leads:'tab_leads',reviews:'tab_reviews',complaints:'tab_complaints',dash:'tab_dash',hourly:'tab_hourly',inv:'tab_inv',store:'tab_store',expenses:'tab_expenses',reports:'tab_reports'};return [...(netOK()?[['network','tab_network']]:[]),...TABORD.map(k=>[k,all[k]]),['settings','tab_settings']].filter(x=>can(x[1])).map(x=>[x[0],x[0]==='cards'?'Membership card':x[0]==='chk'?'Salon checklist':t(x[0])])}
 function shell(){const u=S.user,tabs=tabsFor();if(!mySalons().some(s=>s.id===S.salon))S.salon=(mySalons()[0]||SALONS[0]).id;if(!tabs.find(x=>x[0]===S.tab))S.tab=(tabs[0]||['today'])[0];
- const salonSel=netAdm()?`<b>Admin</b>`:mySalons().length>1?`<select data-act="salon" style="width:auto;max-width:42%;min-height:34px;padding:4px 8px">${[...new Set(mySalons().map(grpOf))].map(p=>`<optgroup label="${esc(compName(p))}">${mySalons().filter(s=>grpOf(s)===p).map(s=>`<option value="${s.id}"${s.id===S.salon?' selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>`:`<b>${esc(salonName(S.salon))}</b>`;
+ const grpSel=(extra)=>`<select data-act="orgsw" style="width:auto;max-width:48%;min-height:34px;padding:4px 8px">${extra}${[...new Set(SALONS.map(grpOf))].map(p=>`<optgroup label="${esc(compName(p))}">${SALONS.filter(s=>grpOf(s)===p).map(s=>`<option value="${s.id}"${!netAdm()&&s.id===S.salon?' selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+ const salonSel=netAdm()?grpSel(`<option value="__adm" selected>🛡 Admin · ${L2('switch to outlet…','ഔട്ട്‌ലെറ്റ് മാറ്റുക…')}</option>`):netOK()?grpSel(`<option value="__adm">🛡 ${L2('Back to Admin','അഡ്മിനിലേക്ക്')}</option>`):mySalons().length>1?`<select data-act="salon" style="width:auto;max-width:42%;min-height:34px;padding:4px 8px">${[...new Set(mySalons().map(grpOf))].map(p=>`<optgroup label="${esc(compName(p))}">${mySalons().filter(s=>grpOf(s)===p).map(s=>`<option value="${s.id}"${s.id===S.salon?' selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>`:`<b>${esc(salonName(S.salon))}</b>`;
  const V={chk:()=>typeof viewChk==='function'?viewChk():'',cards:()=>typeof viewCards==='function'?viewCards():'',attendance:viewAttendance,finance:viewFinance,catalog:viewCatalog,today:()=>photoPending()+viewToday(),quick:viewQuick,reviews:viewReviews,complaints:viewComplaints,expenses:viewExpenses,clients:viewClients,contact:viewContact,leads:viewLeads,dash:viewDash,hourly:viewHourly,inv:viewInv,store:netAdm()?(()=>{S.sub='storeadm';return viewSettings()}):viewStore,reports:viewReports,network:viewNetwork,settings:viewSettings}[S.tab]();
  return `<header><div class="wrap"><div class="row">${logoImg()}<span class="bname">Salon Desk</span>${salonSel}<span class="sp"></span><button class="pill" data-act="langopen" title="Language" style="margin-right:8px">🌐</button>${tabs.some(x=>x[0]==='quick')?`<button class="qkh ${S.tab==='quick'?'on':''}" data-act="tab" data-id="quick" title="Quick bill">⚡<span> ${esc(t('quick').replace('⚡','').trim())}</span></button>`:''}<button class="pill upill" data-act="logout">${esc(u.name)} ⎋</button></div></div></header><div class="wrap main">${V}</div>
 ${S.tab==='today'&&canAdd()?'<button class="fab" data-act="new" aria-label="add">+</button>':''}${S.tab==='leads'?'<button class="fab" data-act="newlead" aria-label="add">+</button>':''}${S.tab==='expenses'?'<button class="fab" data-act="newexp" aria-label="add">+</button>':''}${S.tab==='complaints'?'<button class="fab" data-act="newcmp" aria-label="add">+</button>':''}${S.tab==='inv'&&can('inv_manage')?'<button class="fab" data-act="newitem" aria-label="add">+</button>':''}
@@ -1612,6 +1613,7 @@ else if(a==='fmode'){S.fmode=id;render()}else if(a==='payopen'){S.pay2={i:+id,m:
  else if(a==='rvplus'){S.rvp=(S.rvp||0)+1;render()}
  else if(a==='rvsub'){S.rvp=(S.rvp||0)-1;render()}
  else if(a==='rvsave'){const k=S.rvp||0,e=document.getElementById('rverr');if(!k)return;if(!S.rvwho){if(e)e.textContent='Select who gets the credit first';return}for(let i=0;i<Math.abs(k);i++)rvAdd(S.rvdate||TODAY,k>0?1:-1,S.rvwho);S.rvok=(k>0?'+':'')+k+' → '+S.rvwho;S.rvp=0;render();setTimeout(()=>{S.rvok='';if(S.tab==='reviews'&&!document.activeElement.matches('input,textarea,select'))render()},3000)}
+ else if(a==='orgsw'){}
  else if(a==='netopen'){S.salon=id;S.adm=false;S.tab='dash';S.more=S.sub='menu';render();scrollTo(0,0)}
  else if(a==='gosetout'){S.tab='settings';S.more=S.sub='outlets';S.adm=true;render();scrollTo(0,0)}
  else if(a==='orgaddsub'){S.ncpre=id||undefined;if(S.tab!=='settings'||S.sub!=='outlets'){S.tab='settings';S.more=S.sub='outlets'}S.adm=true;render();setTimeout(()=>{const n=document.getElementById('ncn');if(n){n.scrollIntoView({block:'center'});n.focus()}},50)}
@@ -1933,13 +1935,13 @@ const TOUR=[
 ['⚙️','Settings','Owners manage Outlets, organizations, Users and Roles here. Each outlet has its own logins. Also set targets, services and prices, taxes, printer and receipt, the language (22 languages) and the daily plan. Change your own password after the first login.'],
 ['📱','Good to know','Install the app from the browser menu or use the Android app. It works with a weak connection and syncs when you are online. A "retrying" note means it will catch up by itself. Keep passwords private and never share your login.']];
 function tourKey(){return 'sd.tour.'+String((S.user&&(S.user.id||S.user.email||S.user.name))||'')}
-function tourSeen(){try{return !!localStorage.getItem(tourKey())}catch(e){return true}}
-function tourMark(){try{localStorage.setItem(tourKey(),'1')}catch(e){}}
+function tourSeen(){try{if(localStorage.getItem(tourKey())||localStorage.getItem('sd.tour.any'))return true}catch(e){}return /(?:^|; )sd_tour=1/.test(document.cookie)}
+function tourMark(){try{localStorage.setItem(tourKey(),'1');localStorage.setItem('sd.tour.any','1')}catch(e){}try{document.cookie='sd_tour=1;max-age=63072000;path=/;SameSite=Lax'}catch(e){}}
 function tourClose(mark){const o=document.getElementById('tourov');if(o)o.remove();if(mark)tourMark()}
 function tourShow(i){tourClose(false);i=Math.max(0,Math.min(TOUR.length,i));const last=i===TOUR.length,o=document.createElement('div');o.id='tourov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,15,25,.72);display:flex;align-items:center;justify-content:center;padding:18px';
  const st=last?['🚀','You are ready','Everything is set. Tap Start to begin. You can open this tour again from Settings → Take the app tour.']:TOUR[i];
  o.innerHTML=`<div style="background:var(--card,#fff);color:var(--ink,#222);border-radius:18px;max-width:420px;width:100%;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center"><div style="font-size:54px;line-height:1">${st[0]}</div><h2 style="margin:12px 0 8px">${st[1]}</h2><p style="margin:0 0 16px;line-height:1.5;font-size:14.5px;text-align:left">${st[2]}</p><div style="display:flex;gap:6px;justify-content:center;margin-bottom:14px">${TOUR.concat([0]).map((_,k)=>`<span style="width:${k===i?18:7}px;height:7px;border-radius:5px;background:${k===i?'var(--acc,#6c5ce7)':'#c9c9d4'}"></span>`).join('')}</div><div style="display:flex;gap:8px">${last?'':`<button class="btn g" style="flex:1" id="tskip">Skip</button>`}${i>0&&!last?`<button class="btn g" style="flex:1" id="tprev">Back</button>`:''}<button class="btn" style="flex:2" id="tnext">${last?'Start':'Next'}</button></div></div>`;
- document.body.appendChild(o);o.querySelector('#tnext').onclick=()=>{if(last){tourClose(true);try{S.tab=tabsFor()[0][0];render()}catch(e){}}else tourShow(i+1)};const p=o.querySelector('#tprev');if(p)p.onclick=()=>tourShow(i-1);const s=o.querySelector('#tskip');if(s)s.onclick=()=>tourClose(true)}
+ document.body.appendChild(o);tourMark();o.querySelector('#tnext').onclick=()=>{if(last){tourClose(true);try{S.tab=tabsFor()[0][0];render()}catch(e){}}else tourShow(i+1)};const p=o.querySelector('#tprev');if(p)p.onclick=()=>tourShow(i-1);const s=o.querySelector('#tskip');if(s)s.onclick=()=>tourClose(true)}
 function tourMaybe(){if(!S.user||S.booting||!CLOUD||document.getElementById('tourov')||tourSeen())return;tourShow(0)}
 const _R0=render;render=function(){_R0.apply(this,arguments);try{fkRestore();tourMaybe()}catch(e){}};
 function hsAutoRun(){try{if(!S.user||S.booting||!can('hourly_post'))return;const c=CX(),now=new Date().getHours(),m=(S.hslots[S.salon]||(S.hslots[S.salon]={})),d=m[TODAY]||(m[TODAY]={});let ch=0;for(let h=c.open;h<=Math.min(now-1,c.close);h++){if(d[h]&&d[h].at!==undefined)continue;d[h]=Object.assign({},hsAuto(h),{at:new Date().toISOString(),by:'Auto'});ch++}if(ch){save();if(S.tab==='hourly'&&!document.activeElement.matches('input,textarea,select'))render()}}catch(e){}}
@@ -1952,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b27709c';
+const BUILD_ID='6b2772a0';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3793,6 +3795,48 @@ document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.tar
 /* once a day is closed its bills are locked (owner can re-open) */
 {const _ce=canEdit;canEdit=function(r){if(r&&r.date&&dcClosing(r.date))return false;return _ce.apply(this,arguments)}}
 {const st=document.createElement('style');st.textContent='.dcden{display:grid;grid-template-columns:60px 1fr 90px;gap:8px;align-items:center;margin:5px 0}.dcden input{width:100%;text-align:center}';document.head.appendChild(st)}
+/* Admin / outlet switcher in the header */
+document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset||el.dataset.act!=='orgsw')return;e.stopPropagation();const v=el.value;
+ if(v==='__adm'){S.adm=true;S.tab='network';S.more=S.sub='menu';render();scrollTo(0,0)}else{S.salon=v;S.adm=false;S.tab='dash';S.more=S.sub='menu';render();scrollTo(0,0)}},true);
+
+/* ================= Store storefront polish: hero, trust strip, offers, nicer cards ================= */
+{const st=document.createElement('style');st.textContent=`
+.stuhero{position:relative;border-radius:22px;overflow:hidden;padding:20px 18px 16px;margin:10px 0 6px;color:#f7e9c6;background:radial-gradient(120% 140% at 0% 0%,#3a2a14 0%,#1a1510 55%,#0e0b08 100%);box-shadow:0 14px 34px rgba(20,17,13,.35)}
+.stuhero:before{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(236,209,148,.35),transparent 65%)}
+.stuhero:after{content:"";position:absolute;left:-30px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(217,45,32,.22),transparent 65%)}
+.stuhero h2{display:block!important;text-transform:none!important;letter-spacing:0!important;margin:0;font-size:23px;line-height:1.15;font-weight:800;position:relative;color:#fff}
+.stuhero h2 em{font-style:normal;background:linear-gradient(90deg,#ecd194,#d9a441);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stuhero p{display:block!important;margin:6px 0 12px;font-size:13px;opacity:.88;position:relative}
+.stuhp{display:flex;gap:6px;flex-wrap:wrap;position:relative}
+.stuhp span{background:rgba(255,255,255,.12);border:1px solid rgba(236,209,148,.35);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;backdrop-filter:blur(4px)}
+.stoff{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding:2px}
+.stoff>div{flex:0 0 auto;min-width:158px;border-radius:16px;padding:11px 13px;color:#fff;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(20,17,13,.18)}
+.stoff b{display:block;font-size:14.5px;line-height:1.2}.stoff small{display:block;opacity:.9;font-size:11.5px;margin-top:3px}
+.stoff i{position:absolute;right:8px;top:4px;font-size:34px;opacity:.25;font-style:normal}
+.stprog{margin:8px 0 2px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.stprog .tr{height:7px;border-radius:5px;background:#eee6d6;overflow:hidden;margin-top:6px}.stprog .tr i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#2e9e5b);border-radius:5px;transition:width .4s}
+.stc{transition:transform .15s,box-shadow .15s}.stc:active{transform:scale(.98)}
+.stg .stc>div:last-child b{letter-spacing:-.01em}
+.stbh{font-size:16px;margin-top:8px}
+#stq{border-radius:999px!important;padding-left:16px!important;box-shadow:0 2px 10px rgba(20,17,13,.08)}
+.stchips{position:sticky;top:0;z-index:5}
+`;document.head.appendChild(st)}
+function stOffers(){const s=ST.settings,h=num(s.delivery_hours)||24,fr=num(s.free_delivery_above),O=[];
+ const nd=(typeof stDealCount==='function')?stDealCount():0;
+ if(nd)O.push(['linear-gradient(135deg,#d92d20,#f0783c)','⚡ '+nd+' live deals','Ends soon — grab before it’s gone','🔥']);
+ if(fr)O.push(['linear-gradient(135deg,#2e9e5b,#7bc47f)','🚚 Free delivery','On orders above '+inr(fr),'📦']);
+ O.push(['linear-gradient(135deg,#1d5fa8,#5aa0e6)','👛 Wallet & pay at salon','Order now, settle easily','💳']);
+ O.push(['linear-gradient(135deg,#8a5cc8,#c08be8)','✨ Genuine brands','Direct from trusted vendors','🏷']);
+ O.push(['linear-gradient(135deg,#b8892f,#e0c27a)','⏱ In '+h+' hours','Fast doorstep delivery','🛵']);
+ return `<div class="stoff">${O.map(o=>`<div style="background:${o[0]}"><i>${o[3]}</i><b>${o[1]}</b><small>${o[2]}</small></div>`).join('')}</div>`}
+function stHero2(){const s=ST.settings,n=ST.products.filter(p=>p.active).length,b=new Set(ST.products.filter(p=>p.active).map(p=>p.brand)).size;
+ return `<div class="stuhero"><h2>Everything your salon needs, <em>delivered fast</em>.</h2><p>Professional colour, tools, care &amp; furniture — all in one place.</p><div class="stuhp">${n?`<span>🛍 ${n}+ products</span>`:''}${b>1?`<span>🏷 ${b} brands</span>`:''}<span>🚚 ${num(s.delivery_hours)||24}h delivery</span></div></div>`}
+function stFreeBar(){const s=ST.settings,fr=num(s.free_delivery_above);if(!fr)return '';const T=stTotals(),pc=Math.min(100,Math.round(T.sub/fr*100)),left=fr-T.sub;
+ return `<div class="stprog"><div style="font-size:13px">${left>0?`🚚 Add <b>${inr(left)}</b> more for <b>free delivery</b>`:'🎉 <b>You’ve unlocked free delivery!</b>'}</div><div class="tr"><i style="width:${pc}%"></i></div></div>`}
+{const _v=viewStoreShop;viewStoreShop=function(){let h=_v();const plain=!(ST.q||'').trim()&&ST.cat==='All'&&ST.brand==='All';
+ /* replace plain delivery note with progress bar; add hero + offers on the home view */
+ h=h.replace(/<div class="note" style="margin:6px 0">[\s\S]*?<\/div>/,stFreeBar());
+ return (plain?stHero2()+stOffers():'')+h}}
 
 </script>
 </body>
