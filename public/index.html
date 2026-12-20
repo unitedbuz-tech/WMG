@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b271f43';
+const BUILD_ID='6b27201a';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3100,7 +3100,13 @@ const AI={on:false,shade:0,stream:null,mode:'colour'};
 const AI_SH=[['Chocolate','ചോക്ലേറ്റ്','#4a2c1d'],['Burgundy','ബർഗണ്ടി','#6d1230'],['Copper','കോപ്പർ','#b4571f'],['Honey blonde','ഹണി ബ്ലോണ്ട്','#c9973f'],['Ash blonde','ആഷ് ബ്ലോണ്ട്','#b9aa8a'],['Rose gold','റോസ് ഗോൾഡ്','#c98a82'],['Plum','പ്ലം','#5a2a63'],['Midnight blue','മിഡ്‌നൈറ്റ് ബ്ലൂ','#1d2a5b'],['Emerald','എമറാൾഡ്','#0e5a47'],['Jet black','ജെറ്റ് ബ്ലാക്ക്','#14110d']];
 const AI_FS=[['Oval','ഓവൽ'],['Round','റൗണ്ട്'],['Square','സ്ക്വയർ'],['Heart','ഹാർട്ട്'],['Long','ലോങ്']];
 function aiHero(){return `<div id="aihero" class="aih" data-act="ai_open" role="button" tabindex="0"><div class="aih-glow"></div><div class="aih-in"><div class="aih-tag">${L2('NEW · AI','പുതിയത് · AI')}</div><div class="aih-t">✨ ${L2('AI Style Studio','AI സ്റ്റൈൽ സ്റ്റുഡിയോ')}</div><div class="aih-s">${L2('Let your client see the new hair colour on herself — before the first brush stroke.','ആദ്യത്തെ ബ്രഷ് തൊടുന്നതിന് മുമ്പ് തന്നെ പുതിയ ഹെയർ കളർ ക്ലയൻ്റിന് സ്വന്തം മുഖത്ത് കാണാം.')}</div><div class="aih-sw">${AI_SH.map(s=>`<i style="background:${s[2]}"></i>`).join('')}</div><div class="aih-pills"><span>🎨 ${L2('Hair colour try-on','ഹെയർ കളർ ട്രൈ-ഓൺ')}</span><span>💎 ${L2('Face shape → best cuts','ഫേസ് ഷേപ്പ് → ചേരുന്ന കട്ട്')}</span></div><button class="aih-b" data-act="ai_open">📷 ${L2('Open Style Studio','സ്റ്റൈൽ സ്റ്റുഡിയോ തുറക്കുക')}</button></div></div>`}
-{const _v=viewDash;viewDash=function(){const h=_v.apply(this,arguments);const i=h.indexOf('<div class="kpis"');const hero=aiHero();return i>0?h.slice(0,i)+hero+h.slice(i):hero+h};}
+
+/* floating centre button above the bottom menu */
+function aiFab(){let f=document.getElementById('aifab');const nav=document.querySelector('nav');const show=!!nav&&!AI.on&&typeof S!=='undefined'&&S.user;
+ if(!show){if(f)f.remove();return}
+ if(!f){f=document.createElement('button');f.id='aifab';f.setAttribute('data-act','ai_open');f.innerHTML='<span class="aif-c">✨</span><span class="aif-l">'+L2('AI Style','AI സ്റ്റൈൽ')+'</span>';document.body.appendChild(f)}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{aiFab()}catch(e){}return r}}
+setInterval(()=>{try{aiFab()}catch(e){}},2000);
 function aiShow(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';document.body.appendChild(o)}
  const s=AI_SH[AI.shade];o.innerHTML=`<div class="aiw"><div class="aibar"><b>✨ ${L2('AI Style Studio','AI സ്റ്റൈൽ സ്റ്റുഡിയോ')}</b><button data-act="ai_close" class="aix">✕</button></div>
  <div class="aitabs"><span class="${AI.mode==='colour'?'on':''}" data-act="ai_mode" data-id="colour">🎨 ${L2('Hair colour','ഹെയർ കളർ')}</span><span class="${AI.mode==='face'?'on':''}" data-act="ai_mode" data-id="face">💎 ${L2('Face shape','ഫേസ് ഷേപ്പ്')}</span></div>
@@ -3108,15 +3114,20 @@ function aiShow(){let o=document.getElementById('aiov');if(!o){o=document.create
  ${AI.mode==='colour'?`<div class="aisw">${AI_SH.map((x,i)=>`<div class="${i===AI.shade?'on':''}" data-act="ai_shade" data-id="${i}"><i style="background:${x[2]}"></i><span>${L2(x[0],x[1])}</span></div>`).join('')}</div><div class="aibtns"><button class="btn" data-act="ai_snap">📸 ${L2('Take photo','ഫോട്ടോ എടുക്കുക')}</button></div>`
  :`<div class="aifs">${AI_FS.map(f=>`<div><b>${L2(f[0],f[1])}</b><span>—</span></div>`).join('')}</div><div class="mut" style="padding:8px 14px;font-size:12.5px">${L2('Look straight at the camera. The shape is detected on this phone; the photo is not saved.','നേരെ ക്യാമറയിലേക്ക് നോക്കുക. ആകൃതി ഈ ഫോണിൽ തന്നെ കണ്ടുപിടിക്കും; ഫോട്ടോ സേവ് ചെയ്യില്ല.')}</div>`}
  <div class="aifoot">🔒 ${L2('Ask the client’s permission before using the camera. Nothing is saved or uploaded.','ക്യാമറ ഉപയോഗിക്കുന്നതിന് മുമ്പ് ക്ലയൻ്റിൻ്റെ അനുമതി ചോദിക്കുക. ഒന്നും സേവ് / അപ്‌ലോഡ് ചെയ്യില്ല.')}</div></div>`;
- AI.on=true;aiCam()}
+ AI.on=true;aiFab();aiCam()}
 async function aiCam(){const v=document.getElementById('aivid');if(!v)return;if(AI.stream){v.srcObject=AI.stream;const p=document.getElementById('aiph');if(p)p.style.display='none';return}
  try{AI.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});const v2=document.getElementById('aivid');if(v2){v2.srcObject=AI.stream;const p=document.getElementById('aiph');if(p)p.style.display='none'}}catch(e){const p=document.getElementById('aiph');if(p)p.innerHTML='🚫<br>'+L2('Camera not allowed. Allow camera for this app and try again.','ക്യാമറ അനുവദിച്ചിട്ടില്ല. ഈ ആപ്പിന് ക്യാമറ അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.')}}
-function aiClose(){if(AI.stream){AI.stream.getTracks().forEach(t=>t.stop());AI.stream=null}AI.on=false;const o=document.getElementById('aiov');if(o)o.remove()}
+function aiClose(){if(AI.stream){AI.stream.getTracks().forEach(t=>t.stop());AI.stream=null}AI.on=false;const o=document.getElementById('aiov');if(o)o.remove();aiFab()}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=ai_]');if(!el)return;e.stopPropagation();const a=el.dataset.act,id=el.dataset.id;
  if(a==='ai_open')aiShow();else if(a==='ai_close')aiClose();else if(a==='ai_shade'){AI.shade=+id;aiShow()}else if(a==='ai_mode'){AI.mode=id;aiShow()}
  else if(a==='ai_snap'){stToast(L2('Photo capture comes with the AI engine step','ഫോട്ടോ എടുക്കൽ AI എൻജിൻ ഘട്ടത്തിൽ വരും'))}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.id==='aihero'){e.preventDefault();aiShow()}});
-(function(){const st=document.createElement('style');st.textContent=`
+(function(){const st=document.createElement('style');st.textContent=`#aifab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));z-index:7;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.aif-c{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(135deg,#f3dca0,#d9a93f 55%,#a97a1f);border:3px solid #14110d;box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 0 rgba(236,209,148,.6);animation:aipulse 2.4s ease-out infinite}
+.aif-l{font-size:11px;font-weight:800;color:#14110d;background:#ecd194;border-radius:9px;padding:1px 9px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+@keyframes aipulse{70%{box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 16px rgba(236,209,148,0)}100%{box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 0 rgba(236,209,148,0)}}
+@media(min-width:900px){#aifab{left:auto;right:30px;bottom:30px;transform:none;flex-direction:row;gap:10px;background:#14110d;border-radius:34px;padding:6px 18px 6px 6px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.aif-c{width:52px;height:52px;font-size:24px}.aif-l{background:none;color:#ecd194;font-size:15px;box-shadow:none}}
+
 .aih{position:relative;overflow:hidden;border-radius:22px;margin:14px 0;padding:26px 20px 22px;background:linear-gradient(135deg,#14110d 0%,#2a1d12 55%,#4a3216 100%);color:#fff;cursor:pointer;box-shadow:0 14px 34px rgba(20,17,13,.35);border:1px solid rgba(236,209,148,.35)}
 .aih-glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(236,209,148,.28),transparent 30%,rgba(201,138,130,.22),transparent 60%);animation:aispin 9s linear infinite}
 @keyframes aispin{to{transform:rotate(360deg)}}
