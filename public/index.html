@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b27755e';
+const BUILD_ID='6b277628';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3978,6 +3978,33 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 /* call-back list: after setting an outcome offer a message */
 document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.cbo;if(k===undefined||!waOk())return;const out=e.target.value;if(!out||out==='Not interested')return;
  setTimeout(()=>{const o=S.cb[k];if(!o||!o.phone)return;waBar(o.name,o.phone,'cb',waMsg('cb',{name:o.name},{outcome:out}))},120)},false);
+
+/* ================= Premium polish: roomy header, responsive on every screen, larger on big monitors ================= */
+{const st=document.createElement('style');st.id='premcss';st.textContent=`
+html,body{overflow-x:hidden;max-width:100%}
+img,canvas,video,svg{max-width:100%}
+header{padding:calc(12px + env(safe-area-inset-top)) 0 12px!important;background:linear-gradient(180deg,#201a13,#110e0a)!important;border-bottom:1px solid rgba(217,181,98,.55)!important;box-shadow:0 6px 24px rgba(0,0,0,.30),inset 0 -1px 0 rgba(255,255,255,.04)!important}
+header .wrap{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+header .row{flex-wrap:nowrap!important;gap:10px!important;min-width:0;align-items:center}
+header .row>*{flex-shrink:0}
+header .row>select,header .row>b{flex:1 1 auto;flex-shrink:1;min-width:0;max-width:360px}
+header select{min-height:42px!important;border-radius:12px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;padding:6px 12px!important;font-weight:600;text-overflow:ellipsis;max-width:none}
+header .pill{min-height:42px;min-width:42px;border-radius:12px!important;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important}
+header .qkh{min-height:42px;border-radius:12px;padding:0 16px}
+.logoimg{width:44px!important;height:44px!important;border-radius:12px!important}
+.bname{font-size:17px!important;letter-spacing:.4px!important}
+.upill{max-width:200px!important;white-space:nowrap}
+@media(max-width:760px){.bname,.bname::after{display:none!important}}
+@media(max-width:520px){header .row{gap:8px!important}.upill{font-size:0!important;padding:0!important;width:42px}.upill::before{content:"👤";font-size:17px}.qkh span{display:none}.qkh{padding:0 12px!important}.logoimg{width:40px!important;height:40px!important}}
+@media(max-width:340px){header .row>.pill[data-act=langopen]{display:none}}
+.sheet{max-height:92vh;max-height:92dvh}
+@media(max-height:520px){nav{padding-top:4px;padding-bottom:4px}nav button{padding:6px 8px;font-size:11px}.sheet{max-height:98dvh}header{padding-top:6px!important;padding-bottom:6px!important}}
+@media(min-width:900px){html{zoom:1.1}}
+@media(min-width:1280px){html{zoom:1.2}}
+@media(min-width:1700px){html{zoom:1.35}}
+@media(min-width:2200px){html{zoom:1.6}}
+@media(min-width:2900px){html{zoom:2}}
+`;document.head.appendChild(st)}
 
 </script>
 </body>
