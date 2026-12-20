@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b271244';
+const BUILD_ID='6b271f43';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3094,6 +3094,53 @@ function sfBox(){if(!sfCloud())return '';const sid=S.salon,P=SF.today.filter(p=>
 {const _rn=render;render=function(){const r=_rn.apply(this,arguments);try{if(SF.ph){let o=document.getElementById('sfph');if(!o){o=document.createElement('div');o.id='sfph';o.className='ov';document.body.appendChild(o)}const p=SF.ph,t=sfIst(p.at);o.innerHTML=`<div class="sheet" style="max-width:480px"><div class="row"><h3 class="sp" style="margin:0">${esc(p.staff_name)} · ${p.kind==='in'?'In':'Out'} ${t.t}</h3><button class="pill" data-act="sf_phx">✕</button></div><img src="${p.photo}" style="width:100%;border-radius:12px;margin-top:8px"><div class="mut" style="margin-top:6px;font-size:12.5px">${p.in_range===true?'📍 At salon ('+p.dist_m+' m)':p.in_range===false?'⚠ Away from salon ('+p.dist_m+' m)':'Location not checked'}${p.lat?` · <a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" rel="noopener">map</a>`:''}</div></div>`}else{const o=document.getElementById('sfph');if(o)o.remove()}}catch(e){}return r}}
 setInterval(()=>{try{sfPoll()}catch(e){}},45000);setInterval(()=>{try{sfPush(false)}catch(e){}},60000);
 setTimeout(async()=>{try{await sfLoadLogins();sfPoll();sfPush(true)}catch(e){}},9000);
+
+/* AI Style Studio — dashboard hero + try-on screen (look & feel preview) */
+const AI={on:false,shade:0,stream:null,mode:'colour'};
+const AI_SH=[['Chocolate','ചോക്ലേറ്റ്','#4a2c1d'],['Burgundy','ബർഗണ്ടി','#6d1230'],['Copper','കോപ്പർ','#b4571f'],['Honey blonde','ഹണി ബ്ലോണ്ട്','#c9973f'],['Ash blonde','ആഷ് ബ്ലോണ്ട്','#b9aa8a'],['Rose gold','റോസ് ഗോൾഡ്','#c98a82'],['Plum','പ്ലം','#5a2a63'],['Midnight blue','മിഡ്‌നൈറ്റ് ബ്ലൂ','#1d2a5b'],['Emerald','എമറാൾഡ്','#0e5a47'],['Jet black','ജെറ്റ് ബ്ലാക്ക്','#14110d']];
+const AI_FS=[['Oval','ഓവൽ'],['Round','റൗണ്ട്'],['Square','സ്ക്വയർ'],['Heart','ഹാർട്ട്'],['Long','ലോങ്']];
+function aiHero(){return `<div id="aihero" class="aih" data-act="ai_open" role="button" tabindex="0"><div class="aih-glow"></div><div class="aih-in"><div class="aih-tag">${L2('NEW · AI','പുതിയത് · AI')}</div><div class="aih-t">✨ ${L2('AI Style Studio','AI സ്റ്റൈൽ സ്റ്റുഡിയോ')}</div><div class="aih-s">${L2('Let your client see the new hair colour on herself — before the first brush stroke.','ആദ്യത്തെ ബ്രഷ് തൊടുന്നതിന് മുമ്പ് തന്നെ പുതിയ ഹെയർ കളർ ക്ലയൻ്റിന് സ്വന്തം മുഖത്ത് കാണാം.')}</div><div class="aih-sw">${AI_SH.map(s=>`<i style="background:${s[2]}"></i>`).join('')}</div><div class="aih-pills"><span>🎨 ${L2('Hair colour try-on','ഹെയർ കളർ ട്രൈ-ഓൺ')}</span><span>💎 ${L2('Face shape → best cuts','ഫേസ് ഷേപ്പ് → ചേരുന്ന കട്ട്')}</span></div><button class="aih-b" data-act="ai_open">📷 ${L2('Open Style Studio','സ്റ്റൈൽ സ്റ്റുഡിയോ തുറക്കുക')}</button></div></div>`}
+{const _v=viewDash;viewDash=function(){const h=_v.apply(this,arguments);const i=h.indexOf('<div class="kpis"');const hero=aiHero();return i>0?h.slice(0,i)+hero+h.slice(i):hero+h};}
+function aiShow(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';document.body.appendChild(o)}
+ const s=AI_SH[AI.shade];o.innerHTML=`<div class="aiw"><div class="aibar"><b>✨ ${L2('AI Style Studio','AI സ്റ്റൈൽ സ്റ്റുഡിയോ')}</b><button data-act="ai_close" class="aix">✕</button></div>
+ <div class="aitabs"><span class="${AI.mode==='colour'?'on':''}" data-act="ai_mode" data-id="colour">🎨 ${L2('Hair colour','ഹെയർ കളർ')}</span><span class="${AI.mode==='face'?'on':''}" data-act="ai_mode" data-id="face">💎 ${L2('Face shape','ഫേസ് ഷേപ്പ്')}</span></div>
+ <div class="aicam"><video id="aivid" autoplay playsinline muted></video><div class="aiph" id="aiph">📷<br>${L2('Starting camera…','ക്യാമറ തുടങ്ങുന്നു…')}</div><div class="aiguide"></div><div class="aichip" style="background:${s[2]}">${L2(s[0],s[1])}</div><div class="aibeta">${L2('Preview · AI engine connects next','പ്രിവ്യൂ · AI എൻജിൻ അടുത്ത ഘട്ടത്തിൽ')}</div></div>
+ ${AI.mode==='colour'?`<div class="aisw">${AI_SH.map((x,i)=>`<div class="${i===AI.shade?'on':''}" data-act="ai_shade" data-id="${i}"><i style="background:${x[2]}"></i><span>${L2(x[0],x[1])}</span></div>`).join('')}</div><div class="aibtns"><button class="btn" data-act="ai_snap">📸 ${L2('Take photo','ഫോട്ടോ എടുക്കുക')}</button></div>`
+ :`<div class="aifs">${AI_FS.map(f=>`<div><b>${L2(f[0],f[1])}</b><span>—</span></div>`).join('')}</div><div class="mut" style="padding:8px 14px;font-size:12.5px">${L2('Look straight at the camera. The shape is detected on this phone; the photo is not saved.','നേരെ ക്യാമറയിലേക്ക് നോക്കുക. ആകൃതി ഈ ഫോണിൽ തന്നെ കണ്ടുപിടിക്കും; ഫോട്ടോ സേവ് ചെയ്യില്ല.')}</div>`}
+ <div class="aifoot">🔒 ${L2('Ask the client’s permission before using the camera. Nothing is saved or uploaded.','ക്യാമറ ഉപയോഗിക്കുന്നതിന് മുമ്പ് ക്ലയൻ്റിൻ്റെ അനുമതി ചോദിക്കുക. ഒന്നും സേവ് / അപ്‌ലോഡ് ചെയ്യില്ല.')}</div></div>`;
+ AI.on=true;aiCam()}
+async function aiCam(){const v=document.getElementById('aivid');if(!v)return;if(AI.stream){v.srcObject=AI.stream;const p=document.getElementById('aiph');if(p)p.style.display='none';return}
+ try{AI.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:960}},audio:false});const v2=document.getElementById('aivid');if(v2){v2.srcObject=AI.stream;const p=document.getElementById('aiph');if(p)p.style.display='none'}}catch(e){const p=document.getElementById('aiph');if(p)p.innerHTML='🚫<br>'+L2('Camera not allowed. Allow camera for this app and try again.','ക്യാമറ അനുവദിച്ചിട്ടില്ല. ഈ ആപ്പിന് ക്യാമറ അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.')}}
+function aiClose(){if(AI.stream){AI.stream.getTracks().forEach(t=>t.stop());AI.stream=null}AI.on=false;const o=document.getElementById('aiov');if(o)o.remove()}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=ai_]');if(!el)return;e.stopPropagation();const a=el.dataset.act,id=el.dataset.id;
+ if(a==='ai_open')aiShow();else if(a==='ai_close')aiClose();else if(a==='ai_shade'){AI.shade=+id;aiShow()}else if(a==='ai_mode'){AI.mode=id;aiShow()}
+ else if(a==='ai_snap'){stToast(L2('Photo capture comes with the AI engine step','ഫോട്ടോ എടുക്കൽ AI എൻജിൻ ഘട്ടത്തിൽ വരും'))}},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.id==='aihero'){e.preventDefault();aiShow()}});
+(function(){const st=document.createElement('style');st.textContent=`
+.aih{position:relative;overflow:hidden;border-radius:22px;margin:14px 0;padding:26px 20px 22px;background:linear-gradient(135deg,#14110d 0%,#2a1d12 55%,#4a3216 100%);color:#fff;cursor:pointer;box-shadow:0 14px 34px rgba(20,17,13,.35);border:1px solid rgba(236,209,148,.35)}
+.aih-glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(236,209,148,.28),transparent 30%,rgba(201,138,130,.22),transparent 60%);animation:aispin 9s linear infinite}
+@keyframes aispin{to{transform:rotate(360deg)}}
+.aih-in{position:relative;text-align:center;max-width:620px;margin:0 auto}
+.aih-tag{display:inline-block;font-size:11px;letter-spacing:.14em;font-weight:800;color:#14110d;background:linear-gradient(90deg,#ecd194,#b8892b);padding:3px 12px;border-radius:12px}
+.aih-t{font-size:30px;font-weight:800;margin:10px 0 6px;color:#ecd194;letter-spacing:-.01em}
+.aih-s{font-size:14.5px;opacity:.88;line-height:1.45}
+.aih-sw{display:flex;justify-content:center;gap:7px;margin:16px 0 14px}.aih-sw i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.4);animation:aibob 2.4s ease-in-out infinite}
+.aih-sw i:nth-child(2n){animation-delay:.4s}.aih-sw i:nth-child(3n){animation-delay:.9s}@keyframes aibob{50%{transform:translateY(-5px)}}
+.aih-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px}.aih-pills span{font-size:12.5px;border:1px solid rgba(236,209,148,.5);border-radius:16px;padding:5px 12px;color:#ecd194}
+.aih-b{border:0;border-radius:14px;padding:15px 30px;font-size:16px;font-weight:800;color:#14110d;background:linear-gradient(90deg,#ecd194,#d9a93f);cursor:pointer;box-shadow:0 6px 18px rgba(217,169,63,.45)}
+@media(min-width:900px){.aih{padding:38px 30px}.aih-t{font-size:40px}.aih-s{font-size:16.5px}.aih-sw i{width:34px;height:34px}}
+#aiov{position:fixed;inset:0;z-index:200;background:#0b0907;overflow:auto;color:#fff}
+.aiw{max-width:560px;margin:0 auto;padding-bottom:20px}.aibar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:#ecd194;font-size:17px}.aix{border:0;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.aitabs{display:flex;gap:8px;padding:0 14px 10px}.aitabs span{flex:1;text-align:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px;cursor:pointer}.aitabs .on{background:linear-gradient(90deg,#ecd194,#d9a93f);color:#14110d}
+.aicam{position:relative;margin:0 14px;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh;width:calc(100% - 28px)}.aicam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.aiph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.8;padding:20px;color:#ccc}
+.aiguide{position:absolute;left:22%;right:22%;top:12%;bottom:18%;border:2px dashed rgba(236,209,148,.55);border-radius:50% 50% 46% 46%;pointer-events:none}
+.aichip{position:absolute;left:12px;top:12px;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:700;border:2px solid #fff;text-shadow:0 1px 3px #000}
+.aibeta{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11.5px;padding:6px;background:rgba(0,0,0,.55);color:#ecd194}
+.aisw{display:flex;gap:10px;overflow-x:auto;padding:14px;scrollbar-width:none}.aisw>div{flex:none;text-align:center;font-size:11.5px;width:68px;opacity:.75;cursor:pointer}.aisw .on{opacity:1}.aisw i{display:block;width:48px;height:48px;border-radius:50%;margin:0 auto 5px;border:3px solid rgba(255,255,255,.35)}.aisw .on i{border-color:#ecd194;box-shadow:0 0 0 3px rgba(236,209,148,.35)}
+.aibtns{padding:0 14px}.aibtns .btn{width:100%}
+.aifs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px}.aifs div{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 2px;text-align:center;font-size:12px}.aifs b{display:block;font-size:12.5px}.aifs span{opacity:.5}
+.aifoot{padding:12px 16px;font-size:12px;opacity:.7;text-align:center}`;document.head.appendChild(st)})();
 
 </script>
 </body>
