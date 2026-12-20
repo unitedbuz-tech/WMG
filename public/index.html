@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b275e0c';
+const BUILD_ID='6b275fea';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3218,8 +3218,9 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 .aifoot{padding:12px 16px;font-size:12px;opacity:.7;text-align:center}`;document.head.appendChild(st)})();
 
 /* ---- Live face lenses: stick to the face while the head moves (MediaPipe FaceLandmarker, VIDEO mode) ---- */
-const LN={lens:'bridal',raf:0,lm:null,loading:null,run:false,ph:{},ps:[],t0:0,last:null,mouth:0};
+const LN={lens:'hairs',raf:0,lm:null,loading:null,run:false,ph:{},ps:[],t0:0,last:null,mouth:0};
 const LENSES=[
+ {id:'hairs',en:'Hair styles',ml:'ഹെയർ സ്റ്റൈൽസ്',ic:'💇',draw:lnHairImg,clr:2,opts:[['long','Long layered','ലോങ് ലെയേർഡ്'],['bob','Sleek bob','സ്ലീക്ക് ബോബ്'],['quiff','Men’s quiff','പുരുഷ ക്വിഫ്']]},
  {id:'bridal',en:'Bridal jewels',ml:'ബ്രൈഡൽ ആഭരണം',ic:'👑',draw:lnBridal},
  {id:'glow',en:'Golden glow',ml:'ഗോൾഡൻ ഗ്ലോ',ic:'✨',draw:lnGlow},
  {id:'beard',en:'Beard',ml:'താടി',ic:'🧔',draw:lnBeard,clr:1,opts:[['stub','Stubble','ചെറിയ താടി'],['full','Full beard','ഫുൾ താടി'],['goat','Goatee','ഗോട്ടി']]},
@@ -3345,6 +3346,21 @@ function lnSnap(){const cv=document.getElementById('lncv');if(!cv||!LN.last){stT
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=ln_]');if(!el)return;e.stopPropagation();const a=el.dataset.act;
  if(a==='ln_pick'){LN.lens=el.dataset.id;LN.ps=[];LN.ph={};document.querySelectorAll('#lnchips span').forEach(s=>s.classList.toggle('on',s.dataset.id===LN.lens));const o=document.getElementById('lnopts');if(o){const l=LENSES.find(q=>q.id===LN.lens);if(l&&l.clr!==undefined&&!LN.clrSet)LN.clr=l.clr;o.innerHTML=lnOpts()}}else if(a==='ln_sub'){LN.sub[LN.lens]=el.dataset.id;document.getElementById('lnopts').innerHTML=lnOpts()}else if(a==='ln_clr'){LN.clr=+el.dataset.id;LN.clrSet=1;document.getElementById('lnopts').innerHTML=lnOpts()}else if(a==='ln_snap')lnSnap()},true);
 {const _c=aiClose;aiClose=function(){lnStop();return _c.apply(this,arguments)}}
+
+/* ---- photo-real hair cards: pre-rendered strand textures warped onto the head with 3 anchor points ---- */
+const LNH={img:{},tint:{}};
+function lnHairGet(id,hex){let im=LNH.img[id];if(!im){im=LNH.img[id]=new Image();im.onload=()=>{im.ok=1};im.src='/hair/'+id+'.webp';return null}if(!im.ok)return null;
+ const k=id+hex;if(LNH.tint[k])return LNH.tint[k];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const z=c.getContext('2d');z.drawImage(im,0,0);
+ const d=z.getImageData(0,0,c.width,c.height),a=d.data,n=parseInt(hex.slice(1),16),R=n>>16,G=(n>>8)&255,B=n&255;
+ for(let i=0;i<a.length;i+=4){const L=a[i]/255,h=Math.max(0,L-.7)*128;a[i]=Math.min(255,R*L*1.7+h);a[i+1]=Math.min(255,G*L*1.7+h);a[i+2]=Math.min(255,B*L*1.7+h)}
+ z.putImageData(d,0,0);LNH.tint[k]=c;return c}
+function lnAffine(S,D){const[s0,s1,s2]=S,[d0,d1,d2]=D,det=(s1[0]-s0[0])*(s2[1]-s0[1])-(s2[0]-s0[0])*(s1[1]-s0[1]);if(!det)return null;
+ const a=((d1[0]-d0[0])*(s2[1]-s0[1])-(d2[0]-d0[0])*(s1[1]-s0[1]))/det,c=((d2[0]-d0[0])*(s1[0]-s0[0])-(d1[0]-d0[0])*(s2[0]-s0[0]))/det,
+  b=((d1[1]-d0[1])*(s2[1]-s0[1])-(d2[1]-d0[1])*(s1[1]-s0[1]))/det,d=((d2[1]-d0[1])*(s1[0]-s0[0])-(d1[1]-d0[1])*(s2[0]-s0[0]))/det;
+ return[a,b,c,d,d0[0]-a*s0[0]-c*s0[1],d0[1]-b*s0[0]-d*s0[1]]}
+function lnHairImg(x,f,t,dt){const id=LN.sub.hairs||'long',img=lnHairGet(id,lnCol());if(!img)return;const p=f.p;
+ const m=lnAffine([[320,264],[182,440],[458,440]],[[p[10].x,p[10].y],[p[234].x,p[234].y],[p[454].x,p[454].y]]);if(!m)return;
+ x.save();x.setTransform(...m);x.imageSmoothingQuality='high';x.drawImage(img,0,0);x.restore()}
 
 /* AI Skin Analysis — on-device face scan -> detailed downloadable report (PNG / PDF). Nothing is uploaded. */
 const SKN={res:null,lm:null,loading:null,busy:false,img:null};
