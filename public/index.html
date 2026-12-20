@@ -1391,7 +1391,7 @@ function rptData(id){const f=S.rfrom,to=S.rto,SS=scopeSalons(),inR=d=>d>=f&&d<=t
  else if(id==='inv'){o.head=['Outlet','Product','Type','Unit','In stock','Reorder level','Price incl GST','Status'];SS.forEach(s=>(S.inv[s.id]||[]).forEach(p=>o.rows.push([s.name,p.name,p.kind==='use'?'Salon use':'Retail',p.unit,p.stock,p.reorder,p.price||'',p.stock<0?'Negative':p.stock<=p.reorder?'Low':'OK'])))}
  else if(id==='moves'){o.head=['Time','Outlet','Product','By','Change'];o.rows=S.log.filter(l=>l.action==='stockchg'&&SS.some(s=>s.id===l.salon)&&inR(iso(l.at))).map(l=>[l.at.slice(0,16).replace('T',' '),sn(l.salon),l.client,l.user,l.changes.map(c=>c.a+' -> '+c.b).join('; ')])}
  else if(id==='clients'){o.head=['Outlet','Client','Phone','Visits','Total spend','Average bill','Last visit','Type'];SS.forEach(s=>clientList(s.id).forEach(c=>o.rows.push([s.name,c.name,c.phone,c.visits,Math.round(c.spend),Math.round(c.spend/c.visits),c.last,c.visits>1?'Returning':(c.type||'')])))}
- else if(id==='close'){o.head=['Date','Outlet','Type','Detail','Amount','Expected cash','Counted','Variance','By'];S.closings.filter(c=>inR(c.date)&&SS.some(s=>s.id===c.salon)).forEach(c=>o.rows.push([c.date,sn(c.salon),'Closing',c.note||'','',Math.round(c.expected),Math.round(c.counted),Math.round(c.variance),c.user]));S.expenses.filter(e=>inR(e.date)&&SS.some(s=>s.id===e.salon)).forEach(e=>o.rows.push([e.date,sn(e.salon),'Expense',e.cat+(e.note?' - '+e.note:''),num(e.amount),'','','',e.user]));o.rows.sort((a,b)=>a[0].localeCompare(b[0]))}
+ else if(id==='close'){o.head=['Date','Outlet','Type','Detail','Amount','Expected cash','Counted','Variance','By','Opening float','Withdrawn','Left for tomorrow','To bank/owner','Unfinished bills'];S.closings.filter(c=>inR(c.date)&&SS.some(s=>s.id===c.salon)).forEach(c=>o.rows.push([c.date,sn(c.salon),'Closing',c.note||'','',Math.round(c.expected),Math.round(c.counted),Math.round(c.variance),c.user,Math.round(c.open||0),Math.round((c.wd||[]).reduce((a,w)=>a+num(w.amt),0)),Math.round(c.nextFloat||0),Math.round(c.deposit||0),c.unfinished||0]));S.expenses.filter(e=>inR(e.date)&&SS.some(s=>s.id===e.salon)).forEach(e=>o.rows.push([e.date,sn(e.salon),'Expense',e.cat+(e.note?' - '+e.note:''),num(e.amount),'','','',e.user]));o.rows.sort((a,b)=>a[0].localeCompare(b[0]))}
  else if(id==='callback'){o.head=['Called at','Outlet','Client','Phone','Last visit','Last services','Outcome','Remark','By'];o.rows=Object.values(S.cb).filter(r=>r.at&&inR(iso(r.at))&&SS.some(s=>s.id===r.salon)).map(r=>[r.at.slice(0,16).replace('T',' '),sn(r.salon),r.name,r.phone,r.last,r.svc,r.outcome||'',r.remark||'',r.by])}
  else if(id==='expenses'){o.head=['Date','Outlet','Category','Description','Vendor','Bill no','Amount','Payment','Bills attached','Entered by'];S.expenses.filter(x=>SS.some(z=>z.id===x.salon)&&inR(x.date)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>o.rows.push([x.date,sn(x.salon),x.cat,x.note||'',x.vendor||'',x.billNo||'',num(x.amount),x.pay||'',bills(x),x.by||'']))}
  else if(id==='expcat'){o.head=['Outlet','Category','Entries','Amount'];SS.forEach(z=>{const m={};S.expenses.filter(x=>x.salon===z.id&&inR(x.date)).forEach(x=>{const k=m[x.cat]=m[x.cat]||[0,0];k[0]++;k[1]+=num(x.amount)});Object.entries(m).sort((a,b)=>b[1][1]-a[1][1]).forEach(([c,v])=>o.rows.push([z.name,c,v[0],v[1]]))})}
@@ -1575,8 +1575,8 @@ else if(a==='fmode'){S.fmode=id;render()}else if(a==='payopen'){S.pay2={i:+id,m:
 
  else if(a==='cview'){S.cview=id;render()}
  else if(a==='dclose'){S.dclose=true;render()}
- else if(a==='addexp'){const amt=num(document.getElementById('eamt').value);if(amt>0){S.expenses.push({id:'e'+(nid()),salon:S.salon,date:TODAY,amount:amt,cat:S.pick.exp||EXP[0],note:(document.getElementById('enote').value||'').trim(),user:S.user.name});save();render()}}
- else if(a==='delexp'){S.expenses=S.expenses.filter(e=>e.id!==id);save();render()}
+ else if(a==='addexp'){if(typeof dcClosing==='function'&&dcClosing()){stToast('Day is closed',true);return}const amt=num(document.getElementById('eamt').value);if(amt>0){S.expenses.push({id:'e'+(nid()),salon:S.salon,date:TODAY,amount:amt,cat:S.pick.exp||EXP[0],note:(document.getElementById('enote').value||'').trim(),user:S.user.name});save();render()}}
+ else if(a==='delexp'){if(typeof dcClosing==='function'&&dcClosing()){stToast('Day is closed',true);return}S.expenses=S.expenses.filter(e=>e.id!==id);save();render()}
  else if(a==='saveclose'){const v=document.getElementById('dcc').value;if(v==='')return;const L=R().filter(r=>r.date===TODAY&&r.pay==='Cash'),cash=L.reduce((x,r)=>x+num(r.billed),0),exT=S.expenses.filter(e=>e.salon===S.salon&&e.date===TODAY).reduce((x,e)=>x+num(e.amount),0),exp=cash-exT,c=num(v);S.closings.unshift({id:'d'+(nid()),salon:S.salon,date:TODAY,expected:exp,counted:c,variance:c-exp,note:(document.getElementById('dcn').value||'').trim(),user:S.user.name,at:new Date().toISOString()});save();render()}
  else if(a==='rprev'){S.rpt=S.rpt===id?'':id;render()}
  else if(a==='rdl')dl(id,el);
@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b275fea';
+const BUILD_ID='6b27709c';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3677,6 +3677,122 @@ setInterval(()=>{try{tkFab()}catch(e){}},2000);setInterval(()=>{try{if(S.user&&!
 .tktabs{display:flex;gap:8px;padding:0 14px 10px}.tktabs span{flex:1;text-align:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:700;font-size:13.5px;cursor:pointer}.tktabs .on{background:linear-gradient(90deg,#2aa9a0,#16786f)}
 .tkl{display:block;font-size:12.5px;margin:10px 0;opacity:.95}.tkl select,.tkl input,.tkl textarea,#tkov textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-family:inherit}.tkl select option{color:#000}
 #tkov .card{background:rgba(255,255,255,.06);color:#fff;border-radius:14px;padding:12px;margin:8px 0}#tkov .mut{color:rgba(255,255,255,.65)}`;document.head.appendChild(st)})();
+
+/* ================= Day close v2: float, denominations, withdrawals, reconciliation, checks, lock, history, summary ================= */
+const DC={d:{},hist:false,view:null,den:[500,200,100,50,20,10]};
+const dcKey=()=>'sd.dc.'+S.salon+'.'+TODAY;
+function dcDraft(){const k=dcKey();if(!DC.d[k]){let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}DC.d[k]=o||{den:{},coins:'',wd:[],nf:null,of:null,real:{},ck:{},note:'',force:false}}return DC.d[k]}
+function dcSaveDraft(){try{localStorage.setItem(dcKey(),JSON.stringify(dcDraft()))}catch(e){}}
+const dcClosing=(d)=>(S.closings||[]).find(c=>c.salon===S.salon&&c.date===(d||TODAY));
+const dcPrev=()=>(S.closings||[]).filter(c=>c.salon===S.salon&&c.date<TODAY).sort((a,b)=>a.date<b.date?1:-1)[0];
+const DC_CK=[['Lights, AC & music switched off','ലൈറ്റ്, AC, മ്യൂസിക് ഓഫ് ചെയ്തു'],['Hair dryers, irons & machines unplugged','ഡ്രയർ, അയൺ, മെഷീനുകൾ അൺപ്ലഗ് ചെയ്തു'],['Tools sanitised and stored','ടൂൾസ് സാനിറ്റൈസ് ചെയ്ത് വെച്ചു'],['Waste cleared, floor cleaned','മാലിന്യം നീക്കി, തറ വൃത്തിയാക്കി'],['Cash locked in drawer / safe','ക്യാഷ് ഡ്രോയർ / സേഫിൽ പൂട്ടി'],['Shutter / door locked, keys handed over','ഷട്ടർ പൂട്ടി, താക്കോൽ ഏൽപ്പിച്ചു']];
+function dcCalc(){const dr=dcDraft(),L=R().filter(r=>r.date===TODAY&&r.status!=='Cancelled'),all=R().filter(r=>r.date===TODAY);
+ const sumP=m=>L.filter(r=>r.pay===m).reduce((a,r)=>a+num(r.billed),0),pays=S.pay.map(m=>({m,amt:sumP(m)}));
+ const cash=sumP('Cash'),billed=L.reduce((a,r)=>a+num(r.billed),0),disc=L.reduce((a,r)=>a+num(r.discount),0),retail=L.reduce((a,r)=>a+num(r.retail),0);
+ const unfinished=L.filter(r=>['Waiting','Ongoing','Upcoming'].includes(r.status)).length,cancelled=all.filter(r=>r.status==='Cancelled').length;
+ const ex=S.expenses.filter(e=>e.salon===S.salon&&e.date===TODAY),exT=ex.reduce((a,e)=>a+num(e.amount),0);
+ const pv=dcPrev(),of=dr.of!==null&&dr.of!==''?num(dr.of):(pv?num(pv.nextFloat):0),wdT=dr.wd.reduce((a,w)=>a+num(w.amt),0);
+ const expected=of+cash-exT-wdT;let counted=num(dr.coins);DC.den.forEach(n=>counted+=n*num(dr.den[n]));
+ const nf=dr.nf!==null&&dr.nf!==''?num(dr.nf):(pv&&pv.nextFloat!==undefined?num(pv.nextFloat):0);
+ const st={};L.filter(r=>r.status==='Completed').forEach(r=>{const ns=(r.stylists&&r.stylists.length?r.stylists:['—']);ns.forEach(n=>{const o=st[n]||(st[n]={n:0,a:0});o.n++;o.a+=num(r.billed)/ns.length})});
+ let unm=0,pres=0,tot=0;try{actStaff().forEach(x=>{tot++;const f=dayInfo(x.id,TODAY);if(f.st==='P')pres++;else if(f.unmarked)unm++})}catch(e){}
+ const low=(INV()||[]).filter(p=>p.reorder!==undefined&&p.stock!==undefined&&num(p.stock)<=num(p.reorder)).map(p=>p.name);
+ let ckDone=null;try{ckDone=!!ckRun(TODAY,'close')}catch(e){}
+ const nonCash=pays.filter(p=>p.m!=='Cash').map(p=>{const rv=dr.real[p.m];const has=rv!==undefined&&rv!=='';return{m:p.m,app:p.amt,real:has?num(rv):null,diff:has?num(rv)-p.amt:null}});
+ return{L,pays,cash,billed,disc,retail,unfinished,cancelled,ex,exT,of,wdT,expected,counted,variance:counted-expected,nf,deposit:counted-nf,st,unm,pres,tot,low,ckDone,nonCash,clients:L.length,newC:L.filter(r=>r.clientType==='New').length,oldC:L.filter(r=>r.clientType==='Old').length,pv}}
+const dcN=(v)=>v===''||v==null?'':String(v);
+function dcSum(c){/* printable / shareable text of a closing doc */
+ const d=c.date.split('-').reverse().join('/'),ln=[];ln.push(`DAY CLOSE — ${salonName(c.salon)||c.salon} — ${d}`);ln.push(`Closed by ${c.user}${c.at?' at '+new Date(c.at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}`);ln.push('');
+ const s=c.sales||{};ln.push(`Clients ${s.clients||0} · Billed ${inr(s.billed||0)}${s.disc?' · Discount '+inr(s.disc):''}${s.retail?' · Retail '+inr(s.retail):''}`);(s.pays||[]).forEach(p=>ln.push(`  ${p.m}: ${inr(p.amt)}`));
+ ln.push('');ln.push('CASH');ln.push(`  Opening float ${inr(c.open||0)}`);ln.push(`  + Cash sales ${inr(c.cashSales||0)}`);ln.push(`  − Expenses ${inr(c.expT||0)}`);(c.wd||[]).forEach(w=>ln.push(`  − Withdrawn ${inr(w.amt)} (${w.to||'-'}${w.note?', '+w.note:''})`));
+ ln.push(`  = Expected ${inr(c.expected)}`);ln.push(`  Counted ${inr(c.counted)} → ${c.variance===0?'TALLY':(c.variance>0?'EXCESS ':'SHORT ')+inr(Math.abs(c.variance))}`);
+ if(c.den){ln.push('  Notes: '+DC.den.filter(n=>num(c.den[n])).map(n=>`${n}×${c.den[n]}`).join('  ')+(num(c.coins)?`  coins ${inr(c.coins)}`:''))}
+ ln.push(`  Left in drawer (next-day float) ${inr(c.nextFloat||0)} · To bank / owner ${inr(c.deposit||0)}`);
+ if((c.nonCash||[]).some(n=>n.real!==null)){ln.push('');ln.push('NON-CASH CHECK');c.nonCash.forEach(n=>{if(n.real!==null)ln.push(`  ${n.m}: app ${inr(n.app)} · settlement ${inr(n.real)} · ${n.diff===0?'match':'diff '+inr(n.diff)}`)})}
+ if(c.exps&&c.exps.length){ln.push('');ln.push('EXPENSES');c.exps.forEach(e=>ln.push(`  ${e.cat}${e.note?' — '+e.note:''}: ${inr(e.amount)}`))}
+ if(c.stylists&&c.stylists.length){ln.push('');ln.push('STYLISTS');c.stylists.forEach(x=>ln.push(`  ${x.n}: ${x.c} bills · ${inr(x.a)}`))}
+ ln.push('');ln.push(`Unfinished bills ${c.unfinished||0} · Cancelled ${c.cancelled||0} · Staff present ${c.pres||0}/${c.tot||0}${c.unm?' ('+c.unm+' unmarked)':''}`);
+ if(c.low&&c.low.length)ln.push('Low stock: '+c.low.join(', '));if(c.note)ln.push('Note: '+c.note);return ln.join('\n')}
+function dcMoney(l,r,id,cls){return `<div class="row" style="padding:3px 0"><span class="sp">${l}</span><b ${id?`id="${id}"`:''} ${cls?`style="${cls}"`:''}>${r}</b></div>`}
+function dcClosedView(c){const s=c.sales||{};const vv=c.variance;
+ return `<div class="note" style="margin:8px 0">🔒 ${L2('Day closed by','ക്ലോസ് ചെയ്തത്')} <b>${esc(c.user)}</b>${c.at?' · '+new Date(c.at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}</div>
+ <div class="kpis">${(s.pays||[]).map(p=>kpi(inr(p.amt),p.m)).join('')}${kpi(inr(s.billed||0),t('billed'))}</div>
+ <div class="card">${dcMoney(L2('Opening float','ഓപ്പണിങ് ക്യാഷ്'),inr(c.open||0))}${dcMoney('+ '+L2('Cash sales','ക്യാഷ് വിൽപന'),inr(c.cashSales||0))}${dcMoney('− '+t('expenses'),inr(c.expT||0))}${(c.wd||[]).map(w=>dcMoney('− '+L2('Withdrawn','പിൻവലിച്ചത്')+' · '+esc(w.to||'-'),inr(w.amt))).join('')}
+ <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px">${dcMoney(t('expected'),inr(c.expected))}${dcMoney(t('counted'),inr(c.counted))}${dcMoney(t('variance'),(vv>0?'+':'')+inr(vv)+(vv===0?' ✓':''),'',vv===0?'color:var(--ok)':'color:var(--bad)')}</div></div>
+ ${c.den?`<div class="mut" style="font-size:13px;margin:4px 2px">${DC.den.filter(n=>num(c.den[n])).map(n=>`₹${n} × ${c.den[n]}`).join(' · ')}${num(c.coins)?' · '+L2('Coins','നാണയം')+' '+inr(c.coins):''}</div>`:''}
+ <div class="card">${dcMoney(L2('Left in drawer for tomorrow','നാളേക്ക് ഡ്രോയറിൽ വെച്ചത്'),inr(c.nextFloat||0))}${dcMoney(L2('To bank / owner','ബാങ്ക് / ഉടമയ്ക്ക്'),inr(c.deposit||0))}</div>
+ ${(c.nonCash||[]).filter(n=>n.real!==null).length?`<h2>${L2('Non-cash check','നോൺ-ക്യാഷ് പരിശോധന')}</h2><div class="card">${c.nonCash.filter(n=>n.real!==null).map(n=>dcMoney(esc(n.m)+' · '+L2('app','ആപ്പ്')+' '+inr(n.app)+' / '+L2('settled','സെറ്റിൽ')+' '+inr(n.real),n.diff===0?'✓':inr(n.diff),'',n.diff===0?'color:var(--ok)':'color:var(--bad)')).join('')}</div>`:''}
+ ${c.note?`<div class="note">${esc(c.note)}</div>`:''}
+ <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="dc_print" data-id="${c.date}">🖨 ${L2('PDF / Print','PDF / പ്രിൻ്റ്')}</button><button class="btn g" style="flex:1" data-act="dc_share" data-id="${c.date}">📤 ${L2('Share','ഷെയർ')}</button></div>
+ ${S.user&&S.user.role==='owner'&&c.date===TODAY?`<button class="btn g" style="width:100%;margin-top:8px" data-act="dc_reopen">🔓 ${L2('Re-open day (owner)','ദിവസം വീണ്ടും തുറക്കുക (ഉടമ)')}</button>`:''}`}
+function dcHistView(){const L=(S.closings||[]).filter(c=>c.salon===S.salon).sort((a,b)=>a.date<b.date?1:-1).slice(0,45);
+ if(DC.view){const c=L.find(x=>x.date===DC.view);if(c)return `<button class="pill" data-act="dc_hback">← ${L2('Back','തിരികെ')}</button><h2>${c.date.split('-').reverse().join('/')}</h2>`+dcClosedView(c)}
+ return L.length?L.map(c=>{const v=c.variance;return `<div class="card tap" data-act="dc_hview" data-id="${c.date}" style="cursor:pointer"><div class="row"><b class="sp">${c.date.split('-').reverse().join('/')}</b><span>${inr(c.counted)}</span><span class="badge" style="margin-left:8px;background:${v===0?'var(--ok)':'var(--bad)'};color:#fff">${v===0?'✓':(v>0?'+':'')+inr(v)}</span></div><div class="mut" style="font-size:12px">${esc(c.user)}${c.sales?' · '+L2('Billed','ബിൽ')+' '+inr(c.sales.billed):''}</div></div>`}).join(''):`<div class="mut">${L2('No closings yet','ക്ലോസിങ്ങുകൾ ഇല്ല')}</div>`}
+function dayCloseView(){const d=TODAY,cl=dcClosing();const head=`<div class="ov" data-act="ovx"><div class="sheet"><div class="row"><h1 class="sp">${t('dayClose')} · ${d.slice(8)}/${d.slice(5,7)}</h1><button class="pill" data-act="ovx2">✕</button></div>
+ <div class="chips" style="margin:6px 0"><span class="chip ${!DC.hist?'on':''}" data-act="dc_tab" data-id="today">${L2('Today','ഇന്ന്')}</span><span class="chip ${DC.hist?'on':''}" data-act="dc_tab" data-id="hist">${L2('History','ചരിത്രം')}</span></div>`;
+ if(DC.hist)return head+dcHistView()+'</div></div>';
+ if(cl)return head+dcClosedView(cl)+'</div></div>';
+ pk('exp',O(EXP));const dr=dcDraft(),c=dcCalc();
+ const sec=(n,h)=>`<h2 style="margin-top:16px">${n}. ${h}</h2>`;
+ let h=head;
+ /* 1 sales */
+ h+=sec(1,L2('Today’s sales','ഇന്നത്തെ വിൽപന'))+`<div class="kpis">${c.pays.map(p=>kpi(inr(p.amt),p.m)).join('')}${kpi(inr(c.billed),t('billed'))}</div><div class="mut" style="font-size:13px">${c.clients} ${L2('clients','ക്ലയൻ്റ്')} (${c.newC} ${L2('new','പുതിയ')} · ${c.oldC} ${L2('old','പഴയ')})${c.disc?' · '+L2('Discount','ഡിസ്കൗണ്ട്')+' '+inr(c.disc):''}${c.retail?' · '+L2('Retail','റീട്ടെയിൽ')+' '+inr(c.retail):''}${c.cancelled?' · '+L2('Cancelled','റദ്ദാക്കി')+' '+c.cancelled:''}</div>`;
+ /* 2 expenses */
+ h+=sec(2,t('expenses'))+(c.ex.map(e=>`<div class="line"><span>${esc(e.cat)}${e.note?' · '+esc(e.note):''}</span><b>${inr(e.amount)}</b><button class="pill" data-act="delexp" data-id="${e.id}">✕</button></div>`).join('')||'<div class="mut">—</div>')+
+  `<div class="row" style="margin-top:8px">${wheel('w-exp',O(EXP),S.pick.exp,v=>{S.pick.exp=v})}<div style="flex:0 0 40%;display:flex;flex-direction:column;gap:8px"><input id="eamt" type="number" inputmode="numeric" placeholder="₹"><input id="enote" placeholder="${t('note')}"><button class="btn" data-act="addexp">+</button></div></div>`;
+ /* 3 withdrawals */
+ h+=sec(3,L2('Cash taken out of the drawer','ഡ്രോയറിൽ നിന്ന് എടുത്ത ക്യാഷ്'))+(dr.wd.map((w,i)=>`<div class="line"><span>${esc(w.to||'-')}${w.note?' · '+esc(w.note):''}</span><b>${inr(w.amt)}</b><button class="pill" data-act="dc_wdx" data-id="${i}">✕</button></div>`).join('')||'<div class="mut">—</div>')+
+  `<div class="row" style="gap:6px;margin-top:6px"><input id="dcwa" type="number" inputmode="numeric" placeholder="₹" style="flex:0 0 26%"><input id="dcwt" placeholder="${L2('Taken by (owner / bank)','എടുത്തത് (ഉടമ / ബാങ്ക്)')}" style="flex:1"><button class="btn" data-act="dc_wd">+</button></div>`;
+ /* 4 cash drawer + denominations */
+ h+=sec(4,L2('Cash drawer','ക്യാഷ് ഡ്രോയർ'))+`<div class="card">
+  <div class="row" style="padding:3px 0"><span class="sp">${L2('Opening float','ഓപ്പണിങ് ക്യാഷ്')}${c.pv?'':' <small class="mut">('+L2('no earlier closing','മുൻ ക്ലോസിങ് ഇല്ല')+')</small>'}</span><input data-dc="of" type="number" inputmode="numeric" value="${dcN(dr.of!==null&&dr.of!==''?dr.of:c.of)}" style="width:110px;text-align:right"></div>
+  ${dcMoney('+ '+L2('Cash sales','ക്യാഷ് വിൽപന'),inr(c.cash))}${dcMoney('− '+t('expenses'),inr(c.exT))}${dcMoney('− '+L2('Withdrawn','പിൻവലിച്ചത്'),inr(c.wdT),'dc_wd_t')}
+  <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px">${dcMoney(t('expected'),inr(c.expected),'dc_exp')}</div></div>
+  <label>${L2('Count the notes','നോട്ടുകൾ എണ്ണുക')}</label><div class="card">${DC.den.map(n=>`<div class="dcden"><b>₹${n}</b><input data-dc="d${n}" type="number" inputmode="numeric" min="0" placeholder="0" value="${dcN(dr.den[n])}"><span id="dcr${n}" style="text-align:right">${inr(n*num(dr.den[n]))}</span></div>`).join('')}
+  <div class="dcden"><b>${L2('Coins ₹','നാണയം ₹')}</b><input data-dc="coins" type="number" inputmode="numeric" min="0" placeholder="0" value="${dcN(dr.coins)}"><span></span></div>
+  <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px">${dcMoney(t('counted'),inr(c.counted),'dc_tot')}${dcMoney(t('variance'),(c.variance>0?'+':'')+inr(c.variance),'dc_var',c.variance===0?'color:var(--ok)':'color:var(--bad)')}</div></div>`;
+ /* 5 float + deposit */
+ h+=sec(5,L2('Tomorrow’s float','നാളത്തെ ഫ്ലോട്ട്'))+`<div class="card"><div class="row" style="padding:3px 0"><span class="sp">${L2('Leave in drawer for tomorrow','നാളേക്ക് ഡ്രോയറിൽ വെക്കുന്നത്')}</span><input data-dc="nf" type="number" inputmode="numeric" value="${dcN(dr.nf!==null&&dr.nf!==''?dr.nf:c.nf)}" style="width:110px;text-align:right"></div>${dcMoney(L2('Take to bank / owner','ബാങ്ക് / ഉടമയ്ക്ക് കൊണ്ടുപോകുന്നത്'),inr(Math.max(0,c.deposit)),'dc_dep')}<div class="mut" id="dc_depw" style="font-size:12px">${c.deposit<0?'⚠ '+L2('Float is more than the cash counted','ഫ്ലോട്ട് എണ്ണിയ ക്യാഷിനേക്കാൾ കൂടുതലാണ്'):''}</div></div>`;
+ /* 6 non cash */
+ if(c.nonCash.length)h+=sec(6,L2('UPI / Card check (optional)','UPI / കാർഡ് പരിശോധന (ഓപ്ഷണൽ)'))+`<div class="mut" style="font-size:12px;margin-bottom:4px">${L2('Enter what the machine / UPI app shows as settled today.','മെഷീൻ / UPI ആപ്പിൽ ഇന്ന് സെറ്റിൽ ആയ തുക ഇടുക.')}</div><div class="card">${c.nonCash.map(n=>`<div class="row" style="padding:3px 0"><span class="sp">${esc(n.m)} <small class="mut">${L2('app','ആപ്പ്')} ${inr(n.app)}</small></span><input data-dc="r:${esc(n.m)}" type="number" inputmode="numeric" placeholder="₹" value="${dcN(dr.real[n.m])}" style="width:100px;text-align:right"><b id="dcn_${esc(n.m).replace(/\W/g,'_')}" style="min-width:70px;text-align:right">${n.diff===null?'':n.diff===0?'✓':inr(n.diff)}</b></div>`).join('')}</div>`;
+ /* 7 checks */
+ const chk=(ok,txt)=>`<div class="row" style="padding:3px 0"><span style="width:24px">${ok?'✅':'⚠️'}</span><span class="sp">${txt}</span></div>`;
+ h+=sec(7,L2('Before you close','ക്ലോസ് ചെയ്യും മുൻപ്'))+`<div class="card">${chk(c.unfinished===0,c.unfinished?c.unfinished+' '+L2('unfinished bills (waiting / ongoing)','തീരാത്ത ബില്ലുകൾ'):L2('All bills finished','എല്ലാ ബില്ലും തീർന്നു'))}${c.ckDone===null?'':chk(c.ckDone,c.ckDone?L2('Closing checklist submitted','ക്ലോസിങ് ചെക്ക്ലിസ്റ്റ് സമർപ്പിച്ചു'):L2('Closing checklist not submitted yet','ക്ലോസിങ് ചെക്ക്ലിസ്റ്റ് സമർപ്പിച്ചിട്ടില്ല'))}${c.tot?chk(c.unm===0,L2('Attendance','ഹാജർ')+': '+c.pres+'/'+c.tot+' '+L2('present','ഹാജർ')+(c.unm?' · '+c.unm+' '+L2('not marked','മാർക്ക് ചെയ്തില്ല'):'')):''}${c.low.length?chk(false,L2('Low stock','സ്റ്റോക്ക് കുറവ്')+': '+esc(c.low.slice(0,5).join(', '))+(c.low.length>5?' +'+(c.low.length-5):'')):''}</div>
+  <label style="margin-top:8px">${L2('Closing routine','ക്ലോസിങ് ചെക്ക്')}</label><div class="card">${DC_CK.map((x,i)=>`<label class="row" style="padding:5px 0;gap:8px;align-items:center"><input type="checkbox" data-dc="k${i}" ${dr.ck[i]?'checked':''}><span class="sp">${L2(x[0],x[1])}</span></label>`).join('')}</div>
+  ${c.unfinished?`<label class="row" style="gap:8px;margin:8px 0;align-items:center"><input type="checkbox" data-dc="force" ${dr.force?'checked':''}><span class="sp">${L2('Close anyway (unfinished bills stay open)','എന്തായാലും ക്ലോസ് ചെയ്യുക (തീരാത്ത ബില്ലുകൾ തുറന്ന് കിടക്കും)')}</span></label>`:''}`;
+ h+=`<label>${t('note')} <small class="mut" id="dc_nw">${c.variance!==0?'('+L2('required — cash is not tallying','നിർബന്ധം — ക്യാഷ് ടാലി ആയില്ല')+')':''}</small></label><input id="dcn" data-dc="note" value="${esc(dr.note||'')}"><button class="btn" style="width:100%;margin-top:12px" data-act="dc_save">🔒 ${t('closeDay')}</button><div class="mut" style="font-size:12px;margin-top:6px;text-align:center">${L2('After closing, the day’s bills and expenses are locked. Only the owner can re-open.','ക്ലോസ് ചെയ്താൽ ഈ ദിവസത്തെ ബില്ലുകളും ചെലവുകളും ലോക്ക് ആകും. ഉടമയ്ക്ക് മാത്രം തുറക്കാം.')}</div></div></div>`;
+ return h}
+function dcLive(){const c=dcCalc(),$=i=>document.getElementById(i),set=(i,v,st)=>{const e=$(i);if(e){e.textContent=v;if(st!==undefined)e.style.color=st}};
+ DC.den.forEach(n=>set('dcr'+n,inr(n*num(dcDraft().den[n]))));set('dc_exp',inr(c.expected));set('dc_tot',inr(c.counted));set('dc_var',(c.variance>0?'+':'')+inr(c.variance),c.variance===0?'var(--ok)':'var(--bad)');set('dc_dep',inr(Math.max(0,c.deposit)));
+ set('dc_depw',c.deposit<0?'⚠ '+L2('Float is more than the cash counted','ഫ്ലോട്ട് എണ്ണിയ ക്യാഷിനേക്കാൾ കൂടുതലാണ്'):'');set('dc_nw',c.variance!==0?'('+L2('required — cash is not tallying','നിർബന്ധം — ക്യാഷ് ടാലി ആയില്ല')+')':'');
+ c.nonCash.forEach(n=>set('dcn_'+n.m.replace(/\W/g,'_'),n.diff===null?'':n.diff===0?'✓':inr(n.diff),n.diff===0?'var(--ok)':'var(--bad)'))}
+function dcBuild(c,dr){const exps=c.ex.map(e=>({cat:e.cat,note:e.note||'',amount:e.amount}));
+ return{id:'d'+nid(),salon:S.salon,date:TODAY,v:2,expected:c.expected,counted:c.counted,variance:c.variance,note:(dr.note||'').trim(),user:S.user.name,at:new Date().toISOString(),
+  open:c.of,cashSales:c.cash,expT:c.exT,exps,wd:dr.wd.slice(),den:Object.assign({},dr.den),coins:num(dr.coins),nextFloat:c.nf,deposit:Math.max(0,c.deposit),
+  nonCash:c.nonCash,sales:{clients:c.clients,billed:c.billed,disc:c.disc,retail:c.retail,pays:c.pays},stylists:Object.keys(c.st).map(n=>({n,c:c.st[n].n,a:Math.round(c.st[n].a)})).sort((a,b)=>b.a-a.a),
+  unfinished:c.unfinished,cancelled:c.cancelled,pres:c.pres,tot:c.tot,unm:c.unm,low:c.low,ck:Object.assign({},dr.ck),force:!!dr.force}}
+function dcPrint(c){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);const dd=f.contentWindow.document;dd.open();dd.write('<html><head><meta charset="utf-8"><title>Day close '+c.date+'</title></head><body style="font:14px/1.5 system-ui,sans-serif;padding:20px"><pre style="font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap">'+esc(dcSum(c))+'</pre></body></html>');dd.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){stToast('Print not available',true)}setTimeout(()=>f.remove(),4000)},300)}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=dc_]');if(!el)return;e.stopPropagation();const a=el.dataset.act,id=el.dataset.id,dr=dcDraft();
+ if(a==='dc_tab'){DC.hist=id==='hist';DC.view=null;render()}
+ else if(a==='dc_hview'){DC.view=id;render()}else if(a==='dc_hback'){DC.view=null;render()}
+ else if(a==='dc_wd'){const am=num(document.getElementById('dcwa').value),to=(document.getElementById('dcwt').value||'').trim();if(am<=0)return;dr.wd.push({amt:am,to,at:new Date().toISOString()});dcSaveDraft();render()}
+ else if(a==='dc_wdx'){dr.wd.splice(+id,1);dcSaveDraft();render()}
+ else if(a==='dc_print'){const c=(S.closings||[]).find(x=>x.salon===S.salon&&x.date===id);if(c)dcPrint(c)}
+ else if(a==='dc_share'){const c=(S.closings||[]).find(x=>x.salon===S.salon&&x.date===id);if(!c)return;const tx=dcSum(c);if(navigator.share)navigator.share({title:'Day close '+c.date,text:tx}).catch(()=>{});else{try{navigator.clipboard.writeText(tx);stToast(L2('Summary copied','സംഗ്രഹം കോപ്പി ചെയ്തു'))}catch(x){}}}
+ else if(a==='dc_reopen'){if(!S.user||S.user.role!=='owner')return;const why=prompt(L2('Reason for re-opening today?','ഇന്ന് വീണ്ടും തുറക്കാനുള്ള കാരണം?'));if(!why||!why.trim())return;const i=S.closings.findIndex(c=>c.salon===S.salon&&c.date===TODAY);if(i<0)return;S.closings.splice(i,1);try{actLog('Day close','Re-opened: '+why.trim())}catch(x){}save();render()}
+ else if(a==='dc_save'){const c=dcCalc(),touched=DC.den.some(n=>num(dr.den[n])>0)||num(dr.coins)>0;
+  if(!touched&&c.expected>0){stToast(L2('Count the cash first','ആദ്യം ക്യാഷ് എണ്ണുക'),true);return}
+  if(c.unfinished&&!dr.force){stToast(L2('Finish the open bills, or tick “Close anyway”','തുറന്ന ബില്ലുകൾ തീർക്കുക, അല്ലെങ്കിൽ “എന്തായാലും ക്ലോസ്” ടിക്ക് ചെയ്യുക'),true);return}
+  if(c.variance!==0&&!(dr.note||'').trim()){stToast(L2('Cash is not tallying — write a note','ക്യാഷ് ടാലി ആയില്ല — നോട്ട് എഴുതുക'),true);const n=document.getElementById('dcn');if(n)n.focus();return}
+  if(c.deposit<0){stToast(L2('Next-day float is more than the cash counted','നാളത്തെ ഫ്ലോട്ട് എണ്ണിയ ക്യാഷിനേക്കാൾ കൂടുതൽ'),true);return}
+  const doc=dcBuild(c,dr);S.closings.unshift(doc);try{actLog('Day close',`Closed ${TODAY}: counted ${inr(doc.counted)}, variance ${doc.variance}`+(doc.unfinished?`, ${doc.unfinished} unfinished`:''))}catch(x){}
+  try{localStorage.removeItem(dcKey())}catch(x){}delete DC.d[dcKey()];save();render()}},true);
+document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.dc;if(!k||!S.dclose)return;const dr=dcDraft(),v=e.target.value;
+ if(/^d\d+$/.test(k))dr.den[k.slice(1)]=v;else if(k==='coins')dr.coins=v;else if(k==='of')dr.of=v;else if(k==='nf')dr.nf=v;else if(k==='note')dr.note=v;else if(k.startsWith('r:'))dr.real[k.slice(2)]=v;dcSaveDraft();dcLive()},true);
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.dc;if(!k||!S.dclose)return;const dr=dcDraft();if(/^k\d+$/.test(k))dr.ck[k.slice(1)]=e.target.checked;else if(k==='force')dr.force=e.target.checked;else return;dcSaveDraft()},true);
+/* once a day is closed its bills are locked (owner can re-open) */
+{const _ce=canEdit;canEdit=function(r){if(r&&r.date&&dcClosing(r.date))return false;return _ce.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent='.dcden{display:grid;grid-template-columns:60px 1fr 90px;gap:8px;align-items:center;margin:5px 0}.dcden input{width:100%;text-align:center}';document.head.appendChild(st)}
 
 </script>
 </body>
