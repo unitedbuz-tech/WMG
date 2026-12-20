@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b27201a';
+const BUILD_ID='6b2720b9';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3102,7 +3102,8 @@ const AI_FS=[['Oval','ഓവൽ'],['Round','റൗണ്ട്'],['Square','സ�
 function aiHero(){return `<div id="aihero" class="aih" data-act="ai_open" role="button" tabindex="0"><div class="aih-glow"></div><div class="aih-in"><div class="aih-tag">${L2('NEW · AI','പുതിയത് · AI')}</div><div class="aih-t">✨ ${L2('AI Style Studio','AI സ്റ്റൈൽ സ്റ്റുഡിയോ')}</div><div class="aih-s">${L2('Let your client see the new hair colour on herself — before the first brush stroke.','ആദ്യത്തെ ബ്രഷ് തൊടുന്നതിന് മുമ്പ് തന്നെ പുതിയ ഹെയർ കളർ ക്ലയൻ്റിന് സ്വന്തം മുഖത്ത് കാണാം.')}</div><div class="aih-sw">${AI_SH.map(s=>`<i style="background:${s[2]}"></i>`).join('')}</div><div class="aih-pills"><span>🎨 ${L2('Hair colour try-on','ഹെയർ കളർ ട്രൈ-ഓൺ')}</span><span>💎 ${L2('Face shape → best cuts','ഫേസ് ഷേപ്പ് → ചേരുന്ന കട്ട്')}</span></div><button class="aih-b" data-act="ai_open">📷 ${L2('Open Style Studio','സ്റ്റൈൽ സ്റ്റുഡിയോ തുറക്കുക')}</button></div></div>`}
 
 /* floating centre button above the bottom menu */
-function aiFab(){let f=document.getElementById('aifab');const nav=document.querySelector('nav');const show=!!nav&&!AI.on&&typeof S!=='undefined'&&S.user;
+function aiGap(){const nav=document.querySelector('nav');if(!nav||nav.querySelector('.aigap'))return;const b=[...nav.children];const g=document.createElement('span');g.className='aigap';nav.insertBefore(g,b[Math.floor(b.length/2)]||null)}
+function aiFab(){aiGap();let f=document.getElementById('aifab');const nav=document.querySelector('nav');const show=!!nav&&!AI.on&&typeof S!=='undefined'&&S.user;
  if(!show){if(f)f.remove();return}
  if(!f){f=document.createElement('button');f.id='aifab';f.setAttribute('data-act','ai_open');f.innerHTML='<span class="aif-c">✨</span><span class="aif-l">'+L2('AI Style','AI സ്റ്റൈൽ')+'</span>';document.body.appendChild(f)}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{aiFab()}catch(e){}return r}}
@@ -3122,11 +3123,12 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
  if(a==='ai_open')aiShow();else if(a==='ai_close')aiClose();else if(a==='ai_shade'){AI.shade=+id;aiShow()}else if(a==='ai_mode'){AI.mode=id;aiShow()}
  else if(a==='ai_snap'){stToast(L2('Photo capture comes with the AI engine step','ഫോട്ടോ എടുക്കൽ AI എൻജിൻ ഘട്ടത്തിൽ വരും'))}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.id==='aihero'){e.preventDefault();aiShow()}});
-(function(){const st=document.createElement('style');st.textContent=`#aifab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));z-index:7;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
-.aif-c{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(135deg,#f3dca0,#d9a93f 55%,#a97a1f);border:3px solid #14110d;box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 0 rgba(236,209,148,.6);animation:aipulse 2.4s ease-out infinite}
-.aif-l{font-size:11px;font-weight:800;color:#14110d;background:#ecd194;border-radius:9px;padding:1px 9px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+(function(){const st=document.createElement('style');st.textContent=`#aifab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5px + env(safe-area-inset-bottom));z-index:8;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.aif-c{width:66px;height:66px;margin-top:-2px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(135deg,#f3dca0,#d9a93f 55%,#a97a1f);border:5px solid var(--hd,#14110d);box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 0 rgba(236,209,148,.6);animation:aipulse 2.4s ease-out infinite}
+.aif-l{font-size:11px;font-weight:800;color:#ecd194;line-height:1.1}
+nav .aigap{flex:0 0 78px;position:sticky;left:calc(50% - 39px);right:calc(50% - 39px);z-index:2;background:var(--hd);pointer-events:none}@media(min-width:900px){nav .aigap{display:none}}
 @keyframes aipulse{70%{box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 16px rgba(236,209,148,0)}100%{box-shadow:0 8px 22px rgba(217,169,63,.55),0 0 0 0 rgba(236,209,148,0)}}
-@media(min-width:900px){#aifab{left:auto;right:30px;bottom:30px;transform:none;flex-direction:row;gap:10px;background:#14110d;border-radius:34px;padding:6px 18px 6px 6px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.aif-c{width:52px;height:52px;font-size:24px}.aif-l{background:none;color:#ecd194;font-size:15px;box-shadow:none}}
+@media(min-width:900px){#aifab{left:auto;right:30px;bottom:30px;transform:none;flex-direction:row;gap:10px;background:#14110d;border-radius:34px;padding:6px 18px 6px 6px;box-shadow:0 10px 28px rgba(0,0,0,.35)}.aif-c{width:52px;height:52px;font-size:24px;border-width:3px;margin:0}.aif-l{font-size:15px}}
 
 .aih{position:relative;overflow:hidden;border-radius:22px;margin:14px 0;padding:26px 20px 22px;background:linear-gradient(135deg,#14110d 0%,#2a1d12 55%,#4a3216 100%);color:#fff;cursor:pointer;box-shadow:0 14px 34px rgba(20,17,13,.35);border:1px solid rgba(236,209,148,.35)}
 .aih-glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(236,209,148,.28),transparent 30%,rgba(201,138,130,.22),transparent 60%);animation:aispin 9s linear infinite}
