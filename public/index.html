@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b275cb0';
+const BUILD_ID='6b275e0c';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3221,14 +3221,71 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const LN={lens:'bridal',raf:0,lm:null,loading:null,run:false,ph:{},ps:[],t0:0,last:null,mouth:0};
 const LENSES=[
  {id:'bridal',en:'Bridal jewels',ml:'ബ്രൈഡൽ ആഭരണം',ic:'👑',draw:lnBridal},
- {id:'glow',en:'Golden glow',ml:'ഗോൾഡൻ ഗ്ലോ',ic:'✨',draw:lnGlow}];
+ {id:'glow',en:'Golden glow',ml:'ഗോൾഡൻ ഗ്ലോ',ic:'✨',draw:lnGlow},
+ {id:'beard',en:'Beard',ml:'താടി',ic:'🧔',draw:lnBeard,clr:1,opts:[['stub','Stubble','ചെറിയ താടി'],['full','Full beard','ഫുൾ താടി'],['goat','Goatee','ഗോട്ടി']]},
+ {id:'quiff',en:'Men’s hair',ml:'പുരുഷ ഹെയർ',ic:'💈',draw:lnQuiff,clr:1,opts:[['quiff','Quiff','ക്വിഫ്'],['pomp','Pompadour','പോംപഡോർ'],['crop','Textured crop','ടെക്സ്ച്ചർഡ് ക്രോപ്']]},
+ {id:'fringe',en:'Fringe / bangs',ml:'ഫ്രിഞ്ച് / ബാങ്സ്',ic:'💇‍♀️',draw:lnFringe,clr:2,opts:[['curt','Curtain bangs','കർട്ടൻ ബാങ്സ്'],['side','Side-swept','സൈഡ് സ്വെപ്റ്റ്'],['full','Full fringe','ഫുൾ ഫ്രിഞ്ച്']]}];
+const LN_CLR=[['Jet black','കറുപ്പ്','#14100d'],['Dark brown','ഡാർക്ക് ബ്രൗൺ','#2e1c12'],['Chestnut','ചെസ്റ്റ്നട്ട്','#5a3320'],['Auburn','ഓബേൺ','#7a2f1a'],['Honey blonde','ഹണി ബ്ലോണ്ട്','#b98a45'],['Silver grey','സിൽവർ ഗ്രേ','#9a9a9a']];
+LN.sub={};LN.clr=1;
+function lnCol(){return LN_CLR[LN.clr][2]}
+function lnShade(hex,k){const n=parseInt(hex.slice(1),16),c=v=>Math.max(0,Math.min(255,Math.round(v*k)));return `rgb(${c(n>>16)},${c((n>>8)&255)},${c(n&255)})`}
+function lnRnd(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* face-frame point: u across (±.5 = face edges), v up from forehead top (negative = down the face) */
+function lnPt(f,u,v){const o=f.p[10],uu=u+f.yaw*.35;return{x:o.x+f.r.x*uu*f.fw+f.ax.x*v*f.fh,y:o.y+f.r.y*uu*f.fw+f.ax.y*v*f.fh}}
+function lnStrands(seed,n,fn){const R=lnRnd(seed),o=[];for(let i=0;i<n;i++)o.push(fn(R,i));return o}
+function lnStroke(x,a,b,c,w,col){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a.x,a.y);x.quadraticCurveTo(c.x,c.y,b.x,b.y);x.stroke()}
+/* ---- beard ---- */
+const LN_LIPS=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],LN_JAW=[234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361,323,454];
+function lnBeard(x,f,t){const p=f.p,sub=LN.sub.beard||'full',col=lnCol(),mc={x:(p[61].x+p[291].x)/2,y:(p[13].y+p[14].y)/2};
+ const lip=LN_LIPS.map(i=>p[i]),exp=(pt,k)=>({x:mc.x+(pt.x-mc.x)*k,y:mc.y+(pt.y-mc.y)*k});
+ x.save();x.beginPath();
+ let poly=[],alpha=.9,dens=900;
+ if(sub==='goat'){const ring=lip.map(q=>exp(q,1.55));ring.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.closePath();
+  const ch=[p[17],p[84],p[181],p[91],p[146],p[61],p[291],p[375],p[321],p[405],p[314]];x.moveTo(p[176].x,p[176].y);x.lineTo(p[148].x,p[148].y);x.lineTo(p[152].x,p[152].y);x.lineTo(p[377].x,p[377].y);x.lineTo(p[400].x,p[400].y);x.lineTo(exp(p[17],1.9).x,exp(p[17],1.9).y);x.closePath();dens=520}
+ else{const jaw=LN_JAW.map(i=>p[i]);const up=sub==='stub'?.42:.3;const inner=jaw.map(q=>({x:q.x+(p[1].x-q.x)*up,y:q.y+(p[1].y-q.y)*up}));jaw.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));for(let i=inner.length-1;i>=0;i--)x.lineTo(inner[i].x,inner[i].y);x.closePath();
+  [61,185,40,39,37,0,267,269,270,409,291,327,2,98].forEach((i,k)=>{const q=p[i];k?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y)});x.closePath();dens=sub==='stub'?1300:1000;alpha=sub==='stub'?.45:.88}
+ /* mouth always stays clear */
+ x.moveTo(lip[0].x,lip[0].y);lip.forEach(q=>x.lineTo(q.x,q.y));x.closePath();
+ x.clip('evenodd');
+ x.shadowColor=col;x.shadowBlur=f.fw*.03;x.fillStyle=col;x.globalAlpha=alpha*.55;x.fillRect(0,0,f.W,f.H);x.shadowBlur=0;
+ x.globalAlpha=1;x.lineCap='round';const lw=Math.max(1,f.fw*.006);
+ lnStrands(7,dens,R=>({u:R()*1.3-.65,v:-R()*1.05+.02,l:.03+R()*.045,k:.55+R()*.7,c:R()*.2-.1})).forEach(s=>{const a=lnPt(f,s.u,s.v-.1),b=lnPt(f,s.u*1.02+s.c*.3,s.v-.1-s.l),c=lnPt(f,s.u+s.c,s.v-.1-s.l*.4);x.globalAlpha=alpha;lnStroke(x,a,b,c,lw,lnShade(col,s.k))});
+ x.restore();x.globalAlpha=1}
+/* ---- men's hair ---- */
+function lnTop(f){return[54,103,67,109,10,338,297,332,284].map(i=>f.p[i])}
+function lnQuiff(x,f,t){const sub=LN.sub.quiff||'quiff',col=lnCol(),p=f.p,H={quiff:.26,pomp:.38,crop:.15}[sub]||.26;
+ const hl=[127,21,54,103,67,109,10,338,297,332,284,251,356].map(i=>p[i]);
+ const amp=u=>H*(.45+.55*Math.exp(-Math.pow((u+(sub==='crop'?0:.12))/.3,2)));
+ const top=[];for(let k=0;k<=24;k++){const u=-.58+k*1.16/24;top.push(lnPt(f,u,amp(u)-.02+(Math.abs(u)>.4?-.16*(Math.abs(u)-.4)*3:0)))}
+ x.save();x.beginPath();const lowS=sub==='crop'?-.2:-.26,mv=(q,first)=>{const z=lnPt(f,q[0],q[1]);first?x.moveTo(z.x,z.y):x.lineTo(z.x,z.y)};
+ mv([-.45,lowS],1);mv([-.53,-.12]);top.forEach(q=>x.lineTo(q.x,q.y));mv([.53,-.12]);mv([.45,lowS]);mv([.4,lowS+.12]);
+ for(let k=0;k<=8;k++){const u=.4-k*.1;mv([u,-.02-.07*Math.pow(u/.5,2)+(sub==='crop'?-.03:0)])}mv([-.4,lowS+.12]);x.closePath();
+ x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=f.fw*.03;x.fillStyle=lnShade(col,.85);x.fill();x.shadowBlur=0;x.clip();
+ x.lineCap='round';const lw=Math.max(1.4,f.fw*.008);
+ lnStrands(11,520,R=>({u:R()*1.2-.6,v0:-.04+R()*.05,k:.6+R()*.9,c:R()*.2-.1,l:.6+R()*.5})).forEach(s=>{const hh=amp(s.u)*s.l,a=lnPt(f,s.u,s.v0),b=lnPt(f,s.u+s.c+.12,hh),c=lnPt(f,s.u+s.c*.4-.02,hh*.55);lnStroke(x,a,b,c,lw,lnShade(col,s.k))});
+ const g=x.createLinearGradient(0,lnPt(f,0,H).y,0,lnPt(f,0,0).y);x.globalCompositeOperation='screen';x.globalAlpha=.16;x.fillStyle='#fff';x.beginPath();x.ellipse(lnPt(f,-.1,H*.7).x,lnPt(f,-.1,H*.7).y,f.fw*.22,f.fw*.05,f.roll,0,7);x.fill();
+ x.restore();x.globalAlpha=1}
+/* ---- fringe / bangs ---- */
+function lnFringe(x,f,t){const sub=LN.sub.fringe||'curt',col=lnCol(),p=f.p;
+ const low=sub==='full'?-.34:sub==='side'?-.3:-.32,part=sub==='curt'?0:sub==='side'?-.32:null;
+ x.save();x.lineCap='round';const lw=Math.max(1.6,f.fw*.009);
+ /* body of the fringe */
+ x.beginPath();const L=[];for(let k=0;k<=12;k++){const u=-.52+k*1.04/12;let bot;if(sub==='curt')bot=low+.17*Math.exp(-Math.pow(u/.26,2));else if(sub==='side')bot=low*(.55+.45*(u+.56)/1.12)+.02;else bot=low+.03*Math.cos(u*6);bot+=.3*Math.pow(Math.max(0,(Math.abs(u)-.34)/.2),2);L.push(lnPt(f,u,bot))}
+ const T=[];for(let k=12;k>=0;k--){const u=-.58+k*1.16/12;T.push(lnPt(f,u,.06+.06*(1-Math.min(1,u*u/.3))))}
+ L.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));T.forEach(q=>x.lineTo(q.x,q.y));x.closePath();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=f.fw*.025;x.globalAlpha=.88;x.fillStyle=lnShade(col,.9);x.fill();x.shadowBlur=0;x.clip();
+ x.globalAlpha=1;
+ lnStrands(5,420,R=>({u:R()*1.1-.55,k:.6+R()*.9,c:R()*.12-.06,e:R()*.1})).forEach(s=>{const b0=sub==='curt'?(s.u<0?-.1:.1):sub==='side'?-.16:0,a=lnPt(f,part===null?s.u*.9:part+(s.u-part)*.15,.08),bot=sub==='curt'?low+.17*Math.exp(-Math.pow(s.u/.26,2)):sub==='side'?low*(.55+.45*(s.u+.56)/1.12):low,b=lnPt(f,s.u+s.e,bot+(.03-s.e)),c=lnPt(f,s.u*(sub==='full'?1:1.25)+b0,(bot+.08)/2+.02);lnStroke(x,a,b,c,lw,lnShade(col,s.k))});
+ x.globalCompositeOperation='screen';x.globalAlpha=.14;x.fillStyle='#fff';x.beginPath();x.ellipse(lnPt(f,-.12,-.08).x,lnPt(f,-.12,-.08).y,f.fw*.2,f.fw*.035,f.roll,0,7);x.fill();
+ x.restore();x.globalAlpha=1}
+
 async function lnLandmarker(){if(LN.lm)return LN.lm;if(window.__LN_MOCK)return LN.lm=window.__LN_MOCK;if(LN.loading)return LN.loading;
  LN.loading=(async()=>{if(!/^https?:/.test(location.protocol))throw new Error(L2('Lenses run in the live app (not in this preview).','ലെൻസുകൾ ലൈവ് ആപ്പിൽ മാത്രമേ പ്രവർത്തിക്കൂ (ഈ പ്രിവ്യൂവിൽ അല്ല).'));
   const m=await import('/mp/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks('/mp');
   const mk=d=>m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:SK_MODEL,delegate:d},runningMode:'VIDEO',numFaces:1});
   try{LN.lm=await mk('GPU')}catch(e){LN.lm=await mk('CPU')}return LN.lm})();
  try{return await LN.loading}catch(e){LN.loading=null;throw e}}
-function lnUI(){return `<div class="aitq" id="lnchips">${LENSES.map(l=>`<span class="${LN.lens===l.id?'on':''}" data-act="ln_pick" data-id="${l.id}">${l.ic} ${L2(l.en,l.ml)}</span>`).join('')}</div>
+function lnOpts(){const l=LENSES.find(q=>q.id===LN.lens);if(!l||!l.opts)return'';const cur=LN.sub[l.id]||l.opts[0][0];return `<div class="aitq" id="lnsub">${l.opts.map(o=>`<span class="${cur===o[0]?'on':''}" data-act="ln_sub" data-id="${o[0]}">${L2(o[1],o[2])}</span>`).join('')}</div><div class="aisw" id="lnclr" style="padding-bottom:8px">${LN_CLR.map((c,i)=>`<div class="${i===LN.clr?'on':''}" data-act="ln_clr" data-id="${i}"><i style="background:${c[2]}"></i><span>${L2(c[0],c[1])}</span></div>`).join('')}</div>`}
+function lnUI(){return `<div class="aitq" id="lnchips" style="overflow-x:auto;flex-wrap:nowrap;white-space:nowrap">${LENSES.map(l=>`<span class="${LN.lens===l.id?'on':''}" data-act="ln_pick" data-id="${l.id}">${l.ic} ${L2(l.en,l.ml)}</span>`).join('')}</div><div id="lnopts">${lnOpts()}</div>
  <div class="mut" style="padding:2px 14px 8px;font-size:12px">${L2('Look at the camera and move your head — the lens follows. Open your mouth for a sparkle burst. Nothing is recorded or uploaded.','ക്യാമറയിൽ നോക്കി തല ചലിപ്പിക്കൂ — ലെൻസ് പിന്തുടരും. വായ തുറന്നാൽ സ്പാർക്കിൾ വരും. ഒന്നും റെക്കോർഡ് / അപ്‌ലോഡ് ചെയ്യില്ല.')}</div>
  <div class="aibtns" style="display:flex;gap:8px"><button class="btn" data-act="ln_snap" style="flex:1">📸 ${L2('Take photo','ഫോട്ടോ എടുക്കുക')}</button></div>`}
 async function lnStart(){lnStop();const cv=document.getElementById('lncv'),v=document.getElementById('aivid');if(!cv||!v)return;LN.run=true;
@@ -3245,7 +3302,7 @@ async function lnStart(){lnStop();const cv=document.getElementById('lncv'),v=doc
 function lnStop(){LN.run=false;cancelAnimationFrame(LN.raf)}
 function lnFace(p,W,H){const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y);const fh=d(10,152),fw=d(234,454),roll=Math.atan2(p[454].y-p[234].y,p[454].x-p[234].x);
  const cx=(p[234].x+p[454].x)/2,yaw=(p[1].x-cx)/Math.max(1,fw);const ax={x:(p[10].x-p[152].x)/fh,y:(p[10].y-p[152].y)/fh};
- return{p,W,H,fh,fw,roll,yaw,ax,mouth:d(13,14)/fh,vx:LN.last?(p[1].x-LN.last.p[1].x):0}}
+ return{p,W,H,fh,fw,roll,yaw,ax,r:{x:Math.cos(roll),y:Math.sin(roll)},mouth:d(13,14)/fh,vx:LN.last?(p[1].x-LN.last.p[1].x):0}}
 /* spring pendulum: angle follows head roll, swings with sideways head movement */
 function lnSwing(k,target,vx,dt,m){const s=LN.ph[k]||(LN.ph[k]={a:target,v:0});s.v+=(-26*(s.a-target)-3.2*s.v)*dt-vx*(m||.012);s.a+=s.v*dt;s.a=Math.max(target-1.1,Math.min(target+1.1,s.a));return s.a}
 function lnGold(x,x0,y0,r){const g=x.createRadialGradient(x0-r*.3,y0-r*.3,r*.1,x0,y0,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,'#ecc65a');g.addColorStop(1,'#8a5f12');return g}
@@ -3286,7 +3343,7 @@ function lnSnap(){const cv=document.getElementById('lncv');if(!cv||!LN.last){stT
  const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const z=o.getContext('2d');z.drawImage(cv,0,0);const l=LENSES.find(q=>q.id===LN.lens);z.fillStyle='rgba(0,0,0,.55)';z.fillRect(0,o.height-40,o.width,40);z.fillStyle='#ecd194';z.font='bold 20px system-ui,sans-serif';z.fillText('✨ '+l.en+' · Salon Desk',14,o.height-13);
  const url=o.toDataURL('image/jpeg',.9);let p=document.getElementById('aisnap');if(p)p.remove();p=document.createElement('div');p.id='aisnap';p.innerHTML=`<div class="aisb"><img src="${url}"><div class="aibtns" style="display:flex;gap:8px;padding:10px 0 0"><a class="btn" style="flex:1;text-align:center;text-decoration:none" download="lens-${l.id}.jpg" href="${url}">⬇ ${L2('Save to phone','ഫോണിൽ സേവ് ചെയ്യുക')}</a><button class="btn g" style="flex:1" data-act="ai_snapx">${L2('Close','അടയ്ക്കുക')}</button></div></div>`;document.getElementById('aiov').appendChild(p)}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=ln_]');if(!el)return;e.stopPropagation();const a=el.dataset.act;
- if(a==='ln_pick'){LN.lens=el.dataset.id;LN.ps=[];LN.ph={};document.querySelectorAll('#lnchips span').forEach(s=>s.classList.toggle('on',s.dataset.id===LN.lens))}else if(a==='ln_snap')lnSnap()},true);
+ if(a==='ln_pick'){LN.lens=el.dataset.id;LN.ps=[];LN.ph={};document.querySelectorAll('#lnchips span').forEach(s=>s.classList.toggle('on',s.dataset.id===LN.lens));const o=document.getElementById('lnopts');if(o){const l=LENSES.find(q=>q.id===LN.lens);if(l&&l.clr!==undefined&&!LN.clrSet)LN.clr=l.clr;o.innerHTML=lnOpts()}}else if(a==='ln_sub'){LN.sub[LN.lens]=el.dataset.id;document.getElementById('lnopts').innerHTML=lnOpts()}else if(a==='ln_clr'){LN.clr=+el.dataset.id;LN.clrSet=1;document.getElementById('lnopts').innerHTML=lnOpts()}else if(a==='ln_snap')lnSnap()},true);
 {const _c=aiClose;aiClose=function(){lnStop();return _c.apply(this,arguments)}}
 
 /* AI Skin Analysis — on-device face scan -> detailed downloadable report (PNG / PDF). Nothing is uploaded. */
