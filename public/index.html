@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b277534';
+const BUILD_ID='6b27755e';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3700,7 +3700,7 @@ setInterval(()=>{try{tkFab()}catch(e){}},2000);setInterval(()=>{try{if(S.user&&!
 /* ================= Day close v2: float, denominations, withdrawals, reconciliation, checks, lock, history, summary ================= */
 const DC={d:{},hist:false,view:null,den:[500,200,100,50,20,10]};
 const dcKey=()=>'sd.dc.'+S.salon+'.'+TODAY;
-function dcDraft(){const k=dcKey();if(!DC.d[k]){let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}DC.d[k]=o||{den:{},coins:'',wd:[],nf:null,of:null,real:{},ck:{},note:'',force:false}}return DC.d[k]}
+function dcDraft(){const k=dcKey();if(!DC.d[k]){let o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}DC.d[k]=o||{den:{},coins:'',wd:[],nf:null,of:null,real:{},ck:{},note:'',force:false,fb:'',mt:''}}return DC.d[k]}
 function dcSaveDraft(){try{localStorage.setItem(dcKey(),JSON.stringify(dcDraft()))}catch(e){}}
 const dcClosing=(d)=>(S.closings||[]).find(c=>c.salon===S.salon&&c.date===(d||TODAY));
 const dcPrev=()=>(S.closings||[]).filter(c=>c.salon===S.salon&&c.date<TODAY).sort((a,b)=>a.date<b.date?1:-1)[0];
@@ -3743,6 +3743,7 @@ function dcClosedView(c){const s=c.sales||{};const vv=c.variance;
  ${(c.nonCash||[]).filter(n=>n.real!==null).length?`<h2>${L2('Non-cash check','നോൺ-ക്യാഷ് പരിശോധന')}</h2><div class="card">${c.nonCash.filter(n=>n.real!==null).map(n=>dcMoney(esc(n.m)+' · '+L2('app','ആപ്പ്')+' '+inr(n.app)+' / '+L2('settled','സെറ്റിൽ')+' '+inr(n.real),n.diff===0?'✓':inr(n.diff),'',n.diff===0?'color:var(--ok)':'color:var(--bad)')).join('')}</div>`:''}
  ${c.note?`<div class="note">${esc(c.note)}</div>`:''}
  <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="dc_print" data-id="${c.date}">🖨 ${L2('PDF / Print','PDF / പ്രിൻ്റ്')}</button><button class="btn g" style="flex:1" data-act="dc_share" data-id="${c.date}">📤 ${L2('Share','ഷെയർ')}</button></div>
+ <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-act="dc_rep" data-id="${c.date}">📋 ${L2('Daily report (copy)','ഡെയ്‌ലി റിപ്പോർട്ട് (കോപ്പി)')}</button><button class="btn g" style="flex:1" data-act="dc_repwa" data-id="${c.date}">💬 ${L2('Report to WhatsApp','റിപ്പോർട്ട് വാട്സാപ്പിൽ')}</button></div>
  ${S.user&&S.user.role==='owner'&&c.date===TODAY?`<button class="btn g" style="width:100%;margin-top:8px" data-act="dc_reopen">🔓 ${L2('Re-open day (owner)','ദിവസം വീണ്ടും തുറക്കുക (ഉടമ)')}</button>`:''}`}
 function dcHistView(){const L=(S.closings||[]).filter(c=>c.salon===S.salon).sort((a,b)=>a.date<b.date?1:-1).slice(0,45);
  if(DC.view){const c=L.find(x=>x.date===DC.view);if(c)return `<button class="pill" data-act="dc_hback">← ${L2('Back','തിരികെ')}</button><h2>${c.date.split('-').reverse().join('/')}</h2>`+dcClosedView(c)}
@@ -3779,7 +3780,7 @@ function dayCloseView(){const d=TODAY,cl=dcClosing();const head=`<div class="ov"
  h+=sec(7,L2('Before you close','ക്ലോസ് ചെയ്യും മുൻപ്'))+`<div class="card">${chk(c.unfinished===0,c.unfinished?c.unfinished+' '+L2('unfinished bills (waiting / ongoing)','തീരാത്ത ബില്ലുകൾ'):L2('All bills finished','എല്ലാ ബില്ലും തീർന്നു'))}${c.ckDone===null?'':chk(c.ckDone,c.ckDone?L2('Closing checklist submitted','ക്ലോസിങ് ചെക്ക്ലിസ്റ്റ് സമർപ്പിച്ചു'):L2('Closing checklist not submitted yet','ക്ലോസിങ് ചെക്ക്ലിസ്റ്റ് സമർപ്പിച്ചിട്ടില്ല'))}${c.tot?chk(c.unm===0,L2('Attendance','ഹാജർ')+': '+c.pres+'/'+c.tot+' '+L2('present','ഹാജർ')+(c.unm?' · '+c.unm+' '+L2('not marked','മാർക്ക് ചെയ്തില്ല'):'')):''}${c.low.length?chk(false,L2('Low stock','സ്റ്റോക്ക് കുറവ്')+': '+esc(c.low.slice(0,5).join(', '))+(c.low.length>5?' +'+(c.low.length-5):'')):''}</div>
   <label style="margin-top:8px">${L2('Closing routine','ക്ലോസിങ് ചെക്ക്')}</label><div class="card">${DC_CK.map((x,i)=>`<label class="row" style="padding:5px 0;gap:8px;align-items:center"><input type="checkbox" data-dc="k${i}" ${dr.ck[i]?'checked':''}><span class="sp">${L2(x[0],x[1])}</span></label>`).join('')}</div>
   ${c.unfinished?`<label class="row" style="gap:8px;margin:8px 0;align-items:center"><input type="checkbox" data-dc="force" ${dr.force?'checked':''}><span class="sp">${L2('Close anyway (unfinished bills stay open)','എന്തായാലും ക്ലോസ് ചെയ്യുക (തീരാത്ത ബില്ലുകൾ തുറന്ന് കിടക്കും)')}</span></label>`:''}`;
- h+=`<label>${t('note')} <small class="mut" id="dc_nw">${c.variance!==0?'('+L2('required — cash is not tallying','നിർബന്ധം — ക്യാഷ് ടാലി ആയില്ല')+')':''}</small></label><input id="dcn" data-dc="note" value="${esc(dr.note||'')}"><button class="btn" style="width:100%;margin-top:12px" data-act="dc_save">🔒 ${t('closeDay')}</button><div class="mut" style="font-size:12px;margin-top:6px;text-align:center">${L2('After closing, the day’s bills and expenses are locked. Only the owner can re-open.','ക്ലോസ് ചെയ്താൽ ഈ ദിവസത്തെ ബില്ലുകളും ചെലവുകളും ലോക്ക് ആകും. ഉടമയ്ക്ക് മാത്രം തുറക്കാം.')}</div></div></div>`;
+ h+=`<label>${L2('Customer feedback today','ഇന്നത്തെ കസ്റ്റമർ ഫീഡ്ബാക്ക്')}</label><input data-dc="fb" value="${esc(dr.fb||'')}"><label>${L2('Maintenance / issues','മെയിൻ്റനൻസ് / പ്രശ്നങ്ങൾ')}</label><input data-dc="mt" value="${esc(dr.mt||'')}"><label>${t('note')} <small class="mut" id="dc_nw">${c.variance!==0?'('+L2('required — cash is not tallying','നിർബന്ധം — ക്യാഷ് ടാലി ആയില്ല')+')':''}</small></label><input id="dcn" data-dc="note" value="${esc(dr.note||'')}"><button class="btn" style="width:100%;margin-top:12px" data-act="dc_save">🔒 ${t('closeDay')}</button><div class="mut" style="font-size:12px;margin-top:6px;text-align:center">${L2('After closing, the day’s bills and expenses are locked. Only the owner can re-open.','ക്ലോസ് ചെയ്താൽ ഈ ദിവസത്തെ ബില്ലുകളും ചെലവുകളും ലോക്ക് ആകും. ഉടമയ്ക്ക് മാത്രം തുറക്കാം.')}</div></div></div>`;
  return h}
 function dcLive(){const c=dcCalc(),$=i=>document.getElementById(i),set=(i,v,st)=>{const e=$(i);if(e){e.textContent=v;if(st!==undefined)e.style.color=st}};
  DC.den.forEach(n=>set('dcr'+n,inr(n*num(dcDraft().den[n]))));set('dc_exp',inr(c.expected));set('dc_tot',inr(c.counted));set('dc_var',(c.variance>0?'+':'')+inr(c.variance),c.variance===0?'var(--ok)':'var(--bad)');set('dc_dep',inr(Math.max(0,c.deposit)));
@@ -3789,13 +3790,14 @@ function dcBuild(c,dr){const exps=c.ex.map(e=>({cat:e.cat,note:e.note||'',amount
  return{id:'d'+nid(),salon:S.salon,date:TODAY,v:2,expected:c.expected,counted:c.counted,variance:c.variance,note:(dr.note||'').trim(),user:S.user.name,at:new Date().toISOString(),
   open:c.of,cashSales:c.cash,expT:c.exT,exps,wd:dr.wd.slice(),den:Object.assign({},dr.den),coins:num(dr.coins),nextFloat:c.nf,deposit:Math.max(0,c.deposit),
   nonCash:c.nonCash,sales:{clients:c.clients,billed:c.billed,disc:c.disc,retail:c.retail,pays:c.pays},stylists:Object.keys(c.st).map(n=>({n,c:c.st[n].n,a:Math.round(c.st[n].a)})).sort((a,b)=>b.a-a.a),
-  unfinished:c.unfinished,cancelled:c.cancelled,pres:c.pres,tot:c.tot,unm:c.unm,low:c.low,ck:Object.assign({},dr.ck),force:!!dr.force}}
+  unfinished:c.unfinished,cancelled:c.cancelled,pres:c.pres,tot:c.tot,unm:c.unm,low:c.low,ck:Object.assign({},dr.ck),force:!!dr.force,fb:(dr.fb||'').trim(),mt:(dr.mt||'').trim(),rep:dcRepData(c),newC:c.newC,oldC:c.oldC}}
 function dcPrint(c){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);const dd=f.contentWindow.document;dd.open();dd.write('<html><head><meta charset="utf-8"><title>Day close '+c.date+'</title></head><body style="font:14px/1.5 system-ui,sans-serif;padding:20px"><pre style="font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap">'+esc(dcSum(c))+'</pre></body></html>');dd.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){stToast('Print not available',true)}setTimeout(()=>f.remove(),4000)},300)}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=dc_]');if(!el)return;e.stopPropagation();const a=el.dataset.act,id=el.dataset.id,dr=dcDraft();
  if(a==='dc_tab'){DC.hist=id==='hist';DC.view=null;render()}
  else if(a==='dc_hview'){DC.view=id;render()}else if(a==='dc_hback'){DC.view=null;render()}
  else if(a==='dc_wd'){const am=num(document.getElementById('dcwa').value),to=(document.getElementById('dcwt').value||'').trim();if(am<=0)return;dr.wd.push({amt:am,to,at:new Date().toISOString()});dcSaveDraft();render()}
  else if(a==='dc_wdx'){dr.wd.splice(+id,1);dcSaveDraft();render()}
+ else if(a==='dc_rep'||a==='dc_repwa'){const c=(S.closings||[]).find(x=>x.salon===S.salon&&x.date===id);if(!c)return;const tx=dcReport(c);if(a==='dc_repwa'){window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank')}else{try{navigator.clipboard.writeText(tx);stToast(L2('Report copied — paste in your group','റിപ്പോർട്ട് കോപ്പി ചെയ്തു — ഗ്രൂപ്പിൽ പേസ്റ്റ് ചെയ്യൂ'))}catch(x){}}}
  else if(a==='dc_print'){const c=(S.closings||[]).find(x=>x.salon===S.salon&&x.date===id);if(c)dcPrint(c)}
  else if(a==='dc_share'){const c=(S.closings||[]).find(x=>x.salon===S.salon&&x.date===id);if(!c)return;const tx=dcSum(c);if(navigator.share)navigator.share({title:'Day close '+c.date,text:tx}).catch(()=>{});else{try{navigator.clipboard.writeText(tx);stToast(L2('Summary copied','സംഗ്രഹം കോപ്പി ചെയ്തു'))}catch(x){}}}
  else if(a==='dc_reopen'){if(!S.user||S.user.role!=='owner')return;const why=prompt(L2('Reason for re-opening today?','ഇന്ന് വീണ്ടും തുറക്കാനുള്ള കാരണം?'));if(!why||!why.trim())return;const i=S.closings.findIndex(c=>c.salon===S.salon&&c.date===TODAY);if(i<0)return;S.closings.splice(i,1);try{actLog('Day close','Re-opened: '+why.trim())}catch(x){}save();render()}
@@ -3807,7 +3809,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
   const doc=dcBuild(c,dr);S.closings.unshift(doc);try{actLog('Day close',`Closed ${TODAY}: counted ${inr(doc.counted)}, variance ${doc.variance}`+(doc.unfinished?`, ${doc.unfinished} unfinished`:''))}catch(x){}
   try{localStorage.removeItem(dcKey())}catch(x){}delete DC.d[dcKey()];save();render()}},true);
 document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.dc;if(!k||!S.dclose)return;const dr=dcDraft(),v=e.target.value;
- if(/^d\d+$/.test(k))dr.den[k.slice(1)]=v;else if(k==='coins')dr.coins=v;else if(k==='of')dr.of=v;else if(k==='nf')dr.nf=v;else if(k==='note')dr.note=v;else if(k.startsWith('r:'))dr.real[k.slice(2)]=v;dcSaveDraft();dcLive()},true);
+ if(/^d\d+$/.test(k))dr.den[k.slice(1)]=v;else if(k==='coins')dr.coins=v;else if(k==='of')dr.of=v;else if(k==='nf')dr.nf=v;else if(k==='note')dr.note=v;else if(k==='fb')dr.fb=v;else if(k==='mt')dr.mt=v;else if(k.startsWith('r:'))dr.real[k.slice(2)]=v;dcSaveDraft();dcLive()},true);
 document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.dc;if(!k||!S.dclose)return;const dr=dcDraft();if(/^k\d+$/.test(k))dr.ck[k.slice(1)]=e.target.checked;else if(k==='force')dr.force=e.target.checked;else return;dcSaveDraft()},true);
 /* once a day is closed its bills are locked (owner can re-open) */
 {const _ce=canEdit;canEdit=function(r){if(r&&r.date&&dcClosing(r.date))return false;return _ce.apply(this,arguments)}}
@@ -3815,6 +3817,62 @@ document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.tar
 /* Admin / outlet switcher in the header */
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset||el.dataset.act!=='orgsw')return;e.stopPropagation();const v=el.value;
  if(v==='__adm'){S.adm=true;S.tab='network';S.more=S.sub='menu';render();scrollTo(0,0)}else{S.salon=v;S.adm=false;S.tab='dash';S.more=S.sub='menu';render();scrollTo(0,0)}},true);
+
+/* ---- Daily report in the group's WhatsApp format ---- */
+function dcRepData(c){const d=TODAY,all=R().filter(r=>r.date===d&&r.status==='Completed'),ml=d.slice(0,7),first=ml+'-01',last=ml+'-'+pad2(new Date(+ml.slice(0,4),+ml.slice(5,7),0).getDate());
+ const svcAmt=r=>Math.max(0,num(r.billed)-num(r.retail));const gross=all.reduce((a,r)=>a+num(r.billed)+num(r.discount),0),disc=all.reduce((a,r)=>a+num(r.discount),0),net=all.reduce((a,r)=>a+num(r.billed),0),prod=all.reduce((a,r)=>a+num(r.retail),0),svc=net-prod;
+ const mAch=R().filter(r=>r.status==='Completed'&&r.date>=first&&r.date<=d).reduce((a,r)=>a+num(r.billed),0);let dt=0,mt=0;try{dt=tgtDay(d);mt=tgtFor(first,last)}catch(e){}
+ const cnt={};all.forEach(r=>(r.services||[]).forEach(n=>cnt[n]=(cnt[n]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ const sty={};all.forEach(r=>{const n=(r.stylists&&r.stylists.length)?r.stylists:['—'];n.forEach(x=>{const o=sty[x]||(sty[x]={s:0,p:0});o.s+=svcAmt(r)/n.length;o.p+=num(r.retail)/n.length})});
+ return{gross:Math.round(gross),svc:Math.round(svc),prod:Math.round(prod),disc:Math.round(disc),net:Math.round(net),dt:Math.round(dt),mt:Math.round(mt),mAch:Math.round(mAch),bills:all.length,abv:all.length?Math.round(net/all.length):0,top:top?top[0]:'',sty:Object.keys(sty).map(n=>({n,s:Math.round(sty[n].s),p:Math.round(sty[n].p)})).sort((a,b)=>(b.s+b.p)-(a.s+a.p)),mgr:S.user?S.user.name:''}}
+function dcReport(c){const r=c.rep||{},s=c.sales||{},d=c.date.split('-').reverse().join('/'),pays=(s.pays||[]).map(p=>`• ${p.m}: ${Math.round(p.amt)}`).join('\n'),tm=c.at?new Date(c.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase():'';
+ const pc=r.mt?Math.round(r.mAch/r.mt*100):0;
+ return `DAILY REPORT 📋
+• 📅 Date: ${d}
+• 📍 Branch: ${salonName(c.salon)||c.salon}
+• 👤 Manager: ${c.user}
+
+💰 REVENUE
+• Gross: ${r.gross||0}
+• Service: ${r.svc||0}
+• Product: ${r.prod||''}
+• Discount: ${r.disc||''}
+• Net: ${r.net||0}
+
+🎯 TARGET & ABV
+• Daily Target: ${r.dt||''}
+• Daily Achieved: ${r.net||0}
+• Monthly Target: ${r.mt||''}
+• Monthly Achieved: ${r.mAch||0}${r.mt?' ('+pc+'%)':''}
+• ABV: ${r.abv||0}
+• Total bills: ${r.bills||0}
+
+💳 PAYMENTS
+${pays}
+• Total: ${Math.round(s.billed||0)}
+
+📊 OPERATIONS
+• Total Clients: ${s.clients||0}
+• New Clients: ${c.newC!==undefined?c.newC:''}
+• Old Clients: ${c.oldC!==undefined?c.oldC:''}
+• Top Service: ${r.top||''}
+
+🤝 STAFF PERFORMANCE
+${(r.sty||[]).map(x=>`• ${x.n}: Serv ${x.s}${x.p?' | Prod '+x.p:''} | Total ${x.s+x.p}`).join('\n')}
+
+📦 INVENTORY & CASH
+• Low Stock: ${(c.low||[]).join(', ')}
+• Opening Cash: ${Math.round(c.open||0)}
+• Closing Cash: ${Math.round(c.counted||0)}${c.variance?' (Variance '+Math.round(c.variance)+')':''}
+
+📝 NOTES
+• Attendance: ${c.pres||0}/${c.tot||0} present
+• Feedback: ${c.fb||''}
+• Maintenance / Issue: ${c.mt||''}${c.note?'\n• Note: '+c.note:''}
+
+✅ SIGNATURE
+• Prepared By: ${c.user}
+• Time: ${tm}`}
 
 /* ================= Store storefront polish: hero, trust strip, offers, nicer cards ================= */
 {const st=document.createElement('style');st.textContent=`
