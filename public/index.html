@@ -1952,7 +1952,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b275396';
+const BUILD_ID='6b275551';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#ecd194;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3135,16 +3135,16 @@ async function aiStart(){if(AI.mode!=='colour')return;const v=document.getElemen
  cancelAnimationFrame(AIE.raf);let ts=0;
  const loop=()=>{if(!AI.on||AI.mode!=='colour'||!document.getElementById('aicv'))return;
   const now=performance.now();
-  if(!AIE.busy&&now-AIE.lastSeg>66){AIE.busy=true;AIE.lastSeg=now;try{ts=Math.max(ts+1,Math.round(now));seg.segmentForVideo(v,ts,res=>{try{const ms=res.confidenceMasks||[];const mk=ms[ms.length-1];if(mk){const a=mk.getAsFloat32Array(),mw=mk.width,mh=mk.height;let lo=mh,hi=0;for(let y=0;y<mh;y+=2){const r=y*mw;for(let x=0;x<mw;x+=3){if(a[r+x]>.5){if(y<lo)lo=y;if(y>hi)hi=y;break}}}AIE.mask=a;AIE.mw=mw;AIE.mh=mh;if(hi>lo){AIE.y0=lo/mh;AIE.y1=hi/mh}else{AIE.y0=0;AIE.y1=1}}}finally{try{res.close&&res.close()}catch(e){}}})}catch(e){}AIE.busy=false}
+  if(!AIE.busy&&now-AIE.lastSeg>66){AIE.busy=true;AIE.lastSeg=now;try{ts=Math.max(ts+1,Math.round(now));seg.segmentForVideo(v,ts,res=>{try{const ms=res.confidenceMasks||[];const mk=ms[ms.length-1];if(mk){const a0=mk.getAsFloat32Array(),mw=mk.width,mh=mk.height;let a=AIE.mask;if(a&&a.length===a0.length&&AIE.mw===mw){for(let i=0;i<a.length;i++)a[i]=a[i]*.45+a0[i]*.55}else{a=Float32Array.from(a0)}let lo=mh,hi=0;for(let y=0;y<mh;y+=2){const r=y*mw;for(let x=0;x<mw;x+=3){if(a[r+x]>.5){if(y<lo)lo=y;if(y>hi)hi=y;break}}}AIE.mask=a;AIE.mw=mw;AIE.mh=mh;if(hi>lo){AIE.y0=lo/mh;AIE.y1=hi/mh}else{AIE.y0=0;AIE.y1=1}}}finally{try{res.close&&res.close()}catch(e){}}})}catch(e){}AIE.busy=false}
   cx.save();cx.translate(W,0);cx.scale(-1,1);cx.drawImage(v,0,0,W,H);cx.restore();
   if(AIE.mask){const img=cx.getImageData(0,0,W,H),d=img.data,mk=AIE.mask,mw=AIE.mw,mh=AIE.mh,c=aiHex(AI_SH[AI.shade][2]),k=AIE.strength,tq=AI.tech,y0=AIE.y0,sp=Math.max(.05,AIE.y1-AIE.y0);
    const ss=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
    const hs=n=>{n=Math.sin(n*127.1+311.7)*43758.5453;return n-Math.floor(n)};
-   for(let y=0;y<H;y++){const my=Math.min(mh-1,(y*mh/H)|0)*mw,t=(y/H-y0)/sp;for(let x=0;x<W;x++){const m=mk[my+Math.min(mw-1,((W-1-x)*mw/W)|0)];if(m<.08)continue;
+   for(let y=0;y<H;y++){const t=(y/H-y0)/sp;for(let x=0;x<W;x++){const fxa=Math.min(mw-1.001,(W-1-x)*mw/W),fya=Math.min(mh-1.001,y*mh/H),xa=fxa|0,ya=fya|0,tx=fxa-xa,ty=fya-ya,o0=ya*mw+xa;let m=(mk[o0]*(1-tx)+mk[o0+1]*tx)*(1-ty)+(mk[o0+mw]*(1-tx)+mk[o0+mw+1]*tx)*ty;m=ss(.3,.72,m);if(m<.05)continue;
      let w=1;if(tq!=='global'){const sid=Math.floor((x+7*Math.sin(y*.021+x*.043))/6),r=hs(sid),str=r<.4?1:0,tp=.55+.45*Math.sin(y*.05+r*40);
       if(tq==='hl')w=str*tp*ss(.06,.3,t);else if(tq==='bal')w=ss(.3,.85,t)*(.45+.55*str);else w=ss(.42,.85,t)}
      if(w<.02)continue;
-     const i=(y*W+x)*4,l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255,g=.22+1.45*l,a=Math.min(1,m*1.25)*k*w;
+     const i=(y*W+x)*4,l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255,g=.22+1.45*l,a=m*k*w;
      d[i]+=(Math.min(255,c[0]*g)-d[i])*a;d[i+1]+=(Math.min(255,c[1]*g)-d[i+1])*a;d[i+2]+=(Math.min(255,c[2]*g)-d[i+2])*a}}
    cx.putImageData(img,0,0)}
   AIE.raf=requestAnimationFrame(loop)};
@@ -3215,10 +3215,10 @@ function skBlur(v,m,W,H,r){const W1=W+1,I=new Float64Array(W1*(H+1)),M=new Float
  const o=new Float32Array(W*H);for(let y=0;y<H;y++){const y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);for(let x=0;x<W;x++){const x0=Math.max(0,x-r),x1=Math.min(W,x+r+1);
   const sm=M[y1*W1+x1]-M[y0*W1+x1]-M[y1*W1+x0]+M[y0*W1+x0];if(sm<=0){o[y*W+x]=0;continue}const sv=v?I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0]:sm;o[y*W+x]=v?sv/sm:sm/((x1-x0)*(y1-y0))}}
  return o}
-function skComps(cand,W,H,minS,maxS){const seen=new Uint8Array(W*H),out=[],st=[];
- for(let p=0;p<W*H;p++){if(!cand[p]||seen[p])continue;let n=0,sx=0,sy=0;st.length=0;st.push(p);seen[p]=1;
-  while(st.length){const q=st.pop(),x=q%W,y=(q/W)|0;n++;sx+=x;sy+=y;if(x>0&&cand[q-1]&&!seen[q-1]){seen[q-1]=1;st.push(q-1)}if(x<W-1&&cand[q+1]&&!seen[q+1]){seen[q+1]=1;st.push(q+1)}if(y>0&&cand[q-W]&&!seen[q-W]){seen[q-W]=1;st.push(q-W)}if(y<H-1&&cand[q+W]&&!seen[q+W]){seen[q+W]=1;st.push(q+W)}}
-  if(n>=minS&&n<=maxS)out.push({n,x:sx/n,y:sy/n})}
+function skComps(cand,W,H,minS,maxS,val){const seen=new Uint8Array(W*H),out=[],st=[];
+ for(let p=0;p<W*H;p++){if(!cand[p]||seen[p])continue;let n=0,sx=0,sy=0,sv=0;st.length=0;st.push(p);seen[p]=1;
+  while(st.length){const q=st.pop(),x=q%W,y=(q/W)|0;n++;sx+=x;sy+=y;if(val)sv+=val[q];if(x>0&&cand[q-1]&&!seen[q-1]){seen[q-1]=1;st.push(q-1)}if(x<W-1&&cand[q+1]&&!seen[q+1]){seen[q+1]=1;st.push(q+1)}if(y>0&&cand[q-W]&&!seen[q-W]){seen[q-W]=1;st.push(q-W)}if(y<H-1&&cand[q+W]&&!seen[q+W]){seen[q+W]=1;st.push(q+W)}}
+  if(n>=minS&&n<=maxS)out.push({n,x:sx/n,y:sy/n,v:val?sv/n:0})}
  return out}
 /* skin mask + region geometry (landmarks if available, otherwise the guide oval) */
 function skMask(W,H,lm){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let box,approx=!lm;
@@ -3236,107 +3236,162 @@ function skRegion(px,py,b){const nx=(px-b.x0)/b.w,ny=(py-b.y0)/b.h,dx=Math.abs(n
 function skAnalyze(cv,lmk){const W=cv.width,H=cv.height,N=W*H,id=cv.getContext('2d').getImageData(0,0,W,H),{L,A,B}=skLab(id.data,N);
  const mk=skMask(W,H,lmk),m0=mk.m,box=mk.box;
  const inner=skBlur(null,m0,W,H,Math.max(4,Math.round(W*.012)));const m=new Float32Array(N);let cnt=0;for(let i=0;i<N;i++)if(m0[i]&&inner[i]>.93){m[i]=1;cnt++}
- const R=Math.round(W*.045);const Ll=skBlur(L,m,W,H,R),Al=skBlur(A,m,W,H,R),Bl=skBlur(B,m,W,H,R);
- const reg=new Int8Array(N).fill(-1),RS=SK_REG.map(()=>({n:0,L:0,A:0,B:0,hp:0,det:0,spots:0,spotPx:0,red:0,shine:0,dark:0}));
+ const R=Math.round(W*.045);const Ll=skBlur(L,m,W,H,R),Al=skBlur(A,m,W,H,R);
+ const reg=new Int8Array(N).fill(-1),RS=SK_REG.map(()=>({n:0,L:0,A:0,B:0,det:0,spotPx:0,spots:0,red:0,shine:0,pores:0}));
  let sumL=0,sumA=0,sumB=0;const hp=new Float32Array(N),hpa=new Float32Array(N);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;sumL+=L[i];sumA+=A[i];sumB+=B[i];hp[i]=L[i]-Ll[i];hpa[i]=A[i]-Al[i];reg[i]=skRegion(x,y,box)}
  const mL=sumL/cnt,mA=sumA/cnt,mB=sumB/cnt;let v1=0,v2=0;for(let i=0;i<N;i++)if(m[i]){v1+=hp[i]*hp[i];v2+=hpa[i]*hpa[i]}
  const sdL=Math.sqrt(v1/cnt),sdA=Math.sqrt(v2/cnt);
- const dt=skBlur(L,m,W,H,2);let detS=0;
- const thS=Math.max(4.5,2*sdL),thR=Math.max(2.5,1.8*sdA);const cS=new Uint8Array(N),cR=new Uint8Array(N),sh=new Uint8Array(N);const chroma=Math.hypot(mA,mB);
- for(let i=0;i<N;i++){if(!m[i])continue;const r=reg[i];const det=Math.abs(L[i]-dt[i]);detS+=det;if(hp[i]<-thS&&r!==1)cS[i]=1;if(hpa[i]>thR)cR[i]=1;
+ const dt=skBlur(L,m,W,H,2),d3=skBlur(L,m,W,H,3);let detS=0,v3=0;
+ for(let i=0;i<N;i++)if(m[i]){const s3=L[i]-d3[i];v3+=s3*s3}const sd3=Math.sqrt(v3/cnt);
+ const thS=Math.max(4.5,2*sdL),thR=Math.max(2.5,1.8*sdA),thP=Math.max(2.2,1.7*sd3);const cS=new Uint8Array(N),cR=new Uint8Array(N),cP=new Uint8Array(N),sh=new Uint8Array(N);const chroma=Math.hypot(mA,mB);
+ const pigMap=new Float32Array(N),redMap=new Float32Array(N),texMap=new Float32Array(N);let gyS=0,gyN=0;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!m[i])continue;const r=reg[i],det=Math.abs(L[i]-dt[i]);detS+=det;
+  if(hp[i]<-thS&&r!==1)cS[i]=1;if(hpa[i]>thR)cR[i]=1;if(r>=2&&r<=4&&L[i]-d3[i]<-thP)cP[i]=1;
   if(L[i]>mL+15&&Math.hypot(A[i],B[i])<chroma*.85&&(r===0||r===2||r===5))sh[i]=1;
+  pigMap[i]=skCl(-hp[i]/(thS*2.2),0,1);redMap[i]=skCl(hpa[i]/(thR*2.2),0,1);texMap[i]=skCl(det/3,0,1);
+  if(r===0){gyS+=Math.abs(L[i+W]-L[i-W]);gyN++}
   if(r>=0){const s=RS[r];s.n++;s.L+=L[i];s.A+=A[i];s.B+=B[i];s.det+=det;if(sh[i])s.shine++}}
- const sp=skComps(cS,W,H,Math.max(4,Math.round(W*.007)),Math.round(W*W*.0035));const rd=skComps(cR,W,H,Math.max(8,Math.round(W*.014)),Math.round(W*W*.02));
- let spotPx=0,redPx=0,shinePx=0,tzN=0;sp.forEach(s=>{spotPx+=s.n;const r=reg[Math.round(s.y)*W+Math.round(s.x)];if(r>=0){RS[r].spots++;RS[r].spotPx+=s.n}});
- rd.forEach(s=>{redPx+=s.n;const r=reg[Math.round(s.y)*W+Math.round(s.x)];if(r>=0)RS[r].red+=s.n});
+ const sp=skComps(cS,W,H,Math.max(4,Math.round(W*.007)),Math.round(W*W*.0035),hp).sort((a,b)=>b.n-a.n);const rd=skComps(cR,W,H,Math.max(8,Math.round(W*.014)),Math.round(W*W*.02),hpa).sort((a,b)=>b.n-a.n);
+ const pores=skComps(cP,W,H,2,16);
+ let spotPx=0,redPx=0,shinePx=0,tzN=0,blem=0;sp.forEach((s,k)=>{s.id=k+1;spotPx+=s.n;s.reg=reg[Math.round(s.y)*W+Math.round(s.x)];s.dark=-s.v;const d=2*Math.sqrt(s.n/Math.PI)/W;s.size=d<.012?'Small':d<.024?'Medium':'Large';if(s.reg>=0){RS[s.reg].spots++;RS[s.reg].spotPx+=s.n}});
+ rd.forEach(s=>{redPx+=s.n;s.reg=reg[Math.round(s.y)*W+Math.round(s.x)];if(s.reg>=0)RS[s.reg].red+=s.n;if(s.n<W*W*.0009)blem++});
+ pores.forEach(s=>{const r=reg[Math.round(s.y)*W+Math.round(s.x)];if(r>=0)RS[r].pores++});
  for(let i=0;i<N;i++){if(!m[i])continue;if(sh[i])shinePx++;const r=reg[i];if(r===0||r===2||r===5)tzN++}
  const pct=(a,b)=>b?a/b*100:0,spotPct=pct(spotPx,cnt),redPct=pct(redPx,cnt),shinePct=pct(shinePx,tzN);
- const cheek=[RS[3],RS[4]],cn=cheek[0].n+cheek[1].n||1,cheekL=(cheek[0].L+cheek[1].L)/cn,cheekB=(cheek[0].B+cheek[1].B)/cn,cheekDet=(cheek[0].det+cheek[1].det)/cn;
- const ue=RS[1],ueL=ue.n?ue.L/ue.n:cheekL,ueB=ue.n?ue.B/ue.n:cheekB;
- const dL=cheekL-ueL,dB=cheekB-ueB;const eyeBad=skCl(dL*5+Math.max(0,dB)*3,0,100);
- const det=detS/cnt;const forDet=RS[0].n?RS[0].det/RS[0].n:det;
- const sc={pig:Math.round(skCl(100-Math.min(60,spotPct*12)-Math.min(25,sp.length*.6),5,100)),even:Math.round(skCl(100-(sdL-2.5)*9,5,100)),red:Math.round(skCl(100-Math.min(70,redPct*8)-skCl((mA-18)*2,0,15),5,100)),oil:Math.round(skCl(100-Math.min(80,shinePct*5),5,100)),tex:Math.round(skCl(100-skCl((det-1)*35,0,80),5,100)),eye:Math.round(100-eyeBad)};
- sc.all=Math.round(sc.pig*.24+sc.even*.16+sc.red*.18+sc.oil*.14+sc.tex*.16+sc.eye*.12);
+ const cheek=[RS[3],RS[4]],cn=cheek[0].n+cheek[1].n||1,cheekL=(cheek[0].L+cheek[1].L)/cn,cheekB=(cheek[0].B+cheek[1].B)/cn;
+ const ue=RS[1],ueL=ue.n?ue.L/ue.n:cheekL,ueB=ue.n?ue.B/ue.n:cheekB;const dL=cheekL-ueL,dB=cheekB-ueB;const eyeBad=skCl(dL*5+Math.max(0,dB)*3,0,100);
+ const det=detS/cnt,pn=RS[2].n+RS[3].n+RS[4].n||1,poreD=pores.length/pn*1000,gy=gyN?gyS/gyN:0;
+ const sc={pig:Math.round(skCl(100-Math.min(60,spotPct*12)-Math.min(25,sp.length*.6),5,100)),even:Math.round(skCl(100-(sdL-2.5)*9,5,100)),red:Math.round(skCl(100-Math.min(70,redPct*8)-skCl((mA-18)*2,0,15),5,100)),oil:Math.round(skCl(100-Math.min(80,shinePct*5),5,100)),tex:Math.round(skCl(100-skCl((det-1)*35,0,80),5,100)),eye:Math.round(100-eyeBad),pore:Math.round(skCl(100-skCl(poreD*6,0,80),5,100)),lines:Math.round(skCl(100-skCl((gy-1.2)*30,0,80),5,100))};
+ sc.all=Math.round(sc.pig*.22+sc.even*.14+sc.red*.16+sc.oil*.12+sc.tex*.12+sc.eye*.1+sc.pore*.07+sc.lines*.07);
  const hue=Math.atan2(mB,mA)*180/Math.PI;const depth=mL>72?'Fair':mL>63?'Light':mL>54?'Medium':mL>44?'Tan':mL>34?'Deep':'Very deep';const under=hue<48?'Cool / rosy':hue>58?'Warm / golden':'Neutral';
- const left=[],right=[];let lm=0,ln=0,rm=0,rn=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;if(x<W/2){lm+=L[i];ln++}else{rm+=L[i];rn++}}
+ const stype=shinePct>=10?'Oily':shinePct>=3?'Combination':(sc.tex<70?'Dry-looking':'Normal');
+ let lm=0,ln=0,rm=0,rn=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;if(x<W/2){lm+=L[i];ln++}else{rm+=L[i];rn++}}
  const lightDiff=Math.abs(lm/Math.max(1,ln)-rm/Math.max(1,rn));
  let q='Good',qn=[];if(mL<35){q='Poor';qn.push('too dark')}else if(mL>82){q='Poor';qn.push('too bright / washed out')}if(lightDiff>12){q=q==='Poor'?q:'Fair';qn.push('uneven light on the two sides of the face')}if(cnt<N*.1){q='Poor';qn.push('face too small / not inside the oval')}if(mk.approx){if(q==='Good')q='Fair';qn.push('regions estimated from the guide oval')}
- const regs=RS.map((s,i)=>{const n=Math.max(1,s.n);return{name:SK_REG[i],n:s.n,spots:s.spots,spotPct:pct(s.spotPx,s.n),redPct:pct(s.red,s.n),shinePct:pct(s.shine,s.n),tex:s.det/n,L:s.L/n}});
- return{W,H,sc,mL,mA,mB,depth,under,spotPct,redPct,shinePct,det,sp,rd,regs,q,qn,approx:mk.approx,cnt}}
+ const regs=RS.map((s,i)=>{const n=Math.max(1,s.n);return{name:SK_REG[i],n:s.n,spots:s.spots,spotPct:pct(s.spotPx,s.n),redPct:pct(s.red,s.n),shinePct:pct(s.shine,s.n),tex:s.det/n,pores:s.pores,L:s.L/n}});
+ const pr=[['Dark spots / pigmentation',sc.pig],['Uneven tone',sc.even],['Redness',sc.red],['Oiliness',sc.oil],['Texture',sc.tex],['Dark circles',sc.eye],['Visible pores',sc.pore],['Fine lines (forehead)',sc.lines]].filter(a=>a[1]<80).sort((a,b)=>a[1]-b[1]).slice(0,3);
+ return{W,H,N,sc,mL,mA,mB,sdL,depth,under,stype,spotPct,redPct,shinePct,det,poreD,gy,dL,sp,rd,pores,blem,regs,q,qn,approx:mk.approx,cnt,box,m,maps:{pig:pigMap,red:redMap,tex:texMap},prio:pr}}
 /* ---- wording ---- */
 const skLvl=v=>v>=80?['Good','#2e9e5b']:v>=65?['Mild','#b8a21f']:v>=50?['Moderate','#e08a1e']:['Needs care','#d3402f'];
-function skNotes(r){const s=r.sc,o=[],rec=[];
- const worst=(k)=>r.regs.filter(x=>x.n>200).sort((a,b)=>b[k]-a[k])[0];
+function skNotes(r){const s=r.sc,o=[],rec=[];const worst=k=>r.regs.filter(x=>x.n>200).sort((a,b)=>b[k]-a[k])[0];
  if(s.pig<80){const w=worst('spotPct');o.push(`Dark spots / uneven pigment: ${r.sp.length} spot${r.sp.length===1?'':'s'} detected (${r.spotPct.toFixed(1)}% of skin)${w&&w.spots?', most on the '+w.name.toLowerCase():''}.`);rec.push('Brightening / pigmentation-care facial (vitamin C, niacinamide or similar); daily sunscreen SPF 30+ is essential.')}
  if(s.even<75){o.push('Overall skin tone varies across the face (uneven tone).');rec.push('Gentle exfoliating facial (enzyme / low-strength AHA) to even the tone, followed by a hydrating mask.')}
- if(s.red<80){const w=worst('redPct');o.push(`Redness: ${r.redPct.toFixed(1)}% of the skin shows red patches${w?', mostly the '+w.name.toLowerCase():''}. Possible sensitivity or small blemishes.`);rec.push('Soothing, barrier-repair facial; avoid hot steam and harsh scrubs. Patch-test any active product first.')}
+ if(s.red<80){const w=worst('redPct');o.push(`Redness: ${r.redPct.toFixed(1)}% of the skin shows red patches${w?', mostly the '+w.name.toLowerCase():''}; ${r.blem} small blemish-like red spot${r.blem===1?'':'s'}.`);rec.push('Soothing, barrier-repair facial; avoid hot steam and harsh scrubs. Patch-test any active product first.')}
  if(s.oil<80){o.push(`Shine / oil in the T-zone: ${r.shinePct.toFixed(1)}% of forehead, nose and chin looks shiny.`);rec.push('Deep-cleansing / clay detox facial; oil-balancing, non-comedogenic moisturiser; focus on the T-zone.')}
- if(s.tex<80){o.push('Skin surface looks slightly uneven or rough (possible dryness, enlarged pores or fine lines).');rec.push('Hydration-boost facial with gentle exfoliation to refine texture; hydrating serum for home care.')}
+ if(s.tex<80){o.push('Skin surface looks slightly uneven or rough (possible dryness or fine texture).');rec.push('Hydration-boost facial with gentle exfoliation to refine texture; hydrating serum for home care.')}
+ if(s.pore<80){o.push(`Pores look visible on the nose and cheeks (${r.pores.length} pore-like dots).`);rec.push('Pore-refining facial (steam-free extraction, BHA / clay mask); do not squeeze at home.')}
+ if(s.lines<80){o.push('Fine lines / surface lines are visible on the forehead.');rec.push('Hydrating, firming facial with peptide or retinol-free anti-ageing care; daily moisturiser and SPF.')}
  if(s.eye<80){o.push('Under-eye area looks darker than the cheeks (dark circles).');rec.push('Under-eye brightening / de-puffing treatment; enough sleep and water; eye serum with caffeine or peptides.')}
  if(!o.length){o.push('No major concerns found in this scan. Skin looks even, balanced and smooth.');rec.push('Maintenance facial every 4–6 weeks to keep the glow.')}
  rec.push('Home care: gentle cleanser, moisturiser and SPF 30+ every morning.');rec.push('Re-scan in 4–6 weeks in the same light to track progress.');return{o,rec}}
-/* ---- report image ---- */
+/* ---- report pages ---- */
 function skWrap(x,t,mx,w){const ws=String(t).split(' ');let l='',o=[];ws.forEach(a=>{const tt=l?l+' '+a:a;if(x.measureText(tt).width>w&&l){o.push(l);l=a}else l=tt});if(l)o.push(l);return o}
-function skAnnot(src,r){const o=document.createElement('canvas');o.width=src.width;o.height=src.height;const x=o.getContext('2d');x.drawImage(src,0,0);
- x.lineWidth=Math.max(2,src.width*.004);r.rd.slice().sort((a,b)=>b.n-a.n).slice(0,25).forEach(s=>{x.fillStyle='rgba(255,40,40,.28)';x.beginPath();x.arc(s.x,s.y,Math.sqrt(s.n/Math.PI)+3,0,7);x.fill()});
- x.strokeStyle='#ffd400';r.sp.slice().sort((a,b)=>b.n-a.n).slice(0,60).forEach(s=>{x.beginPath();x.arc(s.x,s.y,Math.sqrt(s.n/Math.PI)+src.width*.008,0,7);x.stroke()});return o}
-function skReport(src,r,name){const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),P=60;
- const brand=(typeof CFG==='function'&&CFG().brand)||'Salon Desk';const now=new Date();const ds=now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' · '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
- x.fillStyle='#fff';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#14110d');g.addColorStop(1,'#3a2c12');x.fillStyle=g;x.fillRect(0,0,W,150);
- x.fillStyle='#ecd194';x.font='bold 40px system-ui,sans-serif';x.fillText('AI Skin Analysis Report',P,70);x.font='24px system-ui,sans-serif';x.fillStyle='#fff';x.fillText(brand+'  ·  '+ds,P,112);
- x.fillStyle='#14110d';x.font='bold 30px system-ui,sans-serif';x.fillText(name?('Client: '+name):'Client: ________________',P,205);
+function skAnnot(src,r){const o=document.createElement('canvas');o.width=src.width;o.height=src.height;const x=o.getContext('2d');x.drawImage(src,0,0);const lw=Math.max(2,src.width*.004);x.lineWidth=lw;
+ r.rd.slice(0,25).forEach(s=>{x.fillStyle='rgba(255,40,40,.28)';x.beginPath();x.arc(s.x,s.y,Math.sqrt(s.n/Math.PI)+3,0,7);x.fill()});
+ x.strokeStyle='#ffd400';x.font='bold '+Math.round(src.width*.026)+'px system-ui,sans-serif';x.textBaseline='middle';
+ r.sp.slice(0,60).forEach((s,k)=>{const rad=Math.sqrt(s.n/Math.PI)+src.width*.008;x.beginPath();x.arc(s.x,s.y,rad,0,7);x.stroke();if(k<12){x.lineWidth=3;x.strokeStyle='#000';x.fillStyle='#ffd400';x.strokeText(String(s.id),s.x+rad+3,s.y-rad);x.fillText(String(s.id),s.x+rad+3,s.y-rad);x.lineWidth=lw;x.strokeStyle='#ffd400'}});return o}
+function skHead(x,W,title,brand,ds,name,P){const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#14110d');g.addColorStop(1,'#3a2c12');x.fillStyle=g;x.fillRect(0,0,W,150);x.fillStyle='#ecd194';x.font='bold 40px system-ui,sans-serif';x.fillText(title,P,70);x.font='24px system-ui,sans-serif';x.fillStyle='#fff';x.fillText(brand+'  ·  '+ds,P,112);x.fillStyle='#14110d';x.font='bold 30px system-ui,sans-serif';x.fillText(name?('Client: '+name):'Client: ________________',P,205)}
+function skHeat(src,r,map,col,dots){const c=document.createElement('canvas');c.width=r.W;c.height=r.H;const x=c.getContext('2d');x.drawImage(src,0,0);const im=x.getImageData(0,0,r.W,r.H),d=im.data;
+ for(let i=0;i<r.N;i++){const g=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;if(!r.m[i]){const v=g*.35;d[i*4]=v;d[i*4+1]=v;d[i*4+2]=v;continue}const a=Math.min(.88,map[i]*1.15),gg=g*.75;d[i*4]=gg*(1-a)+col[0]*a;d[i*4+1]=gg*(1-a)+col[1]*a;d[i*4+2]=gg*(1-a)+col[2]*a}
+ x.putImageData(im,0,0);if(dots){x.fillStyle='#fff';x.strokeStyle='#1e6fff';x.lineWidth=1.5;dots.forEach(s=>{x.beginPath();x.arc(s.x,s.y,3,0,7);x.fill();x.stroke()})}return c}
+function skFooter(x,W,H,P,pg){x.fillStyle='#777';x.font='17px system-ui,sans-serif';const dis='AI estimate from a single photo; depends on lighting and camera. A beauty-consultation aid, not a medical diagnosis. Hydration and deeper skin conditions cannot be measured from a photo. See a dermatologist for any mole or spot that changes, bleeds or hurts, and for acne, rashes or skin disease.';const dl=skWrap(x,dis,0,W-2*P-80);dl.forEach((l,i)=>x.fillText(l,P,H-30-(dl.length-1-i)*24));x.textAlign='right';x.fillText('Page '+pg+' / 2',W-P,H-30);x.textAlign='left'}
+function skReport(src,r,name){const W=1240,H=1754,P=60,brand=(typeof CFG==='function'&&CFG().brand)||'Salon Desk';const now=new Date();const ds=now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' · '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);skHead(x,W,'AI Skin Analysis Report',brand,ds,name,P);
  const ph=570,pw=Math.round(ph*src.width/src.height),an=skAnnot(src,r);x.drawImage(an,P,235,pw,ph);x.strokeStyle='#d9a93f';x.lineWidth=3;x.strokeRect(P,235,pw,ph);
- x.font='19px system-ui,sans-serif';x.fillStyle='#555';x.fillText('◯ dark spot',P,235+ph+28);x.fillStyle='rgba(255,40,40,.55)';x.beginPath();x.arc(P+150,235+ph+22,8,0,7);x.fill();x.fillStyle='#555';x.fillText('red patch',P+166,235+ph+28);
- const rx=P+pw+50,rw=W-P-rx;const lv=skLvl(r.sc.all);x.fillStyle='#faf6ec';x.fillRect(rx,235,rw,200);x.fillStyle='#14110d';x.font='22px system-ui,sans-serif';x.fillText('OVERALL SKIN SCORE',rx+24,275);
- x.font='bold 96px system-ui,sans-serif';x.fillStyle=lv[1];x.fillText(String(r.sc.all),rx+24,375);x.font='bold 30px system-ui,sans-serif';x.fillText(lv[0],rx+190,372);x.font='20px system-ui,sans-serif';x.fillStyle='#555';x.fillText('out of 100 (higher is better)',rx+24,410);
- const M=[['Pigmentation / spots',r.sc.pig],['Tone evenness',r.sc.even],['Redness / calm',r.sc.red],['Oil balance (T-zone)',r.sc.oil],['Texture / smoothness',r.sc.tex],['Under-eye area',r.sc.eye]];let y=470;
- M.forEach(m=>{const l=skLvl(m[1]);x.fillStyle='#14110d';x.font='bold 22px system-ui,sans-serif';x.fillText(m[0],rx,y);x.font='bold 22px system-ui,sans-serif';x.textAlign='right';x.fillStyle=l[1];x.fillText(m[1]+' · '+l[0],rx+rw,y);x.textAlign='left';
-  x.fillStyle='#eee';x.fillRect(rx,y+10,rw,14);x.fillStyle=l[1];x.fillRect(rx,y+10,rw*m[1]/100,14);y+=64});
- let ty=235+ph+70;x.fillStyle='#14110d';x.font='bold 28px system-ui,sans-serif';x.fillText('Skin profile',P,ty);ty+=14;x.fillStyle='#faf6ec';x.fillRect(P,ty,W-2*P,66);x.fillStyle='#14110d';x.font='22px system-ui,sans-serif';
- x.fillText('Skin depth: '+r.depth+'     Undertone: '+r.under+'     Photo quality: '+r.q+(r.qn.length?' ('+r.qn.join(', ')+')':''),P+16,ty+41);ty+=106;
- x.font='bold 28px system-ui,sans-serif';x.fillText('Area-wise findings',P,ty);ty+=14;const cw=[260,150,170,170,200];const hd=['Area','Dark spots','Redness','Shine','Texture'];x.fillStyle='#14110d';x.fillRect(P,ty,W-2*P,40);x.fillStyle='#ecd194';x.font='bold 20px system-ui,sans-serif';let cx=P+14;hd.forEach((h,i)=>{x.fillText(h,cx,ty+27);cx+=cw[i]});ty+=40;
+ x.font='19px system-ui,sans-serif';x.fillStyle='#555';x.fillText('◯ dark spot (numbered, see page 2)',P,235+ph+28);x.fillStyle='rgba(255,40,40,.55)';x.beginPath();x.arc(P+pw-120,235+ph+22,8,0,7);x.fill();x.fillStyle='#555';x.fillText('red patch',P+pw-104,235+ph+28);
+ const rx=P+pw+50,rw=W-P-rx;const lv=skLvl(r.sc.all);x.fillStyle='#faf6ec';x.fillRect(rx,235,rw,190);x.fillStyle='#14110d';x.font='22px system-ui,sans-serif';x.fillText('OVERALL SKIN SCORE',rx+24,272);
+ x.font='bold 96px system-ui,sans-serif';x.fillStyle=lv[1];x.fillText(String(r.sc.all),rx+24,368);x.font='bold 30px system-ui,sans-serif';x.fillText(lv[0],rx+190,365);x.font='20px system-ui,sans-serif';x.fillStyle='#555';x.fillText('out of 100 (higher is better)',rx+24,404);
+ const M=[['Pigmentation / spots',r.sc.pig],['Tone evenness',r.sc.even],['Redness / calm',r.sc.red],['Oil balance (T-zone)',r.sc.oil],['Texture / smoothness',r.sc.tex],['Visible pores',r.sc.pore],['Forehead fine lines',r.sc.lines],['Under-eye area',r.sc.eye]];let y=462;
+ M.forEach(m=>{const l=skLvl(m[1]);x.fillStyle='#14110d';x.font='bold 21px system-ui,sans-serif';x.fillText(m[0],rx,y);x.textAlign='right';x.fillStyle=l[1];x.fillText(m[1]+' · '+l[0],rx+rw,y);x.textAlign='left';x.fillStyle='#eee';x.fillRect(rx,y+9,rw,12);x.fillStyle=l[1];x.fillRect(rx,y+9,rw*m[1]/100,12);y+=48});
+ let ty=235+ph+70;x.fillStyle='#14110d';x.font='bold 28px system-ui,sans-serif';x.fillText('Skin profile',P,ty);ty+=14;x.fillStyle='#faf6ec';x.fillRect(P,ty,W-2*P,98);x.fillStyle='#14110d';x.font='22px system-ui,sans-serif';
+ x.fillText('Skin depth: '+r.depth+'     Undertone: '+r.under+'     Skin type (look): '+r.stype,P+16,ty+38);x.fillText('Photo quality: '+r.q+(r.qn.length?' ('+r.qn.join(', ')+')':''),P+16,ty+76);ty+=140;
+ x.font='bold 28px system-ui,sans-serif';x.fillText('Area-wise findings',P,ty);ty+=14;const cw=[250,170,160,150,160,200];const hd=['Area','Dark spots','Redness','Shine','Texture','Pores'];x.fillStyle='#14110d';x.fillRect(P,ty,W-2*P,40);x.fillStyle='#ecd194';x.font='bold 20px system-ui,sans-serif';let cx=P+14;hd.forEach((h,i)=>{x.fillText(h,cx,ty+27);cx+=cw[i]});ty+=40;
  const lvl=(v,a,b)=>v<a?'Low':v<b?'Medium':'High',colr=s=>s==='Low'?'#2e9e5b':s==='Medium'?'#e08a1e':'#d3402f';
- r.regs.forEach((g,k)=>{x.fillStyle=k%2?'#fff':'#faf6ec';x.fillRect(P,ty,W-2*P,38);cx=P+14;const cells=[g.name,g.spots?g.spots+' ('+g.spotPct.toFixed(1)+'%)':'None',lvl(g.redPct,3,10),g.name==='Forehead'||g.name==='Nose'||g.name==='Chin'?lvl(g.shinePct,2,8):'—',lvl(g.tex,1.3,2)];
-  cells.forEach((t,i)=>{x.font=(i?'20':'bold 20')+'px system-ui,sans-serif';x.fillStyle=(i>=2&&i!==3||i===3&&t!=='—')&&['Low','Medium','High'].includes(t)?colr(t):'#14110d';if(i===1)x.fillStyle=g.spots?(g.spotPct<.4?'#2e9e5b':g.spotPct<1.2?'#e08a1e':'#d3402f'):'#2e9e5b';x.fillText(t,cx,ty+26);cx+=cw[i]});ty+=38});
- ty+=40;const nt=skNotes(r);x.fillStyle='#14110d';x.font='bold 28px system-ui,sans-serif';x.fillText('What we see',P,ty);ty+=12;x.font='21px system-ui,sans-serif';nt.o.forEach(t=>{skWrap(x,'•  '+t,0,W-2*P-20).forEach((l,i)=>{ty+=30;x.fillText((i?'    ':'')+l.replace(/^•  /,i?'':'•  '),P+10,ty)})});
- ty+=44;x.font='bold 28px system-ui,sans-serif';x.fillText('Recommended care',P,ty);ty+=12;x.font='21px system-ui,sans-serif';nt.rec.forEach(t=>{skWrap(x,'•  '+t,0,W-2*P-20).forEach((l,i)=>{ty+=30;x.fillText(l,P+10,ty)})});
- ty+=40;if(ty<H-210){x.fillStyle='#14110d';x.font='bold 22px system-ui,sans-serif';x.fillText('Consultant notes',P,ty);x.strokeStyle='#bbb';x.lineWidth=1;for(let i=1;i<=2&&ty+i*40<H-130;i++){x.beginPath();x.moveTo(P,ty+i*40);x.lineTo(W-P,ty+i*40);x.stroke()}}
- x.fillStyle='#777';x.font='17px system-ui,sans-serif';const dis='This is an AI estimate from a single photo and depends on lighting and camera. It is a beauty-consultation aid, not a medical diagnosis. Hydration and deeper skin conditions cannot be measured from a photo. For any mole or spot that changes, bleeds or hurts, or for acne, rashes or skin disease, please see a dermatologist.';
- const dl=skWrap(x,dis,0,W-2*P);dl.forEach((l,i)=>x.fillText(l,P,H-30-(dl.length-1-i)*24));return c}
-function skPdf(cv){const jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]);const bytes=new Uint8Array(jpg.length);for(let i=0;i<jpg.length;i++)bytes[i]=jpg.charCodeAt(i);
- const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a};const parts=[],off=[];let len=0;const add=u=>{parts.push(u);len+=u.length};
- add(enc('%PDF-1.4\n'));const obj=(n,b)=>{off[n]=len;add(enc(n+' 0 obj\n'));b.forEach(add);add(enc('\nendobj\n'))};
- obj(1,[enc('<< /Type /Catalog /Pages 2 0 R >>')]);obj(2,[enc('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')]);
- obj(3,[enc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>')]);
- obj(4,[enc('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n'),bytes,enc('\nendstream')]);
- const cs='q 595 0 0 842 0 0 cm /Im0 Do Q';obj(5,[enc('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream')]);
- const xr=len;let t='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';t+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';add(enc(t));
+ r.regs.forEach((g,k)=>{x.fillStyle=k%2?'#fff':'#faf6ec';x.fillRect(P,ty,W-2*P,36);cx=P+14;const t3=g.name==='Forehead'||g.name==='Nose'||g.name==='Chin';
+  const cells=[[g.name,'#14110d',1],[g.spots?g.spots+' ('+g.spotPct.toFixed(1)+'%)':'None',g.spots?(g.spotPct<.4?'#2e9e5b':g.spotPct<1.2?'#e08a1e':'#d3402f'):'#2e9e5b'],[lvl(g.redPct,3,10)],[t3?lvl(g.shinePct,2,8):'—'],[lvl(g.tex,1.3,2)],[g.pores?String(g.pores):'—']];
+  cells.forEach((c2,i)=>{const t=c2[0];x.font=(c2[2]?'bold ':'')+'20px system-ui,sans-serif';x.fillStyle=c2[1]||(['Low','Medium','High'].includes(t)?colr(t):'#14110d');x.fillText(t,cx,ty+25);cx+=cw[i]});ty+=36});
+ ty+=38;const nt=skNotes(r);x.fillStyle='#14110d';x.font='bold 28px system-ui,sans-serif';x.fillText('What we see',P,ty);ty+=10;x.font='21px system-ui,sans-serif';nt.o.forEach(t=>{skWrap(x,t,0,W-2*P-40).forEach((l,i)=>{ty+=29;x.fillText((i?'    ':'•  ')+l,P+10,ty)})});
+ ty+=40;x.font='bold 28px system-ui,sans-serif';x.fillText('Recommended care',P,ty);ty+=10;x.font='21px system-ui,sans-serif';nt.rec.forEach(t=>{skWrap(x,t,0,W-2*P-40).forEach((l,i)=>{ty+=29;x.fillText((i?'    ':'•  ')+l,P+10,ty)})});
+ skFooter(x,W,H,P,1);
+ /* page 2 */
+ const c2=document.createElement('canvas');c2.width=W;c2.height=H;const y2=c2.getContext('2d');y2.fillStyle='#fff';y2.fillRect(0,0,W,H);skHead(y2,W,'Detailed Skin Findings',brand,ds,name,P);
+ const pw2=350,ph2=Math.round(pw2*src.height/src.width),gap=35;const maps=[['Pigmentation map',r.maps.pig,[255,170,0],null,r.sp.length+' spot'+(r.sp.length===1?'':'s')+' · '+r.spotPct.toFixed(1)+'% of skin'],['Redness map',r.maps.red,[255,40,70],null,r.redPct.toFixed(1)+'% red · '+r.blem+' blemish-like'],['Texture & pores map',r.maps.tex,[40,150,255],r.pores.slice(0,160),r.pores.length+' pore-like dots · '+r.poreD.toFixed(1)+' / 1000 px']];
+ maps.forEach((mp,i)=>{const px=P+i*(pw2+gap),py=235;y2.drawImage(skHeat(src,r,mp[1],mp[2],mp[3]),px,py,pw2,ph2);y2.strokeStyle='#d9a93f';y2.lineWidth=2;y2.strokeRect(px,py,pw2,ph2);y2.fillStyle='#14110d';y2.font='bold 22px system-ui,sans-serif';y2.fillText(mp[0],px,py+ph2+30);y2.font='18px system-ui,sans-serif';y2.fillStyle='#555';y2.fillText(mp[4],px,py+ph2+56)});
+ let t2=235+ph2+100;y2.fillStyle='#14110d';y2.font='bold 28px system-ui,sans-serif';y2.fillText('Dark spot catalogue',P,t2);t2+=14;const sw=[70,260,170,250,280];y2.fillStyle='#14110d';y2.fillRect(P,t2,W-2*P,38);y2.fillStyle='#ecd194';y2.font='bold 19px system-ui,sans-serif';let c3=P+14;['#','Area','Size','Darkness (ΔL)','Looks like'].forEach((h,i)=>{y2.fillText(h,c3,t2+26);c3+=sw[i]});t2+=38;
+ const top=r.sp.slice(0,9);if(!top.length){y2.fillStyle='#faf6ec';y2.fillRect(P,t2,W-2*P,36);y2.fillStyle='#2e9e5b';y2.font='20px system-ui,sans-serif';y2.fillText('No dark spots detected',P+14,t2+25);t2+=36}
+ top.forEach((s,k)=>{y2.fillStyle=k%2?'#fff':'#faf6ec';y2.fillRect(P,t2,W-2*P,34);c3=P+14;const dk=s.dark;const cells=[String(s.id),s.reg>=0?SK_REG[s.reg]:'Face edge',s.size,'−'+dk.toFixed(1)+(dk>9?'  (deep)':dk>6?'  (moderate)':'  (light)'),s.size==='Small'?'Freckle / small spot':s.size==='Medium'?'Sun spot / mark':'Patch / pigment area'];
+  cells.forEach((t,i)=>{y2.font=(i?'':'bold ')+'19px system-ui,sans-serif';y2.fillStyle='#14110d';y2.fillText(t,c3,t2+24);c3+=sw[i]});t2+=34});
+ if(r.sp.length>9){y2.fillStyle='#777';y2.font='17px system-ui,sans-serif';y2.fillText('+ '+(r.sp.length-9)+' more small spots not listed',P+14,t2+22);t2+=30}
+ t2+=40;y2.fillStyle='#14110d';y2.font='bold 28px system-ui,sans-serif';y2.fillText('Detailed measurements',P,t2);t2+=12;
+ const L1=[['Dark spots found',String(r.sp.length)],['Skin covered by spots',r.spotPct.toFixed(1)+'%'],['Red patch coverage',r.redPct.toFixed(1)+'%'],['Blemish-like red spots',String(r.blem)],['T-zone shine',r.shinePct.toFixed(1)+'%'],['Under-eye darker than cheeks',(r.dL>0?'+':'')+r.dL.toFixed(1)+' L*']];
+ const L2b=[['Pore-like dots',String(r.pores.length)],['Pore density',r.poreD.toFixed(1)+' / 1000 px'],['Tone variation (σ)',r.sdL.toFixed(1)],['Surface roughness',r.det.toFixed(2)],['Skin lightness L*',r.mL.toFixed(0)],['Skin type (look)',r.stype]];
+ [L1,L2b].forEach((col,ci)=>col.forEach((p,i)=>{const yy=t2+34+i*34,xx=P+ci*570;y2.fillStyle=i%2?'#fff':'#faf6ec';y2.fillRect(xx,yy-24,550,34);y2.fillStyle='#14110d';y2.font='20px system-ui,sans-serif';y2.fillText(p[0],xx+12,yy);y2.font='bold 20px system-ui,sans-serif';y2.textAlign='right';y2.fillText(p[1],xx+538,yy);y2.textAlign='left'}));
+ t2+=34+6*34+44;y2.fillStyle='#14110d';y2.font='bold 28px system-ui,sans-serif';y2.fillText('Priority concerns',P,t2);t2+=12;
+ if(!r.prio.length){y2.font='21px system-ui,sans-serif';y2.fillStyle='#2e9e5b';y2.fillText('No priority concerns — keep up the current routine.',P+10,t2+32)}
+ r.prio.forEach((p,i)=>{const yy=t2+38+i*56,l=skLvl(p[1]);y2.fillStyle=l[1];y2.beginPath();y2.arc(P+22,yy-8,20,0,7);y2.fill();y2.fillStyle='#fff';y2.font='bold 22px system-ui,sans-serif';y2.textAlign='center';y2.fillText(String(i+1),P+22,yy);y2.textAlign='left';y2.fillStyle='#14110d';y2.font='bold 22px system-ui,sans-serif';y2.fillText(p[0],P+60,yy-6);y2.font='19px system-ui,sans-serif';y2.fillStyle='#555';y2.fillText('Score '+p[1]+' / 100 · '+l[0],P+60,yy+19)});
+ skFooter(y2,W,H,P,2);return[c,c2]}
+function skPdf(pages){const enc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a};const parts=[],off=[];let len=0;const add=u=>{parts.push(u);len+=u.length};
+ add(enc('%PDF-1.4\n'));const obj=(n,b)=>{off[n]=len;add(enc(n+' 0 obj\n'));b.forEach(add);add(enc('\nendobj\n'))};const NP=pages.length;
+ obj(1,[enc('<< /Type /Catalog /Pages 2 0 R >>')]);obj(2,[enc('<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+NP+' >>')]);
+ pages.forEach((cv,i)=>{const jpg=atob(cv.toDataURL('image/jpeg',.9).split(',')[1]);const bytes=new Uint8Array(jpg.length);for(let k=0;k<jpg.length;k++)bytes[k]=jpg.charCodeAt(k);const pg=3+3*i,im=4+3*i,ct=5+3*i;
+  obj(pg,[enc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>')]);
+  obj(im,[enc('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n'),bytes,enc('\nendstream')]);
+  const cs='q 595 0 0 842 0 0 cm /Im0 Do Q';obj(ct,[enc('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream')])});
+ const xr=len,tot=3+3*NP;let t='xref\n0 '+tot+'\n0000000000 65535 f \n';for(let i=1;i<tot;i++)t+=String(off[i]).padStart(10,'0')+' 00000 n \n';t+='trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';add(enc(t));
  const out=new Uint8Array(len);let p=0;parts.forEach(u=>{out.set(u,p);p+=u.length});return new Blob([out],{type:'application/pdf'})}
+/* ---- live scan animation (plays the real findings) ---- */
+const SK_ST=[['Mapping face regions',''],['Pigmentation & dark spots','spots'],['Redness & blemishes','red'],['Pores & texture','pores'],['Oil balance (T-zone)','oil'],['Under-eye & tone','eye']];
+function skAnim(snap,r,done){const box=document.querySelector('.aicam');if(!box){done();return}let cv=document.getElementById('skfx');if(cv)cv.remove();cv=document.createElement('canvas');cv.id='skfx';const dpr=Math.min(2,window.devicePixelRatio||1),cw=box.clientWidth,ch=box.clientHeight;cv.width=cw*dpr;cv.height=ch*dpr;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:4;background:#000';box.appendChild(cv);const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const k=cw/snap.width,dots=[],st=Math.max(8,Math.round(snap.width*.028));for(let y=0;y<snap.height;y+=st)for(let x=((y/st)&1)?st/2:0;x<snap.width;x+=st){const xi=Math.round(x),yi=Math.round(y);if(r.m[yi*snap.width+xi])dots.push([x*k,y*k])}
+ const T0=performance.now(),SCAN=2300,ST0=2500,SD=700,TOT=ST0+SD*SK_ST.length+700;const bx=r.box;const fq=window.__SK_FAST?.05:1;
+ const frame=now=>{let t=(now-T0)/fq;if(!document.getElementById('skfx'))return;
+  g.clearRect(0,0,cw,ch);g.drawImage(snap,0,0,cw,ch);g.fillStyle='rgba(0,8,16,.38)';g.fillRect(0,0,cw,ch);
+  const sy=t<SCAN?(t/SCAN)*ch:ch+60;
+  dots.forEach(d=>{if(d[1]>sy)return;const near=Math.max(0,1-Math.abs(d[1]-sy)/70);g.fillStyle=`rgba(127,227,255,${.28+.7*near})`;g.beginPath();g.arc(d[0],d[1],1.5+near*1.6,0,7);g.fill()});
+  if(t<SCAN){const gr=g.createLinearGradient(0,sy-46,0,sy+4);gr.addColorStop(0,'rgba(236,209,148,0)');gr.addColorStop(1,'rgba(236,209,148,.55)');g.fillStyle=gr;g.fillRect(0,sy-46,cw,50);g.fillStyle='#fff3c8';g.fillRect(0,sy,cw,2.5)}
+  const si=t<ST0?-1:Math.min(SK_ST.length-1,Math.floor((t-ST0)/SD)),sp=t<ST0?0:Math.min(1,((t-ST0)-si*SD)/SD);
+  const upto=(kk)=>t>=ST0+kk*SD?1:(si===kk?sp:0);
+  g.lineWidth=2;
+  if(si>=0){/* region guides */g.strokeStyle='rgba(236,209,148,.35)';g.lineWidth=1;g.setLineDash([5,5]);[.28,.43,.53,.82].forEach(f=>{const yy=(bx.y0+bx.h*f)*k;g.beginPath();g.moveTo(bx.x0*k,yy);g.lineTo((bx.x0+bx.w)*k,yy);g.stroke()});g.setLineDash([]);g.lineWidth=2}
+  if(si>=1){const n=Math.ceil(upto(1)*Math.min(r.sp.length,40));g.font='bold 12px system-ui,sans-serif';g.textBaseline='middle';r.sp.slice(0,n).forEach((s,i)=>{const a=Math.min(1,(upto(1)*Math.min(r.sp.length,40)-i)),rad=(Math.sqrt(s.n/Math.PI)+snap.width*.008)*k*(1+(1-a)*1.2);g.strokeStyle=`rgba(255,212,0,${a})`;g.beginPath();g.arc(s.x*k,s.y*k,rad,0,7);g.stroke();if(i<12&&a>.8){g.fillStyle='#ffd400';g.fillText(String(s.id),s.x*k+rad+3,s.y*k-rad)}})}
+  if(si>=2){const n=Math.ceil(upto(2)*Math.min(r.rd.length,18));r.rd.slice(0,n).forEach((s,i)=>{const a=Math.min(1,upto(2)*Math.min(r.rd.length,18)-i);g.fillStyle=`rgba(255,50,60,${.35*a})`;g.strokeStyle=`rgba(255,90,90,${a})`;g.beginPath();g.arc(s.x*k,s.y*k,(Math.sqrt(s.n/Math.PI)+4)*k,0,7);g.fill();g.stroke()})}
+  if(si>=3){const n=Math.ceil(upto(3)*Math.min(r.pores.length,140));g.fillStyle='#fff';r.pores.slice(0,n).forEach(s=>{g.beginPath();g.arc(s.x*k,s.y*k,2*k*1.2,0,7);g.fill()});g.strokeStyle='rgba(120,200,255,.8)';g.lineWidth=1.5;const f0=bx.y0+bx.h*.08;for(let i=0;i<4;i++){const yy=(f0+bx.h*.04*i)*k,pr=Math.min(1,upto(3)*1.4);g.beginPath();g.moveTo((bx.x0+bx.w*.25)*k,yy);g.lineTo((bx.x0+bx.w*(.25+.5*pr))*k,yy);g.stroke()}g.lineWidth=2}
+  if(si>=4){const p=.5+.5*Math.sin(t/160);g.fillStyle=`rgba(80,170,255,${.16+.14*p})`;const cx0=(bx.x0+bx.w*.5)*k;g.fillRect((bx.x0+bx.w*.25)*k,(bx.y0+bx.h*.02)*k,bx.w*.5*k,bx.h*.24*k);g.fillRect(cx0-bx.w*.09*k,(bx.y0+bx.h*.43)*k,bx.w*.18*k,bx.h*.29*k);g.fillRect((bx.x0+bx.w*.3)*k,(bx.y0+bx.h*.83)*k,bx.w*.4*k,bx.h*.14*k)}
+  if(si>=5){g.strokeStyle='#c8a4ff';g.lineWidth=2.5;[[.14,.4],[.6,.86]].forEach(a=>{g.beginPath();g.ellipse((bx.x0+bx.w*(a[0]+a[1])/2)*k,(bx.y0+bx.h*.48)*k,bx.w*(a[1]-a[0])/2*k*upto(5),bx.h*.045*k,0,0,7);g.stroke()})}
+  /* HUD */
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,cw,44);g.fillStyle='#ecd194';g.font='bold 14px system-ui,sans-serif';g.textBaseline='middle';const lab=si<0?'Scanning face…':SK_ST[si][0]+'…';g.fillText('🧴 '+lab,12,15);
+  g.fillStyle='#fff';g.font='12px system-ui,sans-serif';g.fillText(`Spots ${si>=1?Math.ceil(upto(1)*r.sp.length):0}  ·  Red patches ${si>=2?Math.ceil(upto(2)*r.rd.length):0}  ·  Pores ${si>=3?Math.ceil(upto(3)*r.pores.length):0}`,12,33);
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,ch-6,cw,6);g.fillStyle='#ecd194';g.fillRect(0,ch-6,cw*Math.min(1,t/TOT),6);
+  /* checklist */
+  g.font='12.5px system-ui,sans-serif';SK_ST.forEach((s,i)=>{const dn=si>i||t>=TOT-700,act=si===i;const yy=ch-22-(SK_ST.length-1-i)*20;g.fillStyle=dn?'#7be3a0':act?'#ecd194':'rgba(255,255,255,.45)';g.fillText((dn?'✓ ':act?'▸ ':'○ ')+s[0],12,yy)});
+  if(t>=TOT){cv.remove();done();return}requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)}
 /* ---- scan flow ---- */
 function skFrame(){if(window.__SK_TEST_IMG)return window.__SK_TEST_IMG;const v=document.getElementById('aivid'),box=document.querySelector('.aicam');if(!v||!v.videoWidth)return null;
  const bw=box.clientWidth,bh=box.clientHeight,W=600,H=Math.round(W*bh/bw),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const s=Math.max(bw/v.videoWidth,bh/v.videoHeight),vw=bw/s,vh=bh/s,sx=(v.videoWidth-vw)/2,sy=(v.videoHeight-vh)/2;x.translate(W,0);x.scale(-1,1);x.drawImage(v,sx,sy,vw,vh,0,0,W,H);return c}
 async function skScan(){if(SKN.busy)return;const ok=document.getElementById('skok');if(!ok||!ok.checked){stToast(L2('Tick the client’s consent first','ആദ്യം ക്ലയൻ്റിൻ്റെ സമ്മതം ടിക്ക് ചെയ്യുക'),true);return}
  const fr=skFrame();if(!fr){stToast(L2('Camera is not ready yet','ക്യാമറ തയ്യാറായിട്ടില്ല'),true);return}
- SKN.busy=true;const b=document.getElementById('skgo');if(b){b.disabled=true;b.textContent='⏳ '+L2('Analysing skin…','സ്കിൻ പരിശോധിക്കുന്നു…')}
+ SKN.busy=true;const b=document.getElementById('skgo');const rst=()=>{SKN.busy=false;const b2=document.getElementById('skgo');if(b2){b2.disabled=false;b2.innerHTML='🧴 '+L2('Scan skin & make report','സ്കാൻ ചെയ്ത് റിപ്പോർട്ട് ഉണ്ടാക്കുക')}};
+ if(b){b.disabled=true;b.textContent='⏳ '+L2('Preparing scan…','സ്കാൻ തയ്യാറാക്കുന്നു…')}
  try{const snap=document.createElement('canvas');snap.width=fr.width;snap.height=fr.height;snap.getContext('2d').drawImage(fr,0,0);
   let pts=null;try{const lm=await Promise.race([skLandmarker(),new Promise(r=>setTimeout(()=>r(null),12000))]);if(lm){const o=lm.detect(snap);if(o&&o.faceLandmarks&&o.faceLandmarks[0])pts=o.faceLandmarks[0]}}catch(e){}
   await new Promise(r=>setTimeout(r,30));const r=skAnalyze(snap,pts);SKN.res=r;SKN.img=snap;
-  if(r.cnt<snap.width*snap.height*.06){stToast(L2('No face found inside the oval — move closer and try again','ഓവലിനുള്ളിൽ മുഖം കാണുന്നില്ല — അടുത്തേക്ക് വന്ന് വീണ്ടും ശ്രമിക്കുക'),true);return}
-  const nm=(document.getElementById('skname')||{}).value||'';const rep=skReport(snap,r,nm.trim());skShow(rep,nm.trim())}
- catch(e){stToast(L2('Could not analyse. Try again.','പരിശോധിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.'),true)}
- finally{SKN.busy=false;const b2=document.getElementById('skgo');if(b2){b2.disabled=false;b2.innerHTML='🧴 '+L2('Scan skin & make report','സ്കാൻ ചെയ്ത് റിപ്പോർട്ട് ഉണ്ടാക്കുക')}}}
-function skShow(rep,name){SKN.rep=rep;const url=rep.toDataURL('image/jpeg',.92),fn='skin-report-'+(name?name.replace(/[^\w\u0D00-\u0D7F]+/g,'-')+'-':'')+new Date().toISOString().slice(0,10);
+  if(r.cnt<snap.width*snap.height*.06){stToast(L2('No face found inside the oval — move closer and try again','ഓവലിനുള്ളിൽ മുഖം കാണുന്നില്ല — അടുത്തേക്ക് വന്ന് വീണ്ടും ശ്രമിക്കുക'),true);rst();return}
+  const nm=((document.getElementById('skname')||{}).value||'').trim();
+  skAnim(snap,r,()=>{try{const pg=skReport(snap,r,nm);skShow(pg,nm)}catch(e){stToast(L2('Could not make the report. Try again.','റിപ്പോർട്ട് ഉണ്ടാക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.'),true)}rst()})}
+ catch(e){stToast(L2('Could not analyse. Try again.','പരിശോധിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.'),true);rst()}}
+function skShow(pg,name){SKN.pg=pg;const urls=pg.map(c=>c.toDataURL('image/jpeg',.92)),fn='skin-report-'+(name?name.replace(/[^\w\u0D00-\u0D7F]+/g,'-')+'-':'')+new Date().toISOString().slice(0,10);SKN.fn=fn;
  let p=document.getElementById('sksn');if(p)p.remove();p=document.createElement('div');p.id='sksn';
- p.innerHTML=`<div class="sksb"><img src="${url}"><div class="sk-acts"><a class="btn" download="${fn}.png" id="skpng" href="#">⬇ PNG</a><a class="btn" download="${fn}.pdf" id="skpdf" href="#">⬇ PDF</a><button class="btn" data-act="sk_share">📤 ${L2('Share','ഷെയർ')}</button><button class="btn g" data-act="sk_close">${L2('New scan','പുതിയ സ്കാൻ')}</button></div><div class="mut" style="font-size:11.5px;text-align:center;margin-top:6px">${L2('The photo and report stay on this phone — nothing is uploaded.','ഫോട്ടോയും റിപ്പോർട്ടും ഈ ഫോണിൽ മാത്രം — ഒന്നും അപ്‌ലോഡ് ചെയ്യില്ല.')}</div></div>`;
+ p.innerHTML=`<div class="sksb"><div class="sk-acts" style="padding:0 0 8px"><a class="btn" download="${fn}.pdf" id="skpdf" href="#">⬇ PDF (2 pages)</a><a class="btn" download="${fn}-1.png" id="skpng1" href="#">⬇ PNG 1</a><a class="btn" download="${fn}-2.png" id="skpng2" href="#">⬇ PNG 2</a><button class="btn" data-act="sk_share">📤 ${L2('Share','ഷെയർ')}</button><button class="btn g" data-act="sk_close">${L2('New scan','പുതിയ സ്കാൻ')}</button></div>${urls.map(u=>`<img src="${u}" style="margin-bottom:8px">`).join('')}<div class="mut" style="font-size:11.5px;text-align:center;margin-top:2px">${L2('The photo and report stay on this phone — nothing is uploaded.','ഫോട്ടോയും റിപ്പോർട്ടും ഈ ഫോണിൽ മാത്രം — ഒന്നും അപ്‌ലോഡ് ചെയ്യില്ല.')}</div></div>`;
  document.getElementById('aiov').appendChild(p);
- rep.toBlob(b=>{const a=document.getElementById('skpng');if(a&&b)a.href=URL.createObjectURL(b)},'image/png');const pb=skPdf(rep);const a2=document.getElementById('skpdf');if(a2)a2.href=URL.createObjectURL(pb);SKN.pdf=pb;SKN.fn=fn}
+ pg.forEach((c,i)=>c.toBlob(b=>{const a=document.getElementById('skpng'+(i+1));if(a&&b)a.href=URL.createObjectURL(b)},'image/png'));const pb=skPdf(pg);const a2=document.getElementById('skpdf');if(a2)a2.href=URL.createObjectURL(pb);SKN.pdf=pb}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act^=sk_]');if(!el)return;e.stopPropagation();const a=el.dataset.act;
  if(a==='sk_scan')skScan();else if(a==='sk_close'){const p=document.getElementById('sksn');if(p)p.remove()}
- else if(a==='sk_share'){SKN.rep&&SKN.rep.toBlob(async b=>{try{const f=new File([b],SKN.fn+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Skin analysis report'});else stToast(L2('Use the PNG / PDF download button','PNG / PDF ഡൗൺലോഡ് ബട്ടൺ ഉപയോഗിക്കുക'))}catch(e){}},'image/png')}},true);
+ else if(a==='sk_share'){(async()=>{try{const f=new File([SKN.pdf],SKN.fn+'.pdf',{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Skin analysis report'});else stToast(L2('Use the PDF / PNG download buttons','PDF / PNG ഡൗൺലോഡ് ബട്ടൺ ഉപയോഗിക്കുക'))}catch(e){}})()}},true);
 (function(){const st=document.createElement('style');st.textContent=`.sk{padding:6px 14px 0}.sk-tip{font-size:12.5px;opacity:.8;margin:2px 0 10px;line-height:1.5}.sk-in{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:8px}.sk-cons{text-transform:none;letter-spacing:0;display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.5;margin:4px 0 10px}.sk-cons input{margin-top:3px;width:18px;height:18px}
-#sksn{position:fixed;inset:0;z-index:215;background:#000e;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.sksb{background:#1a1612;border-radius:16px;padding:10px;max-width:440px;width:100%;max-height:96vh;overflow:auto}.sksb img{width:100%;border-radius:8px;display:block}.sk-acts{display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}.sk-acts .btn{flex:1;text-align:center;text-decoration:none;min-width:80px}`;document.head.appendChild(st)})();
+#sksn{position:fixed;inset:0;z-index:215;background:#000e;display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto}.sksb{background:#1a1612;border-radius:16px;padding:10px;max-width:460px;width:100%}.sksb img{width:100%;border-radius:8px;display:block}.sk-acts{display:flex;gap:8px;flex-wrap:wrap}.sk-acts .btn{flex:1;text-align:center;text-decoration:none;min-width:90px;font-size:13px}`;document.head.appendChild(st)})();
 
 </script>
 </body>
