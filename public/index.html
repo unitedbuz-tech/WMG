@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a6e3a';
+const BUILD_ID='6b2a6f07';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3804,6 +3804,8 @@ try{const SAMP=[{title:'Professional colour, delivered fast',subtitle:'Your bran
  document.addEventListener('scroll',e=>{const c=e.target;if(!c||!c.classList||!c.classList.contains('dbcs'))return;di=Math.round(c.scrollLeft/c.clientWidth);c.parentNode.querySelectorAll('.dbdt i').forEach((d,k)=>d.classList.toggle('on',k===di))},true);
  setInterval(()=>{if(document.hidden)return;const c=document.querySelector('#dbadc .dbcs');if(!c)return;const n=c.children.length;if(n<2)return;const w=c.clientWidth;c.scrollTo({left:((Math.round(c.scrollLeft/w)+1)%n)*w,behavior:'smooth'})},4500);
 }catch(e){}
+/* ===== Header: outlet name stays tidy on phones (max 2 lines, never 3) ===== */
+try{const s=document.createElement('style');s.textContent='header .row>b{flex:1 1 0;min-width:0;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:normal}header .row>.sp{flex:0 0 0}@media(max-width:480px){header .row{gap:5px}header .row>.pill,header .row>.qkh{padding:8px 8px!important;margin-right:0!important;min-width:0}header .logoimg{width:36px;height:36px}}';document.head.appendChild(s)}catch(e){}
 
 
 /* ===== Staff app support (logins, feed, check-in review, leave) ===== */
