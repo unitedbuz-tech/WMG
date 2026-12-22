@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a4d6a';
+const BUILD_ID='6b2a4ddd';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3598,14 +3598,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const D='--bg:#171311;--card:#221c19;--ink:#f4ece6;--mut:#b3a49a;--hd:#1d1714;--hdt:#f4ece6;--line:#352b26;--hbg:#1d1714;--hbd:#352b26;--soft:#2a221e;--sh:rgba(0,0,0,.35)';
  /* month themes (Indian calendar). a=accent, b=button, bg, soft, line, a2=accent on dark */
  const MT=SDP.mt();
- const TH={};Object.keys(MT).forEach(k=>{const m=MT[k];TH[k]={l:`--bg:${m[4]};--card:#fff;--ink:#27201d;--mut:#85786f;--acc:${m[2]};--hd:#fff;--hdt:#27201d;--line:${m[6]};--btn:${m[3]};--btnt:#fff;--hbg:${k==='xmas'?'linear-gradient(180deg,#fff,#e6f2f8)':'#fff'};--hbd:${m[6]};--soft:${m[5]};--sh:rgba(60,40,30,.09)`,d:`${D};--acc:${m[7]};--btn:${m[7]};--btnt:#1d1714`}});
+ const TH={};Object.keys(MT).forEach(k=>{const m=MT[k];TH[k]={l:`--bg:${m[4]};--card:#fff;--ink:#27201d;--mut:#85786f;--acc:${m[2]};--hd:#fff;--hdt:#27201d;--line:${m[6]};--btn:${m[3]};--btnt:#fff;--hbg:${'#fff'};--hbd:${m[6]};--soft:${m[5]};--sh:rgba(60,40,30,.09)`,d:`${D};--acc:${m[7]};--btn:${m[7]};--btnt:#1d1714`}});
  window.__TH=MT; const pick=()=>{let v=(typeof S!=='undefined'&&S.thsel)||'';if(!v){try{v=localStorage.getItem('sd.theme')||'auto'}catch(e){v='auto'}}if(v!=='auto'&&TH[v])return v;return SDP.auto(new Date())};
  const css=n=>`html[data-th='${n}']{${TH[n].l}}@media(prefers-color-scheme:dark){html[data-th='${n}']{${TH[n].d}}}`;
  const st=document.createElement('style');st.id='thm';st.textContent=Object.keys(TH).map(css).join('')+`
 html[data-th]{font-family:'Jost',-apple-system,'Segoe UI',Roboto,system-ui,sans-serif}
 html[data-th] body{background:var(--bg)!important;color:var(--ink);font-family:inherit;letter-spacing:.005em}
 html[data-th] header{background:var(--hbg)!important;color:var(--hdt)!important;border-bottom:1px solid var(--hbd)!important;box-shadow:0 4px 18px var(--sh)!important;position:sticky}
-html[data-th='xmas'] header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:repeating-linear-gradient(90deg,#c62f3b 0 22px,#fff 22px 30px,#185b44 30px 52px,#fff 52px 60px)}
 html[data-th] header select,html[data-th] header .pill{background:var(--soft)!important;color:var(--hdt)!important;border:1px solid var(--line)!important}
 html[data-th] header option{color:#27201d}
 html[data-th] header b,html[data-th] header .bname,html[data-th] header .mut{color:var(--hdt)!important}
