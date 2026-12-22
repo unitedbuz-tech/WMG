@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a3dd1';
+const BUILD_ID='6b2a454a';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3463,18 +3463,20 @@ async function mcFetch(){/* returns ArrayBuffer or null */
   try{const r=await fetch(u,{headers:{apikey:K,Authorization:'Bearer '+await CL.tok()}});if(r.ok){const b=await r.arrayBuffer();try{const c=await caches.open('sd-menu');await c.put('/__menu/'+S.salon,new Response(b.slice(0)))}catch(e){}return b}if(r.status!==400&&r.status!==404)throw new Error(r.status)}catch(e){try{const c=await caches.open('sd-menu'),m=await c.match('/__menu/'+S.salon);if(m)return await m.arrayBuffer()}catch(e2){}}
   return null}
  let d=null;try{d=localStorage.getItem(mcKey())}catch(e){}if(!d)return null;const bin=atob(d.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer}
+function mcPut(url,hdr,file,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',url);Object.keys(hdr).forEach(k=>x.setRequestHeader(k,hdr[k]));x.upload.onprogress=e=>{if(e.lengthComputable)onp(Math.round(e.loaded*100/e.total))};x.onload=()=>{if(x.status>=200&&x.status<300)ok();else{let m='';try{m=(JSON.parse(x.responseText).message||'')}catch(e){m=String(x.responseText||'').slice(0,120)}no(new Error('Upload failed ('+x.status+'): '+m+((x.status===401||x.status===403)?' Only owners can upload.':'')))}};x.onerror=()=>no(new Error('Network error while uploading. Check the internet and try again.'));x.ontimeout=()=>no(new Error('Upload timed out. Try on a faster connection.'));x.timeout=240000;x.send(file)})}
 async function mcUpload(file){
  if(!file||file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){mcMsg('Choose a PDF file.');return}
  if(file.size>15*1048576){mcMsg('PDF is over 15 MB. Please compress it.');return}
  mcMsg('Uploading…');
- try{if(window.__CLOUD&&typeof CL!=='undefined'){const U=__CLOUD.url,K=__CLOUD.key,r=await fetch(U+'/storage/v1/object/menu-cards/'+encodeURIComponent(S.salon)+'/menu.pdf',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+await CL.tok(),'content-type':'application/pdf','x-upsert':'true'},body:file});if(!r.ok)throw new Error('Upload failed ('+r.status+'). Only owners can upload.')}
+ try{if(window.__CLOUD&&typeof CL!=='undefined'){const U=__CLOUD.url,K=__CLOUD.key,tk=await CL.tok();await mcPut(U+'/storage/v1/object/menu-cards/'+encodeURIComponent(S.salon)+'/menu.pdf',{apikey:K,Authorization:'Bearer '+tk,'content-type':'application/pdf','x-upsert':'true'},file,p=>mcMsg('Uploading… '+p+'%'))}
   else{if(file.size>3.5*1048576)throw new Error('Demo mode: PDF must be under 3.5 MB.');const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(file)});localStorage.setItem(mcKey(),d)}
   MC.pdf=null;mcMsg('');mcRender()}catch(e){mcMsg(e.message||'Upload failed')}}
 function mcMsg(t){const e=document.getElementById('mcmsg');if(e)e.textContent=t}
 async function mcRender(){const box=document.getElementById('mcpg');if(!box)return;box.innerHTML='<div class="mut" style="padding:30px;text-align:center">Loading…</div>';
  try{const buf=await mcFetch();if(!buf){box.innerHTML=`<div class="mut" style="padding:40px 20px;text-align:center">No menu card uploaded for this outlet yet.${mcCan()?'<br>Tap “Upload PDF” above.':''}</div>`;return}
   const lib=await mcPdfJs(),pdf=await lib.getDocument({data:buf}).promise;box.innerHTML='';const W=Math.min(box.clientWidth||360,900),dpr=Math.min(window.devicePixelRatio||1,2.5);
-  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=(W*dpr*2)/v0.width,v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.className='mcc';c.style.width=(MC.zoom*100)+'%';box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting&&en.target._r){const f=en.target._r;en.target._r=null;io.unobserve(en.target);f()}})},{root:box,rootMargin:'900px 0px'});
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=(W*dpr*2)/v0.width,v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.className='mcc';c.style.width=(MC.zoom*100)+'%';box.appendChild(c);c._r=()=>pg.render({canvasContext:c.getContext('2d'),viewport:v});io.observe(c)}
  }catch(e){box.innerHTML='<div class="mut" style="padding:30px;text-align:center">Could not open the menu card. Check the internet and try again.</div>'}}
 function mcCan(){return typeof isAdmin==='function'&&isAdmin()}
 function mcZoom(d){MC.zoom=Math.max(1,Math.min(3,MC.zoom+d));document.querySelectorAll('#mcpg .mcc').forEach(c=>c.style.width=(MC.zoom*100)+'%')}
