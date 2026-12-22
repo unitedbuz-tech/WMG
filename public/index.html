@@ -1956,7 +1956,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a848b';
+const BUILD_ID='6b2a8667';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3879,6 +3879,23 @@ try{const _vsa=viewStoreAdmin;viewStoreAdmin=function(){let h=_vsa.apply(this,ar
 
 /* dashboard person/bill view: coming back from the bill editor returns to the person view */
 try{const _r2=render;render=function(){if(S.ddBack&&!S.edit){S.dd=S.ddBack;S.ddBack=null}return _r2.apply(this,arguments)}}catch(e){}
+/* ===== Christmas mood: fairy lights + baubles under the header, pine sprig on the sales card (vector only, xmas season only) ===== */
+try{const s=document.createElement('style');
+const sprig=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><g fill="none" stroke-linecap="round"><path d="M118 6C90 14 62 34 40 70" stroke="#5b3a21" stroke-width="2.5"/><g stroke="#1f6b4a" stroke-width="2.2"><path d="M104 12l-14-8M104 12l-10 12M92 20l-16-6M92 20l-8 14M80 29l-17-4M80 29l-6 15M69 39l-15-1M69 39l-3 15M58 50l-14 3M58 50l1 14M48 62l-12 7M48 62l6 12"/></g><g stroke="#2f8f64" stroke-width="1.6"><path d="M98 15l-10-10M86 24l-13-8M74 34l-13-5M63 45l-11 0M52 57l-10 6"/></g></g><g><circle cx="86" cy="26" r="4.2" fill="#c62f3b"/><circle cx="68" cy="44" r="3.6" fill="#c62f3b"/><circle cx="54" cy="60" r="3.2" fill="#d83a48"/><circle cx="85" cy="25" r="1.2" fill="#ffd6d6"/><circle cx="67" cy="43" r="1" fill="#ffd6d6"/><path d="M104 12l5-7 5 7-5-2z" fill="#e0b860"/></g></svg>');
+s.textContent=`@keyframes xlT{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}@keyframes xlS{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}.xl{position:absolute;left:0;right:0;bottom:-16px;height:34px;pointer-events:none;z-index:3;overflow:visible}.xl svg{position:absolute;left:0;top:0;width:100%;height:18px}.xl i{position:absolute;width:7px;height:9px;border-radius:50% 50% 55% 55%;margin-left:-3.5px;animation:xlT 2.4s ease-in-out infinite}.xl i::before{content:"";position:absolute;left:1.5px;top:-3px;width:4px;height:4px;background:#3a2a1a;border-radius:1px}.xl b{position:absolute;width:12px;height:12px;border-radius:50%;margin-left:-6px;transform-origin:50% -14px;animation:xlS 4.5s ease-in-out infinite}.xl b::before{content:"";position:absolute;left:5.5px;top:-14px;width:1px;height:14px;background:rgba(120,100,60,.8)}.xl b::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(255,255,255,0) 40%)}html[data-th=xmas] .hero2{position:relative}html[data-th=xmas] .hero2::after{content:"";position:absolute;right:6px;top:2px;width:104px;height:78px;background:url("data:image/svg+xml,${sprig}") no-repeat center/contain;pointer-events:none;opacity:.95}html[data-th=xmas] .hero2 .big{position:relative;z-index:1}@media(max-width:600px){html[data-th=xmas] .hero2::after{right:30px;top:6px;width:96px;height:72px}}@media(prefers-reduced-motion:reduce){.xl i,.xl b{animation:none}}`;
+document.head.appendChild(s);
+const COL=['#d83a48','#f2c14e','#2f9e6b','#fff2c9','#e9573f','#5ec4b6'];
+const build=()=>{try{const h=document.documentElement,hd=document.querySelector('header');if(!hd)return;const on=h.getAttribute('data-th')==='xmas'&&localStorage.getItem('sd.mo')!=='0'&&!window.SZ_ONLY;let x=hd.querySelector(':scope>.xl');
+ if(!on){if(x)x.remove();return}
+ const W=hd.clientWidth||innerWidth;if(x&&x._w===W)return;if(x)x.remove();x=document.createElement('div');x.className='xl';x._w=W;
+ const n=Math.max(8,Math.round(W/34)),y=i=>{const t=i/(n-1);return 3+Math.sin(Math.PI*t*Math.max(2,Math.round(W/260)))*0+Math.abs(Math.sin(Math.PI*t*Math.max(2,Math.round(W/300))))*9};
+ let d='M0 2';for(let i=1;i<n;i++){const x1=(i-1)/(n-1)*W,x2=i/(n-1)*W;d+=` Q${(x1+x2)/2} ${y(i)*1.9} ${x2} ${y(i)>0?2:2}`}
+ /* wire as simple sagging scallops */
+ let wire='M0 2';const seg=Math.max(2,Math.round(W/150)),sw=W/seg;for(let k=0;k<seg;k++)wire+=` Q${k*sw+sw/2} 16 ${(k+1)*sw} 2`;
+ const pts=[];for(let i=0;i<n;i++){const px=(i+.5)/n*W,k=Math.floor(px/sw),u=(px-k*sw)/sw,py=2+2*16*u*(1-u)*1-0;pts.push([px,py+1])}
+ x.innerHTML=`<svg viewBox="0 0 ${W} 18" preserveAspectRatio="none"><path d="${wire}" fill="none" stroke="rgba(70,55,35,.55)" stroke-width="1.2"/></svg>`+pts.map((p,i)=>{const c=COL[i%COL.length];return `<i style="left:${p[0]}px;top:${p[1]}px;background:${c};box-shadow:0 0 8px 2px ${c}99;animation-delay:${(i*.37%2.4).toFixed(2)}s"></i>`}).join('')+[.16,.5,.84].map((f,i)=>{const px=f*W,k=Math.floor(px/sw),u=(px-k*sw)/sw,py=2+32*u*(1-u);const c=['#c62f3b','#e0b860','#1f6b4a'][i];return `<b style="left:${px}px;top:${py+6}px;background:radial-gradient(circle at 35% 30%,${c},${c}cc 60%,#0004);box-shadow:0 2px 6px rgba(0,0,0,.25);animation-delay:${i*.8}s"></b>`}).join('');
+ hd.appendChild(x)}catch(e){}};
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;build()})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-th']});addEventListener('resize',build);setTimeout(build,600)}catch(e){}
 
 
 /* ===== Staff app support (logins, feed, check-in review, leave) ===== */
