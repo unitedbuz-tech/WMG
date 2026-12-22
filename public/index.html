@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a6b03';
+const BUILD_ID='6b2a6b68';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3792,6 +3792,22 @@ try{const s=document.createElement('style');s.textContent=`.ov,#sksn,#aiov,#tkov
  try{history.replaceState({sd:0},'');push()}catch(e){}
  window.addEventListener('popstate',()=>{if(typeof S==='undefined'||!S.user)return;if(closeTop()||goBack()){push();return}
    if(Date.now()-exitAt<2200){return history.back()}exitAt=Date.now();try{if(typeof stToast==='function')stToast('Press back again to exit')}catch(e){}push()});
+}catch(e){}
+/* ===== Top ad banners: 3 sample ads, auto-slide + swipe + dots. Replace window.SD_ADS later ===== */
+try{window.SD_ADS=window.SD_ADS||[
+ {k:'SPONSORED',t:'Grow your salon with Salon Desk',s:'Online booking, reminders and reports in one app',bg:'linear-gradient(105deg,#0b3126,#16664d 60%,#1f8f6b)',cta:'Learn more'},
+ {k:'SALON SUPPLIES',t:'Supplies delivered fast',s:'All brands in the Store. Pay at salon or wallet',bg:'linear-gradient(105deg,#1e2a44,#2d3f66 60%,#8a6d1f)',cta:'Open Store'},
+ {k:'REFER & EARN',t:'Refer a salon, earn rewards',s:'Share Salon Desk with a friend and both benefit',bg:'linear-gradient(105deg,#4a1d4f,#7a2f6b 60%,#c0792a)',cta:'Invite'}];
+ let adi=0;
+ const st=document.createElement('style');st.textContent='#adb{position:relative;margin:10px 12px 4px;height:92px;border-radius:18px;overflow:hidden;color:#fff;box-shadow:0 8px 22px var(--sh);border:1px solid rgba(255,255,255,.25)}#adb .adc{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#adb .adc::-webkit-scrollbar{display:none}#adb .adx{flex:0 0 100%;scroll-snap-align:start;box-sizing:border-box;padding:12px 16px;position:relative;display:flex;flex-direction:column;justify-content:center}#adb .adk{font-size:10px;letter-spacing:.16em;opacity:.85}#adb .adt{font-size:18px;font-weight:700;margin:2px 0;letter-spacing:-.005em;padding-right:96px}#adb .ads{font-size:12px;opacity:.9;padding-right:96px}#adb .adg{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:#fff;color:#27201d;border-radius:20px;padding:7px 13px;font-size:12.5px;font-weight:600;border:0}#adb .add{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:5px;pointer-events:none}#adb .add i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.5);transition:width .3s,background .3s}#adb .add i.on{width:16px;background:#fff}#adb .adx::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}';document.head.appendChild(st);
+ const build=()=>{if(typeof S==='undefined'||!S.user){const o=document.getElementById('adb');if(o)o.remove();return}
+  const hd=document.querySelector('header');if(!hd||document.getElementById('adb'))return;const A=window.SD_ADS;if(!A.length)return;
+  const el=document.createElement('div');el.id='adb';el.innerHTML='<div class="adc">'+A.map(a=>`<div class="adx" style="background:${a.bg}"><div class="adk">${esc(a.k||'AD')}</div><div class="adt">${esc(a.t)}</div><div class="ads">${esc(a.s||'')}</div>${a.cta?`<button class="adg" ${a.act?`data-act="${a.act}"`:''}>${esc(a.cta)}</button>`:''}</div>`).join('')+'</div><div class="add">'+A.map((a,i)=>`<i class="${i===adi?'on':''}"></i>`).join('')+'</div>';
+  const mn=document.querySelector('.wrap.main');if(mn){mn.prepend(el);el.style.margin='4px 0 10px'}else hd.after(el);const c=el.querySelector('.adc');c.style.scrollBehavior='auto';c.scrollLeft=adi*c.clientWidth;c.style.scrollBehavior=''};
+ const _r=render;render=function(){const r=_r.apply(this,arguments);try{build()}catch(e){}return r};
+ document.addEventListener('scroll',e=>{const c=e.target;if(!c||!c.classList||!c.classList.contains('adc'))return;const i=Math.round(c.scrollLeft/c.clientWidth);adi=i;c.parentNode.querySelectorAll('.add i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
+ setInterval(()=>{if(document.hidden)return;const c=document.querySelector('#adb .adc');if(!c)return;const n=c.children.length,w=c.clientWidth;c.scrollTo({left:((Math.round(c.scrollLeft/w)+1)%n)*w,behavior:'smooth'})},4500);
+ build();
 }catch(e){}
 
 
