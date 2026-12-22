@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a1588';
+const BUILD_ID='6b2a1607';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3555,6 +3555,12 @@ viewNetwork=function(){if(!netOK())return '<div class="card">Owner only</div>';
 ${roots.map(c=>node(c,0)).join('')}${orph.length?`<details class="nwc"><summary><b>${L2('Not under any company','കമ്പനിയുടെ കീഴിലല്ല')}</b><span class="mut"> \u00b7 ${orph.length}</span></summary><div class="nwb">${orph.map(row).join('')}</div></details>`:''}`};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=nwout]');if(!b)return;const id=b.dataset.id;S.fk=S.fk||{};S.fk.nsp=id;S.ncpre=id;S.tab='settings';S.more=S.sub='outlets';S.adm=true;render();setTimeout(()=>{const f=document.getElementById('nso');if(f){f.scrollIntoView({block:'center'});f.focus()}},60)});
 {const st=document.createElement('style');st.textContent=`.nwc{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;overflow:hidden}.nwc>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:15px}.nwc>summary::-webkit-details-marker{display:none}.nwc>summary::after{content:'\\25be';float:right;color:var(--mut)}.nwb{padding:0 12px 10px}.nwb .nwc{background:var(--soft);margin:8px 0 0}.nwr{display:flex;align-items:center;gap:8px;padding:8px 2px;border-top:1px solid var(--line)}.nwr:first-child{border-top:0}.nwn{flex:1;font-weight:600;min-width:0}.nwm{font-size:12px}.nwa{display:flex;gap:6px;padding-top:8px;border-top:1px solid var(--line)}`;document.head.appendChild(st)}
+
+/* Store: festive offer banner with countdown on top of the shop (uses existing deals) */
+setTimeout(()=>{const _vs=viewStoreShop;viewStoreShop=function(){let h=_vs();try{if((ST.q||'').trim()||ST.cat!=='All'||ST.brand!=='All')return h;
+ const t=document.documentElement.getAttribute('data-th'),m=window.__TH&&window.__TH[t];if(!m||!m[1])return h;const d=new Date(),end=t==='12'?new Date(d.getFullYear()+(d.getMonth()===0?0:1),0,3,23,59,59):new Date(d.getFullYear(),d.getMonth()+1,0,23,59,59);
+ const bg=t==='12'?'linear-gradient(100deg,#b3202c,#c62f3b 45%,#185b44)':`linear-gradient(100deg,${m[2]},${m[3]})`;
+ return `<div style="background:${bg};color:#fff;border:1.5px solid #e2b64d;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 22px var(--sh)"><div style="font-size:12px;opacity:.9;letter-spacing:.6px">${m[8]} FESTIVE OFFERS</div><div style="font-size:20px;font-weight:800;margin:2px 0">${m[0]}</div><div style="font-size:13px">\u23f3 Offers end in ${typeof stCd==='function'?stCd(end.getTime(),'font-weight:800'):''}</div><button class="btn" style="margin-top:10px;background:#fff;color:#27201d;border:0" data-act="st_cat" data-id="__deals">See all deals \u203a</button></div>`+h}catch(e){return h}}},0);
 
 
 /* ===== Staff app support (logins, feed, check-in review, leave) ===== */
