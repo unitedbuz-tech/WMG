@@ -696,7 +696,7 @@ function editor(){const e=S.edit,d=e.draft,isNew=e.id==null,orig=!isNew&&R().fin
  const set=f=>v=>{d[f]=v};S.sec=S.sec||{};const o=k=>S.sec[k]||(d[k]||[]).length>0;
  return `<div class="ov" data-act="ovclose"><div class="sheet" id="sheet"><div class="esum"><div class="row"><h1 class="sp" style="font-size:18px">${isNew?t('add'):t('edit')}</h1><span class="tot" id="stot">₹0</span><button class="pill" data-act="close">✕</button></div></div>
 <div class="sec"><h3>${t('name')}</h3><input data-f="name" value="${esc(d.name)}" autocomplete="off" placeholder="${t('name')}">
-<div class="g2" style="margin-top:8px"><div><input data-f="phone" placeholder="${t('phone')}" value="${esc(isNew||can('see_phone')?d.phone:maskPh(d.phone))}" inputmode="numeric" maxlength="10"${isNew||can('see_phone')?'':' disabled'}></div><div><div class="chips" style="margin:0">${['New','Old'].map(v=>`<span class="chip ${d.clientType===v?'on':''}" data-act="ct" data-id="${v}">${t(v==='New'?'cNew':'cOld')}</span>`).join('')}</div></div></div><div id="cmatch">${matchHtml(d,e.id)}</div></div>
+<div class="g2" style="margin-top:8px"><div><input data-f="phone" placeholder="${t('phone')}" value="${esc(isNew||can('see_phone')?d.phone:maskPh(d.phone))}" inputmode="numeric" maxlength="10"${isNew||can('see_phone')?'':' disabled'}></div><div><div class="chips" style="margin:0">${['New','Old'].map(v=>`<span class="chip ${d.clientType===v?'on':''}" data-act="ct" data-id="${v}">${t(v==='New'?'cNew':'cOld')}</span>`).join('')}</div></div></div><div id="cmatch">${matchHtml(d,e.id)}</div><div class="g2" style="margin-top:8px"><div><label>🎂 ${L2('Birthday','ജന്മദിനം')}</label><input type="date" data-f="dob" value="${esc(d.dob||'')}"></div><div><label>💍 ${L2('Anniversary','വാർഷികം')}</label><input type="date" data-f="anniv" value="${esc(d.anniv||'')}"></div></div></div>
 <div class="sec"><h3>${t('status')} · ${t('manager')}</h3>${wheel('w-st',STATUSES.map(s=>({v:s,l:t(s.toLowerCase())})),d.status,set('status'))}<h3 style="margin-top:12px">${t('timeL')}</h3>${wheel('w-tm',O([...new Set([...SLOTS(),d.time].filter(Boolean))].sort().map(v=>({v,l:fmtT(v)}))),d.time,set('time'))}<h3 style="margin-top:12px">${t('manager')}</h3><div class="chips">${CONS().map(x=>`<span class="chip ${d.manager===x?'on':''}" data-act="pc" data-f="manager" data-id="${esc(x)}">${esc(x)}</span>`).join('')||`<span class="mut">${t('noItems')}</span>`}</div></div>
 <div class="sec"><h3>${t('stylists')}</h3>${lineRows('stylists')}${pickerBlock('stylists')}</div>
 <div class="sec"><h3>${t('services')}</h3>${lineRows('svcLines')}${pickerBlock('svcLines')}</div>
@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a3ba0';
+const BUILD_ID='6b2a3dd1';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2738,6 +2738,12 @@ function cdAuto(f){setTimeout(()=>{const qb=f==='qb',o=qb?S.qb:(S.edit&&S.edit.d
   if(!ch)return;const b=document.getElementById('cdblock');if(b){const tmp=document.createElement('div');tmp.innerHTML=cdBlock(o,f);b.replaceWith(tmp.firstElementChild)}
   try{qb?qbUpd():updBill()}catch(x){}},0)}
 document.addEventListener('input',e=>{const el=e.target;if(el&&el.dataset&&el.dataset.f==='phone')cdAuto('ed')},true);
+
+/* ---------- birthday/anniversary prefill + card number auto-apply ---------- */
+document.addEventListener('input',e=>{const el=e.target,ds=(el&&el.dataset)||{};
+ if(ds.f==='phone'&&S.edit){setTimeout(()=>{try{const d=S.edit.draft,ph=d.phone||'';if(!/^\d{10}$/.test(ph))return;const cid=hid(ph),L=R().filter(r=>r.cid===cid&&r.id!==d.id).sort((a,b)=>a.date<b.date?1:-1);['dob','anniv'].forEach(k=>{if(!d[k]){const x=L.find(r=>r[k]);if(x){d[k]=x[k];const i=document.querySelector('[data-f='+k+']');if(i)i.value=x[k]}}})}catch(x){}},0)}
+ else if(ds.f==='cardno'||ds.qb==='cardno'){const qb=ds.qb==='cardno';setTimeout(()=>{try{const o=qb?S.qb:(S.edit&&S.edit.draft);if(!o||o.card)return;const n=String(el.value||'').replace(/\D/g,'');if(!cdFind(n))return;const b=document.createElement('button');b.dataset.act='cardapply';b.dataset.id=(qb?'qb:':'ed:')+n;b.style.display='none';document.body.appendChild(b);b.click();b.remove()}catch(x){}},0)}
+},true);
 
 
 /* ================= Staff grooming, live attendance, Salon checklist ================= */
