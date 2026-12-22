@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a1607';
+const BUILD_ID='6b2a17b1';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3447,6 +3447,38 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  else if(a==='sz2_rsave'){const amt=String(szv('zra-'+id)).trim();await szSave('returns',{id,refund_amount:amt===''?null:Number(amt),admin_note:String(szv('zrn-'+id)).trim()||null,updated_at:new Date().toISOString()});stToast('Saved');render()}
  else if(a==='sz2_inv'){const o=SZ.orders.find(x=>x.id===id);if(o)await szInvoice(o)}
  }catch(x){err(x.message||'Something went wrong')}},true);
+
+/* ===== Menu card PDF: owner uploads one PDF per outlet; everyone at that outlet can view it nicely (rates at the desk) ===== */
+const MC={zoom:1,pdf:null,busy:0};
+const mcKey=()=>'sd.menu.'+S.salon;
+const mcPdfJs=()=>window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>no(new Error('pdfjs'));document.head.appendChild(s)});
+async function mcFetch(){/* returns ArrayBuffer or null */
+ if(window.__CLOUD&&typeof CL!=='undefined'){const U=__CLOUD.url,K=__CLOUD.key,u=U+'/storage/v1/object/authenticated/menu-cards/'+encodeURIComponent(S.salon)+'/menu.pdf';
+  try{const r=await fetch(u,{headers:{apikey:K,Authorization:'Bearer '+await CL.tok()}});if(r.ok){const b=await r.arrayBuffer();try{const c=await caches.open('sd-menu');await c.put('/__menu/'+S.salon,new Response(b.slice(0)))}catch(e){}return b}if(r.status!==400&&r.status!==404)throw new Error(r.status)}catch(e){try{const c=await caches.open('sd-menu'),m=await c.match('/__menu/'+S.salon);if(m)return await m.arrayBuffer()}catch(e2){}}
+  return null}
+ let d=null;try{d=localStorage.getItem(mcKey())}catch(e){}if(!d)return null;const bin=atob(d.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer}
+async function mcUpload(file){
+ if(!file||file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){mcMsg('Choose a PDF file.');return}
+ if(file.size>15*1048576){mcMsg('PDF is over 15 MB. Please compress it.');return}
+ mcMsg('Uploading…');
+ try{if(window.__CLOUD&&typeof CL!=='undefined'){const U=__CLOUD.url,K=__CLOUD.key,r=await fetch(U+'/storage/v1/object/menu-cards/'+encodeURIComponent(S.salon)+'/menu.pdf',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+await CL.tok(),'content-type':'application/pdf','x-upsert':'true'},body:file});if(!r.ok)throw new Error('Upload failed ('+r.status+'). Only owners can upload.')}
+  else{if(file.size>3.5*1048576)throw new Error('Demo mode: PDF must be under 3.5 MB.');const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(file)});localStorage.setItem(mcKey(),d)}
+  MC.pdf=null;mcMsg('');mcRender()}catch(e){mcMsg(e.message||'Upload failed')}}
+function mcMsg(t){const e=document.getElementById('mcmsg');if(e)e.textContent=t}
+async function mcRender(){const box=document.getElementById('mcpg');if(!box)return;box.innerHTML='<div class="mut" style="padding:30px;text-align:center">Loading…</div>';
+ try{const buf=await mcFetch();if(!buf){box.innerHTML=`<div class="mut" style="padding:40px 20px;text-align:center">No menu card uploaded for this outlet yet.${mcCan()?'<br>Tap “Upload PDF” above.':''}</div>`;return}
+  const lib=await mcPdfJs(),pdf=await lib.getDocument({data:buf}).promise;box.innerHTML='';const W=Math.min(box.clientWidth||360,900),dpr=Math.min(window.devicePixelRatio||1,2.5);
+  for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=(W*dpr*2)/v0.width,v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.className='mcc';c.style.width=(MC.zoom*100)+'%';box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+ }catch(e){box.innerHTML='<div class="mut" style="padding:30px;text-align:center">Could not open the menu card. Check the internet and try again.</div>'}}
+function mcCan(){return typeof isAdmin==='function'&&isAdmin()}
+function mcZoom(d){MC.zoom=Math.max(1,Math.min(3,MC.zoom+d));document.querySelectorAll('#mcpg .mcc').forEach(c=>c.style.width=(MC.zoom*100)+'%')}
+function mcOpen(){if(!S.salon||S.salon==='*'||typeof salonName!=='function'){return}let o=document.getElementById('mcv');if(o)o.remove();MC.zoom=1;o=document.createElement('div');o.id='mcv';
+ o.innerHTML=`<div class="mch"><b>📖 ${esc(salonName(S.salon))} · Menu card</b><span class="mcz"><button data-mc="m">−</button><button data-mc="p">+</button></span>${mcCan()?'<label class="mcu">⬆ Upload PDF<input type="file" accept="application/pdf" hidden id="mcf"></label>':''}<button data-mc="x" aria-label="close">✕</button></div><div id="mcmsg" class="mut" style="padding:0 12px;font-size:12.5px"></div><div id="mcpg"></div>`;
+ document.body.appendChild(o);mcRender();const f=document.getElementById('mcf');if(f)f.onchange=()=>{mcUpload(f.files[0]);f.value=''}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mc],[data-act=mc_open]');if(!b)return;if(b.dataset.act==='mc_open'){e.stopPropagation();mcOpen();return}const a=b.dataset.mc;if(a==='x'){const o=document.getElementById('mcv');if(o)o.remove()}else if(a==='p')mcZoom(.5);else if(a==='m')mcZoom(-.5)});
+/* header button next to the language button */
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{const l=document.querySelector('header [data-act=langopen]');if(l&&!document.querySelector('header [data-act=mc_open]')&&S.salon&&S.salon!=='*'&&!(window.SZ_ONLY)){const b=document.createElement('button');b.className='pill';b.dataset.act='mc_open';b.title='Menu card';b.style.marginRight='8px';b.textContent='📖';l.before(b)}}catch(e){}return r}}
+{const st=document.createElement('style');st.textContent=`#mcv{position:fixed;inset:0;z-index:20000;background:var(--bg,#f4faf7);display:flex;flex-direction:column}#mcv .mch{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card,#fff);border-bottom:1px solid var(--line,#ddd);flex-wrap:wrap}#mcv .mch b{flex:1;min-width:140px;font-size:15px}#mcv button,#mcv .mcu{border:1px solid var(--line,#ddd);background:var(--soft,#eef);color:var(--ink,#222);border-radius:10px;padding:7px 11px;font-size:14px;cursor:pointer}#mcv .mcz{display:flex;gap:4px}#mcpg{flex:1;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch;text-align:left}#mcpg .mcc{display:block;max-width:none;margin:0 0 10px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.15);border-radius:6px}`;document.head.appendChild(st)}
 
 /* ===== Theme engine: calm light design + seasonal themes (Christmas auto Dec 1 - Jan 3). Override with localStorage sd.theme = auto|calm|christmas ===== */
 {const D='--bg:#171311;--card:#221c19;--ink:#f4ece6;--mut:#b3a49a;--hd:#1d1714;--hdt:#f4ece6;--line:#352b26;--hbg:#1d1714;--hbd:#352b26;--soft:#2a221e;--sh:rgba(0,0,0,.35)';
