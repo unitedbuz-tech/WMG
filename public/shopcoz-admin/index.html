@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a17b1';
+const BUILD_ID='6b2a19a8';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3968,13 +3968,6 @@ function lnShades(x,f,t,dt){const p=f.p,s=f.fw,ew=Math.hypot(p[33].x-p[133].x,p[
   x.clip();x.globalAlpha=.35;x.fillStyle='#fff';x.beginPath();x.moveTo(-W*.3,-H*.5);x.lineTo(-W*.08,-H*.5);x.lineTo(-W*.28,H*.5);x.lineTo(-W*.5,H*.5);x.closePath();x.fill();x.restore()});
  x.restore()}
 
-/* ---- hair try-on TEST set (3-4 styles): realistic hair cards + beard + quiff + fringe, with colour ---- */
-LENSES.unshift(
- {id:'hairs',en:'Hairstyle',ml:'ഹെയർ സ്റ്റൈൽ',ic:'💇',draw:lnHairImg,clr:1,opts:[['long','Long','നീളം'],['bob','Bob','ബോബ്'],['quiff','Quiff','ക്വിഫ്']]},
- {id:'beard',en:'Beard',ml:'താടി',ic:'🧔',draw:lnBeard,clr:1,opts:[['full','Full','ഫുൾ'],['stub','Stubble','സ്റ്റബിൾ'],['goat','Goatee','ഗോട്ടി']]},
- {id:'quiff',en:'Men\u2019s cut',ml:'പുരുഷ കട്ട്',ic:'💈',draw:lnQuiff,clr:1,opts:[['quiff','Quiff','ക്വിഫ്'],['pomp','Pompadour','പോംപഡോർ'],['crop','Crop','ക്രോപ്']]},
- {id:'fringe',en:'Fringe',ml:'ഫ്രിഞ്ച്',ic:'👩',draw:lnFringe,clr:1,opts:[['curt','Curtain','കർട്ടൻ'],['side','Side','സൈഡ്'],['full','Full','ഫുൾ']]}
-);LN.lens='hairs';
 
 /* AI Skin Analysis — on-device face scan -> detailed downloadable report (PNG / PDF). Nothing is uploaded. */
 const SKN={res:null,lm:null,loading:null,busy:false,img:null};
