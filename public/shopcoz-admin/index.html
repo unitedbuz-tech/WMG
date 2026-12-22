@@ -1954,7 +1954,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a1510';
+const BUILD_ID='6b2a1588';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3495,11 +3495,11 @@ html[data-th] .hero2::before{background:linear-gradient(90deg,var(--acc),var(--s
 html[data-th] .dbb{background:var(--acc)!important;color:#fff!important;box-shadow:0 6px 16px var(--sh)!important}
 html[data-th] .stbh{border-left-color:var(--acc)!important;background:linear-gradient(90deg,var(--soft),transparent)!important}
 html[data-th] .mut{color:var(--mut)}
-html[data-th] #aifab,html[data-th] #tkfab,html[data-th] #npan .nph{background:#eaf5ef!important;color:#0f4f3a!important;border:1px solid #cfe5da!important;border-right:0!important;box-shadow:-3px 4px 14px rgba(15,61,47,.10)!important;font-weight:700!important;animation:none!important;filter:none!important}
-html[data-th] #npan.lv-amber .nph{background:#fdf3dc!important;color:#7a4d00!important;border-color:#f0d9a0!important;animation:sdsoft 3s ease-in-out infinite!important}
-html[data-th] #npan.lv-red .nph{background:#fde8e5!important;color:#8f1d14!important;border-color:#f4c0ba!important;animation:sdsoft 2.2s ease-in-out infinite!important}
+html[data-th] #aifab,html[data-th] #tkfab,html[data-th] #npan .nph{background:#f1faf5!important;color:#0b4a36!important;border:1.5px solid #d9b04a!important;border-right:0!important;border-left:5px solid #0e6a4e!important;box-shadow:-4px 5px 16px rgba(15,61,47,.22),inset 0 0 0 1px rgba(255,255,255,.7)!important;font-weight:700!important;animation:none!important;filter:none!important}
+html[data-th] #npan.lv-amber .nph{background:#fff6df!important;color:#7a4d00!important;border-color:#d9a21f!important;border-left:5px solid #d99a2b!important;animation:sdsoft 3s ease-in-out infinite!important}
+html[data-th] #npan.lv-red .nph{background:#fdebe8!important;color:#8f1d14!important;border-color:#e0786d!important;border-left:5px solid #d92d20!important;animation:sdsoft 2.2s ease-in-out infinite!important}
 @keyframes sdsoft{0%,100%{opacity:1}50%{opacity:.72}}
-@media(prefers-color-scheme:dark){html[data-th] #aifab,html[data-th] #tkfab,html[data-th] #npan .nph{background:#1c2a24!important;color:#bfe9d6!important;border-color:#2c4338!important}html[data-th] #npan.lv-amber .nph{background:#3a2f17!important;color:#f3d894!important}html[data-th] #npan.lv-red .nph{background:#3d1f1c!important;color:#f7b8b0!important}}
+@media(prefers-color-scheme:dark){html[data-th] #aifab,html[data-th] #tkfab,html[data-th] #npan .nph{background:#1c2a24!important;color:#bfe9d6!important;border-color:#c9a13f!important;border-left-color:#3fbf94!important}html[data-th] #npan.lv-amber .nph{background:#3a2f17!important;color:#f3d894!important}html[data-th] #npan.lv-red .nph{background:#3d1f1c!important;color:#f7b8b0!important}}
 @media(prefers-reduced-motion:reduce){html[data-th] #npan .nph{animation:none!important}}
 html[data-th] .sapill{background:#eaf5ef!important;color:#0f4f3a!important;border:1px solid #cfe5da!important;box-shadow:0 4px 14px rgba(15,61,47,.14)!important;font-weight:700!important}
 html[data-th] .sasheet,html[data-th] #sabox .sasheet{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 14px 40px var(--sh)!important}
