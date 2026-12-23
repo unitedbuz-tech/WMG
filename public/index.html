@@ -1957,7 +1957,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2a940a';
+const BUILD_ID='6b2b84e0';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -3922,7 +3922,7 @@ try{const s=document.createElement('style');s.textContent=`html[data-th] nav but
 /* ===== Staff app support (logins, feed, check-in review, leave) ===== */
 const SF={logins:[],today:[],pend:[],leaves:[],h:{},pw:{},em:{},cat:{},busy:false,msg:'',ph:null,lastLoad:0};
 const SF_LQ={casual:12,sick:12,emergency:6};
-const SF_CATS=[['stylist','Stylist','സ്റ്റൈലിസ്റ്റ്'],['beauty','Beauty staff','ബ്യൂട്ടി സ്റ്റാഫ്'],['manager','Manager','മാനേജർ'],['other','Other','മറ്റുള്ളവ']];
+const SF_CATS=[['manager','Manager','മാനേജർ'],['stylist','Stylist','സ്റ്റൈലിസ്റ്റ്'],['beauty','Beauty staff','ബ്യൂട്ടി സ്റ്റാഫ്'],['nail','Nail artist','നെയിൽ ആർട്ടിസ്റ്റ്'],['eyelash','Eyelash artist','ഐലാഷ് ആർട്ടിസ്റ്റ്'],['reception','Reception','റിസപ്ഷൻ'],['housekeeping','Housekeeping','ഹൗസ്കീപ്പിംഗ്'],['other','Other','മറ്റുള്ളവ']];
 const sfIst=(iso0)=>{const d=new Date(iso0);return{d:d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),t:d.toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})}};
 const sfPrevM=m=>{let y=+m.slice(0,4),mo=+m.slice(5,7)-1;if(mo<1){mo=12;y--}return y+'-'+pad2(mo)};
 const sfCloud=()=>typeof CLOUD!=='undefined'&&CLOUD&&CL&&S.user&&!S.booting;
