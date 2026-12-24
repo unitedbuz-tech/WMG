@@ -1920,7 +1920,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset||{};if(!planEd()
 
 /* ---------- patch24: admin, organizations, style book tools, notification panel ---------- */
 const isAdmin=()=>S.user&&(S.user.salons||[]).includes('*');
-const canAddOut=()=>!!S.user&&((typeof isSuper==='function'&&isSuper())||(window.__ORGADD===true&&CLOUD&&S.user.role==='owner'&&myComps().length>0));
+const canAddOut=()=>!!S.user&&((typeof isSuper==='function'&&isSuper())||(true&&CLOUD&&S.user.role==='owner'&&myComps().length>0));
 function askIn(title,ph,cb,extra){const o=document.createElement('div');o.id='askov';o.innerHTML=`<div class="bx"><div style="font-weight:700;margin-bottom:10px">${title}</div><input id="askin" placeholder="${ph||''}">${extra||''}<div style="display:flex;gap:8px;margin-top:12px"><button class="btn g" style="flex:1" data-k="n">Cancel</button><button class="btn" style="flex:1" data-k="y">OK</button></div></div>`;o.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k&&e.target!==o)return;if(k==='y'){const v=(document.getElementById('askin').value||'').trim();if(!v)return;const x=document.getElementById('askin2');cb(v,x?x.value.trim():'')}o.remove()});document.body.appendChild(o);setTimeout(()=>{const q=document.getElementById('askin');if(q)q.focus()},50)}
 document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.closest('[data-act]');if(!el||!S.user)return;const a=el.dataset.act;
  if(a==='ctnew'||a==='ctcatnew'){if(a==='ctcatnew'){e.stopPropagation();if(!ctCanEdit())return;askIn('New category','e.g. Bridal',(n,em)=>{S.cat.cats=S.cat.cats||[];const id='x'+nid();S.cat.cats.push([id,n,n,em||'🏷️']);S.cat.v=Date.now();S.ctc=id;actLog('Style book','Category added: '+n,[]);save();render()},'<input id="askin2" placeholder="emoji (optional)" style="margin-top:8px">')}return}
@@ -1995,7 +1995,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2cb8c2';
+const BUILD_ID='6b2cbd14';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
