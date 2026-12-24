@@ -1997,7 +1997,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2d5d1c';
+const BUILD_ID='6b2d5df2';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -5277,15 +5277,16 @@ function sktChip(){
  return `<div id="sktchip" style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:${bg};color:${col};font-size:13px;line-height:1.35">
   <div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">🪙 ${sktFmt(b)}</b><span class="sp" style="flex:1">${L2('tokens left · '+SKT.COST+' per scan','ടോക്കൺ ബാക്കി · ഒരു സ്കാനിന് '+SKT.COST)}</span>${typeof isAdmin==='function'&&isAdmin()?`<button class="btn g" data-skt="top" style="padding:4px 10px;font-size:12px">+ ${L2('Add','ചേർക്കുക')}</button>`:''}</div>
   <div style="height:6px;border-radius:3px;background:rgba(0,0,0,.08);margin-top:8px;overflow:hidden"><div style="height:6px;width:${pct}%;background:${col}"></div></div>
-  <div style="margin-top:6px;opacity:.85">${SKT.used!=null?L2('Scans this month: '+SKT.used,'ഈ മാസത്തെ സ്കാൻ: '+SKT.used):''}${out?' · '+L2('Tokens finished — ask UnitedBuz admin to top up.','ടോക്കൺ തീർന്നു — UnitedBuz അഡ്മിനോട് ടോപ്-അപ്പ് ആവശ്യപ്പെടുക.'):low?' · '+L2('Running low','ടോക്കൺ കുറവാണ്'):''}</div></div>`}
+  <div style="margin-top:6px;opacity:.85">${SKT.used!=null?L2('Scans this month: '+SKT.used,'ഈ മാസത്തെ സ്കാൻ: '+SKT.used):''}${SKT.exp&&!out?' · '+L2('Valid till '+sktDate(SKT.exp),'വാലിഡിറ്റി '+sktDate(SKT.exp)):''}${out?' · '+L2('Tokens finished — ask UnitedBuz admin to top up.','ടോക്കൺ തീർന്നു — UnitedBuz അഡ്മിനോട് ടോപ്-അപ്പ് ആവശ്യപ്പെടുക.'):low?' · '+L2('Running low','ടോക്കൺ കുറവാണ്'):''}</div></div>`}
+function sktDate(v){if(!v)return'';try{const d=new Date(v);return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}catch(e){return''}}
 function sktPaint(){const el=document.getElementById('sktchip');if(el){const h=document.createElement('div');h.innerHTML=sktChip();if(h.firstElementChild)el.replaceWith(h.firstElementChild)}}
 async function sktLoad(){
  if(!sktOn()||SKT.loading||!S.salon)return;SKT.loading=true;const sl=S.salon;
  try{
   if(window.__SKT_TEST&&window.__SKT_TEST.load){const o=await window.__SKT_TEST.load(sl);SKT.bal=o.bal;SKT.used=o.used}
   else{
-   const w=await CL.rest('scan_wallet?salon=eq.'+encodeURIComponent(sl)+'&select=balance');
-   SKT.bal=w&&w[0]?w[0].balance:0;
+   const w=await CL.rest('scan_balance?salon=eq.'+encodeURIComponent(sl)+'&select=balance,next_expiry,last_expiry');
+   SKT.bal=w&&w[0]?w[0].balance:0;SKT.exp=w&&w[0]&&w[0].next_expiry?w[0].next_expiry:null;
    const d=new Date();d.setDate(1);d.setHours(0,0,0,0);
    const u=await CL.rest('scan_ledger?salon=eq.'+encodeURIComponent(sl)+'&kind=eq.scan&created_at=gte.'+encodeURIComponent(d.toISOString())+'&select=id&limit=1000');
    SKT.used=Array.isArray(u)?u.length:0}
@@ -5326,19 +5327,19 @@ async function sktTopup(sl,n){
   const b=(window.__SKT_TEST&&window.__SKT_TEST.topup)?await window.__SKT_TEST.topup(sl,n):await CL.rpc('scan_wallet_topup',{p_salon:sl,p_tokens:n,p_note:'Top-up'});
   SKT.all=SKT.all||{};SKT.all[sl]=Object.assign(SKT.all[sl]||{},{balance:b});
   if(sl===S.salon){SKT.bal=b;SKT.salon=sl;sktPaint()}
-  sktRowPaint(sl);stToast(L2('Added '+sktFmt(n)+' tokens','ടോക്കൺ ചേർത്തു: '+sktFmt(n)))}
+  SKT.allLoading=false;sktLoadAll();stToast(L2('Added '+sktFmt(n)+' tokens','ടോക്കൺ ചേർത്തു: '+sktFmt(n)))}
  catch(x){stToast(L2('Could not add tokens','ടോക്കൺ ചേർക്കാൻ കഴിഞ്ഞില്ല'),true)}}
 /* admin board: one token line per outlet (Settings › Organizations & outlets) */
 function sktAdminRow(id){
  if(!sktOn()||typeof isAdmin!=='function'||!isAdmin())return'';
  if(!SKT.all&&!SKT.allLoading)setTimeout(sktLoadAll,0);
  const o=(SKT.all||{})[id],b=o?o.balance:null,out=b!=null&&b<SKT.COST,low=b!=null&&b<SKT.START*.1;
- return `<div data-sktrow="${id}" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:${out?'#fdeceb':low?'#fff4e0':'#f1f6f3'};display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>🪙</span><b>${sktFmt(b)}</b><span class="mut sp" style="font-size:12px;min-width:90px">${L2('scan tokens left','സ്കാൻ ടോക്കൺ ബാക്കി')}${out?' · '+L2('finished','തീർന്നു'):low?' · '+L2('low','കുറവ്'):''}</span><button class="pill" data-skt="add" data-id="${id}:5000">+ 5,000</button><button class="pill" data-skt="add" data-id="${id}:0">+ ${L2('Other','മറ്റ്')}</button></div>`}
+ return `<div data-sktrow="${id}" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:${out?'#fdeceb':low?'#fff4e0':'#f1f6f3'};display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>🪙</span><b>${sktFmt(b)}</b><span class="mut sp" style="font-size:12px;min-width:90px">${L2('scan tokens left','സ്കാൻ ടോക്കൺ ബാക്കി')}${out?' · '+L2('finished','തീർന്നു'):low?' · '+L2('low','കുറവ്'):''}${o&&o.exp&&!out?' · '+L2('valid till ','വാലിഡിറ്റി ')+sktDate(o.exp):''}</span><button class="pill" data-skt="add" data-id="${id}:5000">+ 5,000</button><button class="pill" data-skt="add" data-id="${id}:0">+ ${L2('Other','മറ്റ്')}</button></div>`}
 function sktRowPaint(id){const el=document.querySelector('[data-sktrow="'+id+'"]');if(el){const h=document.createElement('div');h.innerHTML=sktAdminRow(id);if(h.firstElementChild)el.replaceWith(h.firstElementChild)}}
 async function sktLoadAll(){
  if(!sktOn()||SKT.allLoading)return;SKT.allLoading=true;
- try{const rows=(window.__SKT_TEST&&window.__SKT_TEST.loadAll)?await window.__SKT_TEST.loadAll():await CL.rest('scan_wallet?select=salon,balance');
-  SKT.all={};(rows||[]).forEach(r=>{SKT.all[r.salon]={balance:r.balance}})}catch(e){SKT.all={}}
+ try{const rows=(window.__SKT_TEST&&window.__SKT_TEST.loadAll)?await window.__SKT_TEST.loadAll():await CL.rest('scan_balance?select=salon,balance,next_expiry,last_expiry');
+  SKT.all={};(rows||[]).forEach(r=>{SKT.all[r.salon]={balance:r.balance,exp:r.next_expiry||null}})}catch(e){SKT.all={}}
  SKT.allLoading=false;document.querySelectorAll('[data-sktrow]').forEach(el=>sktRowPaint(el.dataset.sktrow))}
 
 </script>
