@@ -1996,7 +1996,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2cd21b';
+const BUILD_ID='6b2cdb87';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2885,11 +2885,12 @@ const _ckVS=viewSettings;viewSettings=function(){if(S.sub==='chkset')return view
 const SA={open:false,seen:{},st:null};
 function saStore(){if(SA.st&&SA.st.date===TODAY)return SA.st;let o=null;try{o=JSON.parse(localStorage.getItem('wm_sa')||'null')}catch(e){}if(!o||o.date!==TODAY)o={date:TODAY,z:{},d:{},mute:0};SA.st=o;return o}
 function saPut(){try{localStorage.setItem('wm_sa',JSON.stringify(SA.st))}catch(e){}}
+const SA_FROM={o1798090123456789:'2026-12-25',o1797680028902698:'2026-12-25',o1797715171875897:'2026-12-25',o1798084683890669:'2026-12-25'};const saHold=sid=>!!(SA_FROM[sid]&&TODAY<SA_FROM[sid]);
 const SAT={in:{c:'#1f8f6b',bg:'#eefaf5',l:'Check-in',m:'ചെക്ക് ഇൻ'},out:{c:'#2563eb',bg:'#eff5ff',l:'Check-out',m:'ചെക്ക് ഔട്ട്'},range:{c:'#d92d20',bg:'#fff4f2',l:'Out of range',m:'ലൊക്കേഷൻ പുറത്ത്'},late:{c:'#e8590c',bg:'#fff3ea',l:'Not checked in',m:'ചെക്ക് ഇൻ ചെയ്തില്ല'},soon:{c:'#d99a2b',bg:'#fff9e8',l:'Shift starting',m:'ഷിഫ്റ്റ് തുടങ്ങുന്നു'},noout:{c:'#0e7490',bg:'#ecfbff',l:'Not checked out',m:'ചെക്ക് ഔട്ട് ചെയ്തില്ല'},ckl:{c:'#7c3aed',bg:'#f5f0ff',l:'Checklist late',m:'ചെക്ക്‌ലിസ്റ്റ് വൈകി'},cks:{c:'#9b7bf0',bg:'#f8f5ff',l:'Checklist soon',m:'ചെക്ക്‌ലിസ്റ്റ് സമയമായി'},data:{c:'#be185d',bg:'#fff0f6',l:'Data reminder',m:'ഡാറ്റ ഓർമ്മപ്പെടുത്തൽ'}};
 const satOf=a=>SAT[a.ty]||SAT[a.sev==='crit'?'range':'soon'];
 function saList(){if(!S.user||!(S.user.role==='owner'||S.user.role==='manager'))return[];const out=[],nm=mins(nowHM()),sv=S.salon;
  try{mySalons().forEach(x=>{S.salon=x.id;const sid=x.id,nmx=x.name;const cfg=(S.chkcfg&&S.chkcfg[sid])||CK_SEED();
-  if(CX().open!==undefined&&false)return;
+  if(saHold(sid))return;
   cfg.slots.filter(s=>s.on).forEach(s=>{const done=(S.chks||[]).some(r=>r.salon===sid&&r.date===TODAY&&r.slot===s.id);if(done)return;const dm=mins(s.due);
    if(nm>=dm)out.push({key:sid+'|ck|'+s.id+'|c',sid,sn:nmx,sev:'crit',ty:'ckl',ic:'📋',t:'Checklist not done: '+s.name,s:'Was due at '+fmtT(s.due)+' · '+(nm-dm)+' min late',tab:'chk',slot:s.id,age:nm-dm});
    else if(dm-nm<=15)out.push({key:sid+'|ck|'+s.id+'|w',sid,sn:nmx,sev:'warn',ty:'cks',ic:'📋',t:'Checklist due soon: '+s.name,s:'Due at '+fmtT(s.due)+' · in '+(dm-nm)+' min',tab:'chk',slot:s.id,age:0})});
@@ -2915,7 +2916,7 @@ async function saPunchPoll(){if(SAP.busy||!S.user||!(S.user.role==='owner'||S.us
  SAP.busy=true;try{const ids=mySalons().map(x=>x.id);if(!ids.length)return;const from=new Date(Date.now()-45*60e3).toISOString(),inl='('+ids.map(x=>'"'+x+'"').join(',')+')';
   const P=await CL.rest('staff_punch?salon=in.'+encodeURIComponent(inl)+'&at=gte.'+encodeURIComponent(from)+'&rejected=eq.false&order=at.desc&select=id,salon,staff_name,kind,at,dist_m,in_range&limit=30')||[];
   const nmOf=id=>((mySalons().find(x=>x.id===id)||{}).name)||'';
-  SAP.items=P.map(p=>{const t=new Date(p.at),hm=t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}),isIn=p.kind==='in',loc=p.in_range===true?'at salon ✓':p.in_range===false?'OUT of range'+(p.dist_m!=null?' ('+p.dist_m+' m)':''):'location not checked';
+  SAP.items=P.filter(p=>!saHold(p.salon)).map(p=>{const t=new Date(p.at),hm=t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}),isIn=p.kind==='in',loc=p.in_range===true?'at salon ✓':p.in_range===false?'OUT of range'+(p.dist_m!=null?' ('+p.dist_m+' m)':''):'location not checked';
    return{key:'pn|'+p.id,sid:p.salon,sn:nmOf(p.salon),sev:p.in_range===false?'crit':'warn',ty:p.in_range===false?'range':isIn?'in':'out',ic:p.in_range===false?'📍':isIn?'✅':'🚪',t:p.staff_name+(isIn?' checked in':' checked out'),s:hm+' · '+loc,tab:'attendance',age:0}});
   if(SAP.first){SAP.first=false;SAP.items.forEach(x=>{SA.seen[x.key]=1})}SAP.last=Date.now();saRefresh()}catch(e){}finally{SAP.busy=false}}
 setInterval(saPunchPoll,30000);setTimeout(saPunchPoll,4000);
