@@ -1997,7 +1997,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2d4971';
+const BUILD_ID='6b2d5c1a';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -5263,6 +5263,60 @@ function skAnim(snap,r,done){const box=document.querySelector('.aicam');if(!box)
   g.font='12.5px system-ui,sans-serif';SK_ST2.forEach((s,i)=>{const dn=si>i||t>=TOT-700,act=si===i;const yy=ch-22-(SK_ST2.length-1-i)*20;g.fillStyle=dn?'#7be3a0':act?'#dff3ea':'rgba(255,255,255,.45)';g.fillText((dn?'✓ ':act?'▸ ':'○ ')+s[0],12,yy)});
   if(t>=TOT){cv.remove();done();return}requestAnimationFrame(frame)};
  requestAnimationFrame(frame)}
+
+/* SKTOK_V1 — skin-scan token wallet: 10 tokens per scan, one wallet per outlet (server-side, see scan_wallet / scan_wallet_spend) */
+const SKT={bal:null,used:null,salon:null,loading:false,COST:10,START:5000};
+function sktOn(){try{return !!(window.__SKT_TEST||(typeof CL!=='undefined'&&CL&&CL.rest&&CL.rpc))}catch(e){return false}}
+function sktFmt(n){return n==null?'…':Number(n).toLocaleString('en-IN')}
+function sktChip(){
+ if(!sktOn())return'';
+ if(SKT.salon!==S.salon&&!SKT.loading)setTimeout(sktLoad,0);
+ const b=SKT.bal,low=b!=null&&b<SKT.START*.1,out=b!=null&&b<SKT.COST;
+ const col=out?'#b3261e':low?'#a15c00':'#0f3d2f',bg=out?'#fdeceb':low?'#fff4e0':'#eef6f1';
+ const pct=b==null?0:Math.max(0,Math.min(100,Math.round(b/SKT.START*100)));
+ return `<div id="sktchip" style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:${bg};color:${col};font-size:13px;line-height:1.35">
+  <div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">🪙 ${sktFmt(b)}</b><span class="sp" style="flex:1">${L2('tokens left · '+SKT.COST+' per scan','ടോക്കൺ ബാക്കി · ഒരു സ്കാനിന് '+SKT.COST)}</span>${typeof isAdmin==='function'&&isAdmin()?`<button class="btn g" data-skt="top" style="padding:4px 10px;font-size:12px">+ ${L2('Add','ചേർക്കുക')}</button>`:''}</div>
+  <div style="height:6px;border-radius:3px;background:rgba(0,0,0,.08);margin-top:8px;overflow:hidden"><div style="height:6px;width:${pct}%;background:${col}"></div></div>
+  <div style="margin-top:6px;opacity:.85">${SKT.used!=null?L2('Scans this month: '+SKT.used,'ഈ മാസത്തെ സ്കാൻ: '+SKT.used):''}${out?' · '+L2('Tokens finished — ask UnitedBuz admin to top up.','ടോക്കൺ തീർന്നു — UnitedBuz അഡ്മിനോട് ടോപ്-അപ്പ് ആവശ്യപ്പെടുക.'):low?' · '+L2('Running low','ടോക്കൺ കുറവാണ്'):''}</div></div>`}
+function sktPaint(){const el=document.getElementById('sktchip');if(el){const h=document.createElement('div');h.innerHTML=sktChip();if(h.firstElementChild)el.replaceWith(h.firstElementChild)}}
+async function sktLoad(){
+ if(!sktOn()||SKT.loading||!S.salon)return;SKT.loading=true;const sl=S.salon;
+ try{
+  if(window.__SKT_TEST&&window.__SKT_TEST.load){const o=await window.__SKT_TEST.load(sl);SKT.bal=o.bal;SKT.used=o.used}
+  else{
+   const w=await CL.rest('scan_wallet?salon=eq.'+encodeURIComponent(sl)+'&select=balance');
+   SKT.bal=w&&w[0]?w[0].balance:0;
+   const d=new Date();d.setDate(1);d.setHours(0,0,0,0);
+   const u=await CL.rest('scan_ledger?salon=eq.'+encodeURIComponent(sl)+'&kind=eq.scan&created_at=gte.'+encodeURIComponent(d.toISOString())+'&select=id&limit=1000');
+   SKT.used=Array.isArray(u)?u.length:0}
+  SKT.salon=sl}catch(e){SKT.bal=null}
+ SKT.loading=false;sktPaint()}
+/* charge 10 tokens on the server; true = ok to show the report */
+async function sktSpend(name){
+ if(!sktOn())return true;
+ try{
+  let b;
+  if(window.__SKT_TEST&&window.__SKT_TEST.spend)b=await window.__SKT_TEST.spend(S.salon,name);
+  else b=await CL.rpc('scan_wallet_spend',{p_salon:S.salon,p_ref:null,p_note:name?('Skin scan: '+name):'Skin scan'});
+  SKT.bal=b;SKT.used=(SKT.used||0)+1;SKT.salon=S.salon;sktPaint();return true}
+ catch(e){
+  const m=String(e&&e.message||e);
+  if(/insufficient/i.test(m)){SKT.bal=0;sktPaint();stToast(L2('Scan tokens are finished. Ask the UnitedBuz admin to top up.','സ്കാൻ ടോക്കൺ തീർന്നു. UnitedBuz അഡ്മിനോട് ടോപ്-അപ്പ് ആവശ്യപ്പെടുക.'),true)}
+  else stToast(L2('Could not use a token (check internet). The scan was not charged.','ടോക്കൺ ഉപയോഗിക്കാൻ കഴിഞ്ഞില്ല (ഇന്റർനെറ്റ് നോക്കുക). സ്കാൻ ചാർജ് ചെയ്തിട്ടില്ല.'),true);
+  return false}}
+(function(){
+ const _ui=skUI;skUI=function(){return sktChip()+_ui.apply(this,arguments)};
+ const _scan=skScan;skScan=async function(){
+  if(sktOn()&&SKT.bal!=null&&SKT.bal<SKT.COST){stToast(L2('Scan tokens are finished. Ask the UnitedBuz admin to top up.','സ്കാൻ ടോക്കൺ തീർന്നു. UnitedBuz അഡ്മിനോട് ടോപ്-അപ്പ് ആവശ്യപ്പെടുക.'),true);return}
+  return _scan.apply(this,arguments)};
+ const _show=skShow;skShow=function(pg,name){
+  if(!sktOn())return _show.call(this,pg,name);
+  sktSpend(name).then(ok=>{if(ok)_show.call(null,pg,name)});};
+ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-skt="top"]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(typeof isAdmin!=='function'||!isAdmin())return;
+  askIn(L2('Add scan tokens','സ്കാൻ ടോക്കൺ ചേർക്കുക'),L2('e.g. 5000','ഉദാ. 5000'),async v=>{const n=parseInt(String(v).replace(/[^\d]/g,''),10);if(!n||n<1||n>1000000){stToast(L2('Enter a valid number','ശരിയായ സംഖ്യ നൽകുക'),true);return}
+   try{const b=await CL.rpc('scan_wallet_topup',{p_salon:S.salon,p_tokens:n,p_note:'Top-up'});SKT.bal=b;SKT.salon=S.salon;sktPaint();stToast(L2('Added '+n+' tokens','ടോക്കൺ ചേർത്തു: '+n))}catch(x){stToast(L2('Could not add tokens','ടോക്കൺ ചേർക്കാൻ കഴിഞ്ഞില്ല'),true)}})},true);
+})();
 
 </script>
 <script>(function(){try{var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(!ios||sa||localStorage.getItem("sd.iosHint")==="1")return;var d=document.createElement("div");d.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#0f3d2f;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center";d.innerHTML='<div style="flex:1">iPhone-ൽ ആപ്പ് ആയി ഇൻസ്റ്റാൾ ചെയ്യാൻ Safari-യിൽ <b>Share ⬆︎</b> അമർത്തി <b>Add to Home Screen</b> തിരഞ്ഞെടുക്കുക.<br><small style="opacity:.8">Install: tap Share, then Add to Home Screen.</small></div><button style="border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 12px;font:inherit">OK</button>';d.querySelector("button").onclick=function(){try{localStorage.setItem("sd.iosHint","1")}catch(e){}d.remove()};window.addEventListener("load",function(){setTimeout(function(){document.body.appendChild(d)},2500)})}catch(e){}})();</script></body>
