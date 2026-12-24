@@ -1996,7 +1996,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2cc447';
+const BUILD_ID='6b2cccd3';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -2898,10 +2898,21 @@ function saList(){if(!S.user||!(S.user.role==='owner'||S.user.role==='manager'))
   if(late.length)out.push({key:sid+'|in|c|'+late.map(z=>z.st.id).join(','),sid,sn:nmx,sev:'crit',ic:'🕘',t:late.length===1?late[0].st.name+' has not checked in':late.length+' staff have not checked in',s:(late.length>1?nl(late)+' · ':'')+'Roster shift '+fmtT(late[0].sh[0])+' · up to '+Math.max(...late.map(z=>z.min))+' min late',tab:'attendance',age:Math.max(...late.map(z=>z.min))});
   if(soon.length)out.push({key:sid+'|in|w|'+soon.map(z=>z.st.id).join(','),sid,sn:nmx,sev:'warn',ic:'🕘',t:soon.length===1?soon[0].st.name+' shift '+(nm>=soon[0].sm?'has started':'starts soon'):soon.length+' staff shifts '+(nm>=soon[0].sm?'have started':'start soon'),s:'Not checked in yet'+(soon.length>1?' · '+nl(soon):''),tab:'attendance',age:0});
   if(noout.length)out.push({key:sid+'|out|w|'+noout.map(z=>z.st.id).join(','),sid,sn:nmx,sev:'warn',ic:'🚪',t:noout.length===1?noout[0].st.name+' has not checked out':noout.length+' staff have not checked out',s:(noout.length>1?nl(noout)+' · ':'')+'Shift ended, still shown at work',tab:'attendance',age:0})})}finally{S.salon=sv}
+ (SAP.items||[]).forEach(x=>out.push(x));
  const z=saStore();return out.filter(a=>!(z.z[a.key]&&z.z[a.key]>Date.now())&&!z.d[a.key]).sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1)||b.age-a.age)}
 function saPing(a){const z=saStore();if(z.mute)return;
  try{const ttl=(a.sev==='crit'?'⚠ ':'⏰ ')+a.t,body=(S.user&&mySalons().length>1?a.sn+' · ':'')+a.s;
   if(window.Notification&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>{if(g&&g.showNotification)g.showNotification(ttl,{body,tag:a.key,renotify:true,vibrate:[200,100,200]});else new Notification(ttl,{body})}).catch(()=>{try{new Notification(ttl,{body})}catch(e){}});else new Notification(ttl,{body})}}catch(e){}}
+/* staff check-in / check-out alerts for owners & managers (light poll: one small request per 30s, last 45 min only) */
+const SAP={items:[],first:true,busy:false,last:0};
+async function saPunchPoll(){if(SAP.busy||!S.user||!(S.user.role==='owner'||S.user.role==='manager')||typeof CL==='undefined'||!CL||!CL.rest||document.hidden&&Date.now()-SAP.last<120000)return;
+ SAP.busy=true;try{const ids=mySalons().map(x=>x.id);if(!ids.length)return;const from=new Date(Date.now()-45*60e3).toISOString(),inl='('+ids.map(x=>'"'+x+'"').join(',')+')';
+  const P=await CL.rest('staff_punch?salon=in.'+encodeURIComponent(inl)+'&at=gte.'+encodeURIComponent(from)+'&rejected=eq.false&order=at.desc&select=id,salon,staff_name,kind,at,dist_m,in_range&limit=30')||[];
+  const nmOf=id=>((mySalons().find(x=>x.id===id)||{}).name)||'';
+  SAP.items=P.map(p=>{const t=new Date(p.at),hm=t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}),isIn=p.kind==='in',loc=p.in_range===true?'at salon ✓':p.in_range===false?'OUT of range'+(p.dist_m!=null?' ('+p.dist_m+' m)':''):'location not checked';
+   return{key:'pn|'+p.id,sid:p.salon,sn:nmOf(p.salon),sev:p.in_range===false?'crit':'warn',ic:isIn?'✅':'🚪',t:p.staff_name+(isIn?' checked in':' checked out'),s:hm+' · '+loc,tab:'attendance',age:0}});
+  if(SAP.first){SAP.first=false;SAP.items.forEach(x=>{SA.seen[x.key]=1})}SAP.last=Date.now();saRefresh()}catch(e){}finally{SAP.busy=false}}
+setInterval(saPunchPoll,30000);setTimeout(saPunchPoll,4000);
 function saRefresh(){let box=document.getElementById('sabox');if(!S.user){if(box)box.style.display='none';return}
  if(!box){box=document.createElement('div');box.id='sabox';document.body.appendChild(box)}
  const L=saList();if(!L.length||(S.user.role!=='owner'&&S.user.role!=='manager')){box.style.display='none';SA.open=false;return}
