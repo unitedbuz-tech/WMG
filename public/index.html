@@ -182,7 +182,7 @@ nav .lo{opacity:.8}
 .stc{box-shadow:0 1px 2px rgba(52,33,27,.05),0 6px 16px rgba(52,33,27,.07);border-color:transparent!important;border-radius:16px!important;transition:transform .12s}.stc:active{transform:scale(.985)}
 .stpol{border-left:4px solid #1f8f6b}
 </style>
-<style id="iosfix">@supports(-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}body{overscroll-behavior-y:none}@supports(height:100dvh){.sheet{max-height:94dvh}.pvo img{max-height:78dvh}}</style></head>
+<style id="iosfix">@supports(-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}html{overscroll-behavior-y:none}@supports(height:100dvh){.sheet{max-height:94dvh}.pvo img{max-height:78dvh}}</style></head>
 <body>
 <div id="app"></div>
 <script id="seed" type="application/json">[]</script>
@@ -1997,7 +1997,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2df831';
+const BUILD_ID='6b2df8ae';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -5093,7 +5093,7 @@ viewStoreShop=function(){const s=ST.settings,plain=ST.cat==='All'&&ST.brand==='A
 
 /* ================= Premium polish: roomy header, responsive on every screen, larger on big monitors ================= */
 {const st=document.createElement('style');st.id='premcss';st.textContent=`
-html,body{overflow-x:hidden;max-width:100%}
+html,body{overflow-x:clip;overflow-y:visible;max-width:100%}
 img,canvas,video,svg{max-width:100%}
 header{padding:calc(12px + env(safe-area-inset-top)) 0 12px!important;background:linear-gradient(115deg,#0b3126 0%,#16664d 60%,#1f8f6b 100%)!important;border-bottom:1px solid rgba(230,171,140,.55)!important;box-shadow:0 6px 24px rgba(0,0,0,.30),inset 0 -1px 0 rgba(255,255,255,.04)!important}
 header .wrap{padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
