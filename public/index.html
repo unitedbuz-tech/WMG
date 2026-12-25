@@ -944,7 +944,7 @@ function salesChart(){const mode=S.dmode==='month'?'month':S.dmode==='week'?'wee
  const u=mode==='day'?t('avgDay'):mode==='week'?t('avgWeek'):L2('Avg / month','ശരാശരി / മാസം'),dd=sel.v&&avg?Math.round((sel.v-avg)/avg*100):0,pt=sel.tg>0?sel.v/sel.tg*100:null;
  const when=mode==='day'?sel.top+' '+sel.sub+' '+sel.a.slice(0,4):mode==='week'?sel.top+' '+sel.sub:sel.top+' '+sel.sub;
  const w=mode==='day'?44:mode==='week'?64:76;const byc={};(S.expenses||[]).filter(x=>x.salon===S.salon&&x.date>=sel.a&&x.date<=sel.b).forEach(x=>{const k=x.cat||'Other';byc[k]=(byc[k]||0)+num(x.amount)});const exL=Object.keys(byc).length?`<div class="exl"><b style="font-size:12px">${L2('Expenses on this day / period','ഈ ദിവസത്തെ / കാലയളവിലെ ചെലവുകൾ')}</b>${Object.keys(byc).sort((a,b)=>byc[b]-byc[a]).slice(0,8).map(k=>`<div class="line"><span>${esc(k)}</span><b style="color:var(--bad)">${inr(byc[k])}</b></div>`).join('')}</div>`:'';
- return `<div class="chips" style="margin:0 0 10px">${[['day',t('dDaily')],['week',t('dWeekly')],['month',L2('Monthly','മന്ത്‌ലി')]].map(([k,l])=>`<span class="chip ${mode===k?'on':''}" data-act="dmode" data-id="${k}">${l}</span>`).join('')}</div>
+ return `<div class="chips" style="margin:0 0 10px">${[['day',t('dDaily')],['yest',L2('Yesterday','ഇന്നലെ')],['week',t('dWeekly')],['month',L2('Monthly','മന്ത്‌ലി')]].map(([k,l])=>`<span class="chip ${k==='yest'?(mode==='day'&&S.dsel===addDays(TODAY,-1)?'on':''):(mode===k&&!(k==='day'&&S.dsel===addDays(TODAY,-1))?'on':'')}" data-act="${k==='yest'?'dyest':'dmode'}" data-id="${k}">${l}</span>`).join('')}</div>
 <div class="selbox"><div class="row"><span class="mut sp">${esc(when)}</span>${pt==null?'':`<span class="dl ${pt>=100?'up':'dn'}">${Math.round(pt)}% ${L2('of target','ടാർഗറ്റിന്റെ')}</span>`}</div><div class="big" style="font-size:30px">${inr(sel.v)}</div><div class="g3"><div><b>${sel.n}</b><span>${t('bills')}</span></div><div><b>${sel.c}</b><span>${t('clients')}</span></div><div><b style="color:var(--bad)">${inr(sel.e)}</b><span>${L2('Expenses','ചെലവ്')}</span></div></div><div class="mut" style="margin-top:6px;font-size:12px">${L2('Sales − expenses','സെയിൽസ് − ചെലവ്')}: <b style="color:var(--${sel.v-sel.e>=0?'ok':'bad'})">${inr(sel.v-sel.e)}</b>${sel.v&&avg?` · <b style="color:var(--${dd>=0?'ok':'bad'})">${dd>=0?'+':''}${dd}% ${t('vsAvg')}</b>`:''}${sel.tg>0?` · ${L2('Target','ടാർഗറ്റ്')} ${inr(sel.tg)}`:''}</div>${exL}</div>
 <div class="kpis" style="margin-top:8px"><div class="kpi"><b>${inr(avg)}</b><span>${u}</span></div><div class="kpi"><b style="color:var(--ok)">${inr(best.v)}</b><span>${t('bestDay')} · ${best.top}</span></div><div class="kpi"><b style="color:var(--bad)">${inr(low.v)}</b><span>${t('lowDay')} · ${low.top}</span></div></div>
 <div class="row" style="margin:6px 0 0;gap:6px"><button class="pill" data-act="dscl" data-id="-1">‹ ${L2('Older','പഴയത്')}</button><span class="mut sp" style="text-align:center;font-size:11px">${L2('Swipe left / right to move through time','ഇടത്തോട്ടും വലത്തോട്ടും നീക്കി പഴയതും പുതിയതും കാണാം')}</span><button class="pill" data-act="dscl" data-id="1">${L2('Newer','പുതിയത്')} ›</button></div>
@@ -1628,6 +1628,7 @@ else if(a==='fmode'){S.fmode=id;render()}else if(a==='payopen'){S.pay2={i:+id,m:
  else if(a==='rnd'){if(!can('discount'))return;const c=billCalc(S.edit.draft),g=c.svc+c.rt;if(+id===0){rndSet(null);const fi=document.getElementById('finalIn');if(fi)fi.value=''}else rndSet(Math.floor(g/(+id))*(+id))}
  else if(a==='cf'){S.cfilter=id;render()}
  else if(a==='dmode'){S.dmode=id;render()}
+ else if(a==='dyest'){S.dmode='day';S.dsel=addDays(TODAY,-1);S.dscroll=null;render()}
  else if(a==='dsel'){S.dsel=id;render()}
  else if(a==='hsauto'){hsPut(+id,hsAuto(+id));render()}
  else if(a==='hszero'){hsPut(+id,{clients:0,waiting:0,ongoing:0,billed:0});render()}
@@ -1776,7 +1777,7 @@ app.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[d
  if(a==='dscl'){const sc=document.getElementById('dsc');if(sc)sc.scrollBy({left:(+id)*Math.max(200,sc.clientWidth*0.8),behavior:'smooth'})}
  else if(a==='tgset'){S.tab='settings';S.more=S.sub='targets';render()}
  else if(a==='cxset'){const j=id.indexOf(':');cxSet(id.slice(0,j),id.slice(j+1));render()}
- else if(a==='dmode'){S.dscroll=null}
+ else if(a==='dmode'||a==='dyest'){S.dscroll=null}
 },true);
 app.addEventListener('change',e=>{if(e.target.id==='atmon'&&e.target.value){S.atmon=e.target.value;render()}else if(e.target.id==='fmon'&&e.target.value){S.fmon=e.target.value;render()}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lpw'||e.target.id==='lem'))doLogin()});
@@ -1997,7 +1998,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2dfe6a';
+const BUILD_ID='6b2dff36';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
