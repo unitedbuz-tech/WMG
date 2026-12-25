@@ -315,16 +315,12 @@ function frame(t){raf=requestAnimationFrame(frame);if(document.hidden)return;con
  cx.globalAlpha=1}
 function start(){if(cv)return;cv=document.createElement('canvas');cv.id='snowcv';cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:9997;max-width:none;max-height:none;contain:strict';document.body.appendChild(cv);cx=cv.getContext('2d');size();last=performance.now();raf=requestAnimationFrame(frame)}
 function stop(){cancelAnimationFrame(raf);if(cv){cv.remove();cv=null}fl=[]}
-function btnState(b){b.style.opacity=on?'1':'.5';b.title=on?'Snow: on (tap to turn off)':'Snow: off (tap to turn on)';b.setAttribute('aria-pressed',on?'true':'false')}
-function place(b){const h=document.querySelector('header');if(!h)return;const row=h.querySelector('.row')||h;
- if(b.parentNode!==row){b.style.cssText=base;row.appendChild(b)}
- const r=b.getBoundingClientRect(),z=zm();
- if(h.scrollWidth>h.clientWidth+1||r.right*1>innerWidth-2){const hb=h.getBoundingClientRect().bottom/z;document.body.appendChild(b);b.style.cssText=base+';position:fixed;margin:0;right:8px;top:'+Math.round(hb+6)+'px;z-index:9998;box-shadow:0 1px 6px rgba(0,0,0,.25)'}}
-const base='flex:none;width:30px;height:30px;margin-left:6px;border-radius:50%;border:1px solid rgba(110,150,210,.5);background:rgba(120,165,235,.22);font-size:15px;line-height:1;padding:0;cursor:pointer';
-function ensureBtn(){const h=document.querySelector('header');if(!h)return;let b=document.getElementById('snowbtn');if(!b){b=document.createElement('button');b.id='snowbtn';b.type='button';b.textContent='❄️';b.style.cssText=base;btnState(b);
+function btnState(b){b.title=on?'Snow: on (tap to turn off)':'Snow: off (tap to turn on)';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',on?'true':'false')}
+function place(b){const h=document.querySelector('header');if(!h||b.parentNode===h)return;const L=[...h.children].filter(e=>e.tagName==='BUTTON');if(L.length)L[0].before(b);else h.appendChild(b)}
+function ensureBtn(){const h=document.querySelector('header');if(!h)return;let b=document.getElementById('snowbtn');if(!b){b=document.createElement('button');b.id='snowbtn';b.type='button';b.className='pill';b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M20.66 7L3.34 17M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2l2.5-2.5 2.5 2.5M3.1 10.4l3.4-.9-.9-3.4M20.9 13.6l-3.4.9.9 3.4M3.1 13.6l3.4.9-.9 3.4M20.9 10.4l-3.4-.9.9-3.4"/></svg>';btnState(b);
  b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();on=!on;put(on);btnState(b);document.documentElement.classList.toggle('sdnosnow',!on);if(on)start();else stop()},true)}
  place(b)}
 addEventListener('resize',()=>{if(cv)size();ensureBtn()});addEventListener('orientationchange',()=>setTimeout(()=>{if(cv)size();ensureBtn()},300));
-let mt=0;new MutationObserver(()=>{if(mt)return;mt=setTimeout(()=>{mt=0;try{ensureBtn()}catch(e){}},120)}).observe(document.body,{childList:true,subtree:true});
-{const st=document.createElement('style');st.textContent='html.sdnosnow #snow,html.sdnosnow #snowcv{display:none!important}';document.head.appendChild(st)}document.documentElement.classList.toggle('sdnosnow',!on);ensureBtn();if(on)start()})();
+new MutationObserver(()=>{const h=document.querySelector('header');if(h&&!h.querySelector('#snowbtn'))try{ensureBtn()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+{const st=document.createElement('style');st.textContent='html.sdnosnow #snow,html.sdnosnow #snowcv{display:none!important}header{gap:8px}header>.pill{height:40px;min-width:40px;padding:0 10px;border-radius:12px;justify-content:center;flex:none;box-sizing:border-box}header>#snowbtn{width:40px;padding:0}#snowbtn[aria-pressed=true]{color:#1f6fb5}#snowbtn[aria-pressed=false]{opacity:.55}';document.head.appendChild(st)}document.documentElement.classList.toggle('sdnosnow',!on);ensureBtn();if(on)start()})();
 </script></body></html>
