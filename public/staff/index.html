@@ -302,14 +302,17 @@ const K='sd.snow',rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: red
 const get=()=>{try{const v=localStorage.getItem(K);return v===null?!rm:v==='1'}catch(e){return !rm}},put=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
 const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;const dark=()=>!!(mq&&mq.matches);let on=get(),cv=null,cx=null,W=0,H=0,fl=[],raf=0,last=0,bumps=[];
 const dpr=Math.min(window.devicePixelRatio||1,2);
-function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:-8,r:1.8+Math.random()*2.6,v:22+Math.random()*38,s:Math.random()*6.28,a:.6+Math.random()*1.2}}
+const LY=[{r:[1,1.8],v:[11,19],a:.8,sw:.25,t:2,al:.95},{r:[2,3.4],v:[21,36],a:.9,sw:.45,t:3.4,al:1},{r:[4.5,7],v:[42,63],a:.6,sw:.7,t:7,al:.7}];let SP=[],spDk=null;
+function sprite(r,al,dk){const q=Math.ceil(r*2+4),o=document.createElement('canvas');o.width=o.height=q*2;const g=o.getContext('2d'),gr=g.createRadialGradient(q,q,0,q,q,r*2),c2=dk?'214,232,255':'200,222,244',c3=dk?'170,200,240':'120,165,210';gr.addColorStop(0,'rgba(255,255,255,'+al+')');gr.addColorStop(.3,'rgba('+c2+','+al*.95+')');gr.addColorStop(.6,'rgba('+c3+','+al*.5+')');gr.addColorStop(1,'rgba('+c3+',0)');g.fillStyle=gr;g.fillRect(0,0,q*2,q*2);return o}
+function mk(init,li){const L=LY[li];return{li,x:Math.random()*W,y:init?Math.random()*H:-10,r:L.r[0]+Math.random()*(L.r[1]-L.r[0]),v:L.v[0]+Math.random()*(L.v[1]-L.v[0]),s:Math.random()*6.28,w:.25+Math.random()*.6,tw:Math.random()*6.28}}
 function zm(){const z=parseFloat(getComputedStyle(document.documentElement).zoom);return z>0?z:1}
-function size(){const z=zm();const vv=window.visualViewport;W=Math.round((document.documentElement.clientWidth||innerWidth)/z);H=Math.round(Math.min(innerHeight,vv?vv.height+vv.offsetTop:innerHeight)/z);const d=dpr*z;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.setProperty('width',W+'px','important');cv.style.setProperty('height',H+'px','important');cx.setTransform(d,0,0,d,0,0);const n=Math.min(90,Math.round(W/8));while(fl.length<n)fl.push(mk(true));fl.length=n;}
+function size(){const z=zm();const vv=window.visualViewport;W=Math.round((document.documentElement.clientWidth||innerWidth)/z);H=Math.round(Math.min(innerHeight,vv?vv.height+vv.offsetTop:innerHeight)/z);const d=dpr*z;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.setProperty('width',W+'px','important');cv.style.setProperty('height',H+'px','important');cx.setTransform(d,0,0,d,0,0);const cn=W<600?[16,10,4]:[30,20,8];fl=[];cn.forEach((n,li)=>{for(let i=0;i<n;i++)fl.push(mk(true,li))});}
 function navTop(){const n=document.querySelector('nav');if(!n)return null;const r=n.getBoundingClientRect();if(r.width<W*.6||r.bottom<H-3||r.top<H*.55||r.height<28)return null;return r.top}
 function frame(t){raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;cx.clearRect(0,0,W,H);
- const dk=dark();cx.fillStyle=dk?'rgba(255,255,255,.92)':'rgba(255,255,255,.98)';cx.strokeStyle=dk?'rgba(190,215,255,.35)':'rgba(90,135,205,.85)';cx.lineWidth=1;if(!dk){cx.shadowColor='rgba(70,110,190,.45)';cx.shadowBlur=3}else{cx.shadowColor='rgba(200,225,255,.7)';cx.shadowBlur=5};
- for(const f of fl){f.y+=f.v*dt;f.s+=dt*f.a;f.x+=Math.sin(f.s)*14*dt;if(f.y>H+6){Object.assign(f,mk(false))}if(f.x<-8)f.x=W+8;if(f.x>W+8)f.x=-8;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();cx.stroke()}
- }
+ if(document.getElementById('snow'))return;/* the festive theme already draws its own snow: never double up */
+ const dk=dark();if(spDk!==dk){spDk=dk;SP=LY.map(L=>sprite(L.t,L.al,dk))}
+ for(const f of fl){const L=LY[f.li];f.y+=f.v*dt;f.s+=dt*f.w;f.tw+=dt*1.2;f.x+=Math.sin(f.s)*L.sw*40*dt;if(f.y>H+10){Object.assign(f,mk(false,f.li));}if(f.x<-10)f.x=W+10;if(f.x>W+10)f.x=-10;cx.globalAlpha=L.a*(.78+.22*Math.sin(f.tw));const q=SP[f.li],k=f.r/(q.width/4);cx.drawImage(q,f.x-f.r*2*k,f.y-f.r*2*k,q.width*k,q.height*k)}
+ cx.globalAlpha=1}
 function start(){if(cv)return;cv=document.createElement('canvas');cv.id='snowcv';cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:9997;max-width:none;max-height:none;contain:strict';document.body.appendChild(cv);cx=cv.getContext('2d');size();last=performance.now();raf=requestAnimationFrame(frame)}
 function stop(){cancelAnimationFrame(raf);if(cv){cv.remove();cv=null}fl=[]}
 function btnState(b){b.style.opacity=on?'1':'.5';b.title=on?'Snow: on (tap to turn off)':'Snow: off (tap to turn on)';b.setAttribute('aria-pressed',on?'true':'false')}
@@ -319,9 +322,9 @@ function place(b){const h=document.querySelector('header');if(!h)return;const ro
  if(h.scrollWidth>h.clientWidth+1||r.right*1>innerWidth-2){const hb=h.getBoundingClientRect().bottom/z;document.body.appendChild(b);b.style.cssText=base+';position:fixed;margin:0;right:8px;top:'+Math.round(hb+6)+'px;z-index:9998;box-shadow:0 1px 6px rgba(0,0,0,.25)'}}
 const base='flex:none;width:30px;height:30px;margin-left:6px;border-radius:50%;border:1px solid rgba(110,150,210,.5);background:rgba(120,165,235,.22);font-size:15px;line-height:1;padding:0;cursor:pointer';
 function ensureBtn(){const h=document.querySelector('header');if(!h)return;let b=document.getElementById('snowbtn');if(!b){b=document.createElement('button');b.id='snowbtn';b.type='button';b.textContent='❄️';b.style.cssText=base;btnState(b);
- b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();on=!on;put(on);btnState(b);if(on)start();else stop()},true)}
+ b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();on=!on;put(on);btnState(b);document.documentElement.classList.toggle('sdnosnow',!on);if(on)start();else stop()},true)}
  place(b)}
 addEventListener('resize',()=>{if(cv)size();ensureBtn()});addEventListener('orientationchange',()=>setTimeout(()=>{if(cv)size();ensureBtn()},300));
 let mt=0;new MutationObserver(()=>{if(mt)return;mt=setTimeout(()=>{mt=0;try{ensureBtn()}catch(e){}},120)}).observe(document.body,{childList:true,subtree:true});
-ensureBtn();if(on)start()})();
+{const st=document.createElement('style');st.textContent='html.sdnosnow #snow,html.sdnosnow #snowcv{display:none!important}';document.head.appendChild(st)}document.documentElement.classList.toggle('sdnosnow',!on);ensureBtn();if(on)start()})();
 </script></body></html>
