@@ -2001,7 +2001,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2e57a3';
+const BUILD_ID='6b2e6175';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -4069,7 +4069,7 @@ async function sfPoll(){if(!sfCloud()||SF.busy)return;SF.busy=true;try{const ids
   const L=await CL.rest('staff_leave?salon=in.'+encodeURIComponent(inl)+'&status=eq.pending&order=created_at&select=*&limit=100')||[];SF.leaves=L;
   const sig=JSON.stringify([SF.today.map(p=>p.id+p.applied),SF.pend.map(p=>p.id),SF.leaves.map(l=>l.id)]);if(ch||sig!==SF.sig){SF.sig=sig;if(S.tab==='att'||S.tab==='attendance'||document.getElementById('sfbox')||ch)render()}}catch(e){}SF.busy=false}
 /* feed build */
-function sfBuild(x,lg){const sid=S.salon,m=TODAY.slice(0,7),pm=sfPrevM(m),pm2=sfPrevM(pm),cx=CX();
+function sfBuild(x,lg){const sid=S.salon,m=TODAY.slice(0,7),pm=sfPrevM(m),pm2=sfPrevM(pm),pm3=sfPrevM(pm2),pm4=sfPrevM(pm3),pm5=sfPrevM(pm4),cx=CX();
  const ro=[];for(let i=0;i<14;i++){const d=addD(TODAY,i),c=codeFor(x.id,d),sh=shiftT(c);ro.push({d,c,s:sh?sh[0]:'',e:sh?sh[1]:''})}
  const att=mm=>{const D=monDays(mm),days=[];for(let i=1;i<=D;i++){const d=mm+'-'+pad2(i);if(d>TODAY){days.push({d,st:'',c:codeFor(x.id,d)});continue}const f=dayInfo(x.id,d),r=f.r||{};days.push({d,st:f.st,c:f.c,in:r.in||'',out:r.out||'',late:f.late||0,w:Math.round(f.worked||0),b:Math.round(f.brk||0),n:r.note||''})}return{m:mm,days,sum:msum(x.id,mm)}};
  const pay=mm=>{const p=payCalc(x,mm),perf=staffPerf(sid,mm+'-01',mm+'-31')[x.name]||{n:0,svc:0,ret:0};return{m:mm,sal:p.sal,pd:Math.round(p.pd),s:p.s,lateDays:p.lateDays,lop:p.lop,otp:p.otp,inc:p.inc,bonus:p.bonus,ded:p.ded,adv:p.advAuto||0,net:p.net,paid:!!p.a.paid,paidOn:p.a.paidOn||'',mode:p.a.mode||'',note:p.a.note||'',ic:{target:Math.round(p.ic.target||0),thr:Math.round(p.ic.thr||0),pct:Math.round(p.ic.pct||0),svcInc:Math.round(p.ic.svcInc||0),retInc:Math.round(p.ic.retInc||0),total:Math.round(p.ic.total||0),met:!!p.ic.met,slab:!!p.ic.slab,rate:p.ic.rate||0,nxAt:p.ic.nxAt||0,nxRate:p.ic.nxRate||0,nxNeed:Math.round(p.ic.nxNeed||0)},perf:{n:perf.n,svc:Math.round(perf.svc),ret:Math.round(perf.ret)},svcP:p.ic.slab?(p.ic.rate||0):num(x.svcInc),retP:num(x.retInc),stylist:x.type==='stylist'}};
@@ -4077,8 +4077,8 @@ function sfBuild(x,lg){const sid=S.salon,m=TODAY.slice(0,7),pm=sfPrevM(m),pm2=sf
  const recs=(S.records[sid]||[]),mine=r=>(r.stylists||[]).includes(x.name);
  const tsv=recs.filter(r=>r.date===TODAY&&mine(r)&&r.status!=='Cancelled'&&r.status!=='Upcoming').map(r=>{const n=Math.max(1,(r.stylists||[]).length);return{t:r.time||'',n:r.name||'',sv:(r.services||[]).slice(0,6),st:r.status,amt:Math.round((r.status==='Completed'?num(r.billed):num(r.ongoing))/n)}});
  const up=recs.filter(r=>r.status==='Upcoming'&&r.date>=TODAY&&mine(r)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,40).map(r=>({d:r.date,t:r.time||'',n:r.name||''}));
- const prof={name:x.name,type:x.type,cat:lg.category,salon:salonName(sid),sid,brand:(CFG().brand||salonName(sid))};
- const o={v:1,ts:Date.now(),prof,today:TODAY,sh:{G:[cx.shGs,cx.shGe],M:[cx.shMs,cx.shMe],E:[cx.shEs,cx.shEe]},ro,att:[att(m),att(pm)],pay:[pay(m),pay(pm),pay(pm2)],adv:{total:num(x.adv),left:num(x.adv)>0?sfAdvLeft(x,m):0,emi:num(x.advEmi)},rev:{today:num(((rv[TODAY]||{}).by||{})[x.name]),month:by(m),prev:by(pm),outlet:rvMonth(sid,m)},tsv,up,lq:SF_LQ};
+ const prof={name:x.name,type:x.type,cat:lg.category,salon:salonName(sid),sid,brand:(CFG().brand||salonName(sid)),empId:x.empId||'',co:(()=>{try{const o=SALONS.find(z=>z.id===sid),c=(S.comps||[]).find(z=>z.id===(o&&o.parent));return c?c.name:''}catch(e){return ''}})()};
+ const o={v:1,ts:Date.now(),prof,today:TODAY,sh:{G:[cx.shGs,cx.shGe],M:[cx.shMs,cx.shMe],E:[cx.shEs,cx.shEe]},ro,att:[att(m),att(pm)],pay:[pay(m),pay(pm),pay(pm2),pay(pm3),pay(pm4),pay(pm5)],adv:{total:num(x.adv),left:num(x.adv)>0?sfAdvLeft(x,m):0,emi:num(x.advEmi)},rev:{today:num(((rv[TODAY]||{}).by||{})[x.name]),month:by(m),prev:by(pm),outlet:rvMonth(sid,m)},tsv,up,lq:SF_LQ};
  if(lg.category==='manager'){const c=ckCfg();o.chk={cfg:{slots:c.slots,areas:c.areas},runs:ckRuns(TODAY).map(r=>({id:r.id,slot:r.slot,by:r.by,time:r.time,ok:r.ok,bad:r.bad,total:r.total,rows:r.rows}))}}
  return o}
 async function sfPush(force){if(!sfCloud())return;if(!sfOwner()&&!S.user)return;if(!SF.logins.length)await sfLoadLogins();if(!SF.logins.length)return;const keep=S.salon,rows=[];
@@ -5540,6 +5540,28 @@ function qbStyBox(){const q=S.qb,L=STAFF().filter(x=>x.active!==false&&x.type===
 window.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act=qbsty]');if(!el||!S.qb)return;e.stopImmediatePropagation();e.preventDefault();const n=el.dataset.id,q=S.qb;q.sty=q.sty||[];const i=q.sty.indexOf(n);if(i>=0)q.sty.splice(i,1);else q.sty.push(n);const y=window.scrollY;render();window.scrollTo(0,y)},true);
 window.addEventListener('input',e=>{if(!e.target||e.target.id!=='qbstyfree'||!S.qb)return;const v=e.target.value.trim();S.qb.sty=v?[v]:[]},true);
 {const _qs2=qbSave;qbSave=function(print){const sty=((S.qb&&S.qb.sty)||[]).slice(),n=R().length;_qs2.call(this,print);if(R().length>n&&sty.length){const d=R()[R().length-1];d.stylists=sty;save()}}}
+
+/*PAYSLIP_V1*/
+/* Employee ID (WMF + number) per staff, shown in Settings -> Finance / salary */
+function empNextNo(){let mx=0;try{Object.keys(S.staff||{}).forEach(k=>(S.staff[k]||[]).forEach(x=>{const m=/^WMF(\d+)$/i.exec(x.empId||'');if(m)mx=Math.max(mx,+m[1])}))}catch(e){}return mx+1}
+function empFmt(n){return 'WMF'+String(n).padStart(3,'0')}
+function empIdBox(){const L=STAFF();if(!L.length)return '';const miss=L.filter(x=>!x.empId).length;
+ return `<h3 style="margin:14px 0 4px">🪪 ${L2('Employee IDs','എംപ്ലോയി ID')}</h3><div class="mut" style="font-size:12.5px;margin-bottom:6px">${L2('Format WMF + number, for example WMF001. It is printed on the pay slip and shown in the Staff app.','WMF + നമ്പർ, ഉദാ: WMF001. പേ സ്ലിപ്പിലും സ്റ്റാഫ് ആപ്പിലും കാണിക്കും.')}</div>
+ <div class="card">${L.map((x,i)=>`<div class="row" style="margin-bottom:6px"><b class="sp">${esc(x.name)}</b><input data-sempid="${i}" value="${esc(x.empId||'')}" placeholder="WMF001" maxlength="12" style="max-width:130px;text-transform:uppercase"></div>`).join('')}
+ <div class="row" style="margin-top:8px;gap:8px">${miss?`<button class="btn" data-act="empfill">${L2('Fill missing IDs','ഇല്ലാത്തവർക്ക് ID നൽകുക')} (${miss})</button>`:''}<button class="btn" data-act="empsave">${L2('Save IDs','ID സേവ് ചെയ്യുക')}</button></div></div>`}
+{const _fs=finSetup;finSetup=function(){let h=_fs.apply(this,arguments);try{return h+empIdBox()}catch(e){return h}}}
+document.addEventListener('input',e=>{const el=e.target;if(!el||!el.dataset||el.dataset.sempid===undefined)return;el.value=el.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')},true);
+function empSave(){let n=0,dup=false;const seen={};Object.keys(S.staff||{}).forEach(k=>(S.staff[k]||[]).forEach(x=>{if(x.empId)seen[x.empId]=(seen[x.empId]||0)+1}));
+ document.querySelectorAll('[data-sempid]').forEach(el=>{const x=STAFF()[+el.dataset.sempid];if(!x)return;const v=el.value.trim().toUpperCase();if(v!==(x.empId||'')){if(v&&Object.keys(S.staff).some(k=>(S.staff[k]||[]).some(y=>y!==x&&y.empId===v))){dup=true;return}x.empId=v;n++}});
+ if(dup){stToast(L2('This ID is already used by another staff member','ഈ ID മറ്റൊരാൾക്ക് ഉണ്ട്'),true);return}
+ save();try{if(typeof sfPush==='function')sfPush(true)}catch(e){}stToast('✓ '+L2('Saved','സേവ് ആയി')+(n?' · '+n:''));render()}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="empsave"],[data-act="empfill"]');if(!b)return;e.stopPropagation();e.preventDefault();
+ if(b.dataset.act==='empsave'){empSave();return}
+ let n=empNextNo();STAFF().forEach(x=>{if(!x.empId){x.empId=empFmt(n++)}});save();try{if(typeof sfPush==='function')sfPush(true)}catch(e2){}stToast('✓ '+L2('IDs filled and saved','ID നൽകി, സേവ് ആയി'));render()},true);
+
+/*QBWA_V1*/
+/* After a Quick bill is saved: offer "Send on WhatsApp" to the client (opens the phone's WhatsApp, staff taps Send) */
+{const _qw=qbSave;qbSave=function(print){const n=R().length;const r0=_qw.apply(this,arguments);try{if(R().length>n&&!print){const r=R()[R().length-1];if(r&&r.status==='Completed'&&typeof waBar==='function'&&waOk()&&waPh(r.phone))waBar(r.name,r.phone,'bill',waMsg('bill',r))}}catch(e){}return r0}}
 
 </script>
 <script>(function(){try{var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(!ios||sa||localStorage.getItem("sd.iosHint")==="1")return;var d=document.createElement("div");d.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#0f3d2f;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center";d.innerHTML='<div style="flex:1">iPhone-ൽ ആപ്പ് ആയി ഇൻസ്റ്റാൾ ചെയ്യാൻ Safari-യിൽ <b>Share ⬆︎</b> അമർത്തി <b>Add to Home Screen</b> തിരഞ്ഞെടുക്കുക.<br><small style="opacity:.8">Install: tap Share, then Add to Home Screen.</small></div><button style="border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 12px;font:inherit">OK</button>';d.querySelector("button").onclick=function(){try{localStorage.setItem("sd.iosHint","1")}catch(e){}d.remove()};window.addEventListener("load",function(){setTimeout(function(){document.body.appendChild(d)},2500)})}catch(e){}})();</script></body>
