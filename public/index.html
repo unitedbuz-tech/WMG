@@ -1999,7 +1999,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2e3d99';
+const BUILD_ID='6b2e3e2b';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -5408,6 +5408,11 @@ document.addEventListener('click',e=>{const t0=e.target.closest&&e.target.closes
  if(a==='sp_t'){e.stopPropagation();e.preventDefault();if(Array.isArray(d.pays))delete d.pays;else d.pays=[];spRefresh()}
  else if(a==='pc'&&t0.dataset.f==='pay'&&Array.isArray(d.pays)){delete d.pays;spRefresh()}},true);
 document.addEventListener('input',e=>{const m=e.target.dataset&&e.target.dataset.spm;if(m===undefined||!S.edit)return;const d=S.edit.draft;if(!Array.isArray(d.pays))d.pays=[];let x=d.pays.find(y=>y.m===m);if(!x){x={m,a:''};d.pays.push(x)}x.a=e.target.value;const r=document.getElementById('sprem');if(r)r.textContent=spRem(d)},true);
+
+/*SAVETOAST_V1*/
+(function(){let tm=0;const K=['ls','sp','on','cpn','cpf','sf','tx','tg','dtg','cn','c','cx','cbr'];
+document.addEventListener('input',e=>{const d=e.target&&e.target.dataset;if(!d||!S.user)return;if(!K.some(k=>d[k]!==undefined&&(k!=='c'||!d.act)))return;clearTimeout(tm);tm=setTimeout(()=>{try{stToast('✓ '+L2('Saved','സേവ് ആയി'))}catch(x){}},700)});
+document.addEventListener('change',e=>{const d=e.target&&e.target.dataset;if(!d||!S.user)return;if(!(d.cpp!==undefined||d.rp!==undefined))return;clearTimeout(tm);tm=setTimeout(()=>{try{stToast('✓ '+L2('Saved','സേവ് ആയി'))}catch(x){}},500)})})();
 
 </script>
 <script>(function(){try{var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(!ios||sa||localStorage.getItem("sd.iosHint")==="1")return;var d=document.createElement("div");d.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#0f3d2f;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center";d.innerHTML='<div style="flex:1">iPhone-ൽ ആപ്പ് ആയി ഇൻസ്റ്റാൾ ചെയ്യാൻ Safari-യിൽ <b>Share ⬆︎</b> അമർത്തി <b>Add to Home Screen</b> തിരഞ്ഞെടുക്കുക.<br><small style="opacity:.8">Install: tap Share, then Add to Home Screen.</small></div><button style="border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 12px;font:inherit">OK</button>';d.querySelector("button").onclick=function(){try{localStorage.setItem("sd.iosHint","1")}catch(e){}d.remove()};window.addEventListener("load",function(){setTimeout(function(){document.body.appendChild(d)},2500)})}catch(e){}})();</script></body>
