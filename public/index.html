@@ -706,7 +706,7 @@ function editor(){const e=S.edit,d=e.draft,isNew=e.id==null,orig=!isNew&&R().fin
 <div class="sec"><h3>${t('services')}</h3>${lineRows('svcLines')}${pickerBlock('svcLines')}</div>
 <div class="sec">${secBtn('sold',t('soldP'),(d.sold||[]).length)}${o('sold')?`<div style="margin-top:8px">${lineRows('sold','retail')}${pickerBlock('sold')}</div>`:''}</div>
 <div class="sec">${secBtn('used',t('useP'),(d.used||[]).length)}${o('used')?`<div style="margin-top:8px">${lineRows('used','use')}${pickerBlock('used')}<div class="mut" style="margin-top:6px">${t('stockDeduct')}</div></div>`:''}</div>
-<div class="sec"><h3>${t('pay')}</h3><div class="chips">${S.pay.map(x=>`<span class="chip ${d.pay===x?'on':''}" data-act="pc" data-f="pay" data-id="${esc(x)}">${esc(x)}</span>`).join('')}</div><div id="splbox">${typeof spBox==='function'?spBox(d):''}</div>${typeof cdBlock==='function'?cdBlock(d,'ed'):''}
+<div class="sec"><h3>${t('pay')}</h3><div class="chips">${S.pay.map(x=>`<span class="chip ${d.pay===x?'on':''}" data-act="pc" data-f="pay" data-id="${esc(x)}">${esc(x)}</span>`).join('')}${typeof spChip==='function'?spChip(d):''}</div><div id="splbox">${typeof spBox==='function'?spBox(d):''}</div>${typeof cdBlock==='function'?cdBlock(d,'ed'):''}
 <div class="g2" style="margin-top:10px"><div><label>${t('discount')}</label><input data-f="discount" type="number" inputmode="numeric" value="${d.discount||''}"${can('discount')?'':' disabled'}></div><div><label>${t('billed')}</label><input data-f="billed" id="billedIn" type="number" inputmode="numeric" value="${d.billed||''}"></div></div>
 <div id="rndbox">${rndHtml(d)}</div><div id="gst" class="mut" style="margin-top:8px"></div></div>
 <div class="sec"><h3>📷 ${t('photosL')}</h3>${photoBlock(phRef(e),['before','after'])}</div>
@@ -1999,7 +1999,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2e3b58';
+const BUILD_ID='6b2e3c74';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -5394,9 +5394,10 @@ function payTxt(r){const P=payParts(r);return P.length>1?P.map(x=>x.m+' ₹'+x.a
 function spMods(){return (S.pay||[]).filter(p=>p!=='Membership card')}
 function spSum(d){return (d.pays||[]).reduce((a,x)=>a+num(x.a),0)}
 function spRem(d){const b=billCalc(d).billed,rm=Math.round((b-spSum(d))*100)/100;return rm===0?'✓ '+L2('Matches the bill','ബില്ലിന് ശരിയാണ്'):(rm>0?L2('Balance','ബാക്കി')+' ₹'+rm:L2('Over by','കൂടുതൽ')+' ₹'+(-rm))}
-function spBox(d){const on=Array.isArray(d.pays);let h=`<div class="chips" style="margin-top:6px"><span class="chip ${on?'on':''}" data-act="sp_t">➗ ${L2('Split payment','സ്പ്ലിറ്റ് പേയ്മെന്റ്')}</span></div>`;
- if(on)h+=`<div class="card" style="margin-top:8px;background:var(--bg)">${spMods().map(m=>{const e=d.pays.find(x=>x.m===m);return `<div class="row" style="margin:4px 0"><b class="sp">${esc(m)}</b><input data-spm="${esc(m)}" type="number" inputmode="numeric" placeholder="₹0" value="${e&&e.a!==''?e.a:''}" style="width:110px"></div>`}).join('')}<div class="mut" id="sprem" style="margin-top:6px">${spRem(d)}</div></div>`;return h}
-function spRefresh(){const b=document.getElementById('splbox');if(b&&S.edit)b.innerHTML=spBox(S.edit.draft)}
+function spChipSt(on){return on?'background:#b3261e;color:#fff;border-color:#b3261e':'color:#b3261e;background:#fdecea;border-color:#f0b4ae'}
+function spChip(d){const on=Array.isArray(d.pays);return `<span class="chip" id="spchip" data-act="sp_t" style="font-weight:700;${spChipSt(on)}">÷ ${L2('Split','സ്പ്ലിറ്റ്')}</span>`}
+function spBox(d){if(!Array.isArray(d.pays))return '';return `<div class="card" style="margin-top:8px;background:var(--bg)">${spMods().map(m=>{const e=d.pays.find(x=>x.m===m);return `<div class="row" style="margin:4px 0"><b class="sp">${esc(m)}</b><input data-spm="${esc(m)}" type="number" inputmode="numeric" placeholder="₹0" value="${e&&e.a!==''?e.a:''}" style="width:110px"></div>`}).join('')}<div class="mut" id="sprem" style="margin-top:6px">${spRem(d)}</div></div>`}
+function spRefresh(){const b=document.getElementById('splbox');if(b&&S.edit){b.innerHTML=spBox(S.edit.draft);const c=document.getElementById('spchip');if(c)c.setAttribute('style','font-weight:700;'+spChipSt(Array.isArray(S.edit.draft.pays)))}}
 function spFix(d,finish){if(!Array.isArray(d.pays))return '';const b=d.billed;let P=d.pays.filter(x=>x.a!==''&&num(x.a)>0).map(x=>({m:x.m,a:num(x.a)}));
  const blanks=spMods().filter(m=>!P.some(x=>x.m===m));const s=P.reduce((a,x)=>a+x.a,0);
  if(P.length===1&&s<b-0.5){const m=blanks.find(m=>m!==P[0].m)||'';if(finish)return L2('Enter how the rest is paid (split total','ബാക്കി എങ്ങനെ കൊടുത്തു എന്ന് ചേർക്കുക (സ്പ്ലിറ്റ് ആകെ')+' ₹'+s+' ≠ ₹'+b+')'}
