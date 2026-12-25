@@ -296,4 +296,26 @@ boot();
 function deco(){document.querySelectorAll('input[type=password]:not([data-pweye])').forEach(i=>{i.setAttribute('data-pweye','1');const w=document.createElement('span');w.className='pwwrap';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='pweye';b.setAttribute('aria-label','Show / hide password');b.textContent='👁';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁'});w.appendChild(b)})}
 new MutationObserver(()=>{try{deco()}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});try{deco()}catch(e){}})();
 
+</script><script>/*SNOW_V1*/
+(function(){if(window.__snow)return;window.__snow=1;
+const K='sd.snow',rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const get=()=>{try{const v=localStorage.getItem(K);return v===null?!rm:v==='1'}catch(e){return !rm}},put=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
+let on=get(),cv=null,cx=null,W=0,H=0,fl=[],raf=0,last=0,bumps=[];
+const dpr=Math.min(window.devicePixelRatio||1,2);
+function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:-8,r:1.8+Math.random()*2.6,v:22+Math.random()*38,s:Math.random()*6.28,a:.6+Math.random()*1.2}}
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0);const n=Math.min(90,Math.round(W/8));while(fl.length<n)fl.push(mk(true));fl.length=n;bumps=[];for(let x=0;x<=W+14;x+=7)bumps.push(3+Math.random()*5)}
+function navTop(){const n=document.querySelector('nav');if(!n)return null;const r=n.getBoundingClientRect();if(r.width<W*.6||r.bottom<H-3||r.top<H*.55||r.height<28)return null;return r.top}
+function frame(t){raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;cx.clearRect(0,0,W,H);
+ cx.fillStyle='rgba(255,255,255,.96)';cx.strokeStyle='rgba(100,140,200,.9)';cx.lineWidth=1;
+ for(const f of fl){f.y+=f.v*dt;f.s+=dt*f.a;f.x+=Math.sin(f.s)*14*dt;if(f.y>H+6){Object.assign(f,mk(false))}if(f.x<-8)f.x=W+8;if(f.x>W+8)f.x=-8;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();cx.stroke()}
+ const nt=navTop();if(nt!==null){cx.beginPath();cx.moveTo(0,nt+3);for(let i=0;i<bumps.length;i++){cx.quadraticCurveTo(i*7+3.5,nt-bumps[i]*2+3,i*7+7,nt+3)}cx.lineTo(W,nt+7);cx.lineTo(0,nt+7);cx.closePath();cx.fillStyle='rgba(255,255,255,.97)';cx.fill();cx.strokeStyle='rgba(100,140,200,.8)';cx.stroke()}}
+function start(){if(cv)return;cv=document.createElement('canvas');cv.id='snowcv';cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:9997';document.body.appendChild(cv);cx=cv.getContext('2d');size();last=performance.now();raf=requestAnimationFrame(frame)}
+function stop(){cancelAnimationFrame(raf);if(cv){cv.remove();cv=null}fl=[]}
+function btnState(b){b.style.opacity=on?'1':'.5';b.title=on?'Snow: on (tap to turn off)':'Snow: off (tap to turn on)';b.setAttribute('aria-pressed',on?'true':'false')}
+function ensureBtn(){const h=document.querySelector('header');if(!h||h.querySelector('#snowbtn'))return;const b=document.createElement('button');b.id='snowbtn';b.type='button';b.textContent='❄️';b.style.cssText='flex:none;width:32px;height:32px;margin-left:6px;border-radius:50%;border:1px solid rgba(110,150,210,.5);background:rgba(120,165,235,.14);font-size:16px;line-height:1;padding:0;cursor:pointer';btnState(b);
+ b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();on=!on;put(on);document.querySelectorAll('#snowbtn').forEach(btnState);if(on)start();else stop()},true);
+ const row=h.querySelector('.row')||h;row.appendChild(b)}
+addEventListener('resize',()=>{if(cv)size()});
+let mt=0;new MutationObserver(()=>{if(mt)return;mt=setTimeout(()=>{mt=0;try{ensureBtn()}catch(e){}},120)}).observe(document.body,{childList:true,subtree:true});
+ensureBtn();if(on)start()})();
 </script></body></html>
