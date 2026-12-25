@@ -300,16 +300,17 @@ new MutationObserver(()=>{try{deco()}catch(e){}}).observe(document.documentEleme
 (function(){if(window.__snow)return;window.__snow=1;
 const K='sd.snow',rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const get=()=>{try{const v=localStorage.getItem(K);return v===null?!rm:v==='1'}catch(e){return !rm}},put=v=>{try{localStorage.setItem(K,v?'1':'0')}catch(e){}};
-let on=get(),cv=null,cx=null,W=0,H=0,fl=[],raf=0,last=0,bumps=[];
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;const dark=()=>!!(mq&&mq.matches);let on=get(),cv=null,cx=null,W=0,H=0,fl=[],raf=0,last=0,bumps=[];
 const dpr=Math.min(window.devicePixelRatio||1,2);
 function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:-8,r:1.8+Math.random()*2.6,v:22+Math.random()*38,s:Math.random()*6.28,a:.6+Math.random()*1.2}}
-function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(dpr,0,0,dpr,0,0);const n=Math.min(90,Math.round(W/8));while(fl.length<n)fl.push(mk(true));fl.length=n;bumps=[];for(let x=0;x<=W+14;x+=7)bumps.push(3+Math.random()*5)}
+function zm(){const z=parseFloat(getComputedStyle(document.documentElement).zoom);return z>0?z:1}
+function size(){const z=zm();W=Math.round(innerWidth/z);H=Math.round(innerHeight/z);const d=dpr*z;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.setProperty('width',W+'px','important');cv.style.setProperty('height',H+'px','important');cx.setTransform(d,0,0,d,0,0);const n=Math.min(90,Math.round(W/8));while(fl.length<n)fl.push(mk(true));fl.length=n;}
 function navTop(){const n=document.querySelector('nav');if(!n)return null;const r=n.getBoundingClientRect();if(r.width<W*.6||r.bottom<H-3||r.top<H*.55||r.height<28)return null;return r.top}
 function frame(t){raf=requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;cx.clearRect(0,0,W,H);
- cx.fillStyle='rgba(255,255,255,.96)';cx.strokeStyle='rgba(100,140,200,.9)';cx.lineWidth=1;
+ const dk=dark();cx.fillStyle=dk?'rgba(255,255,255,.92)':'rgba(255,255,255,.98)';cx.strokeStyle=dk?'rgba(190,215,255,.35)':'rgba(90,135,205,.85)';cx.lineWidth=1;if(!dk){cx.shadowColor='rgba(70,110,190,.45)';cx.shadowBlur=3}else{cx.shadowColor='rgba(200,225,255,.7)';cx.shadowBlur=5};
  for(const f of fl){f.y+=f.v*dt;f.s+=dt*f.a;f.x+=Math.sin(f.s)*14*dt;if(f.y>H+6){Object.assign(f,mk(false))}if(f.x<-8)f.x=W+8;if(f.x>W+8)f.x=-8;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();cx.stroke()}
- const nt=navTop();if(nt!==null){cx.beginPath();cx.moveTo(0,nt+3);for(let i=0;i<bumps.length;i++){cx.quadraticCurveTo(i*7+3.5,nt-bumps[i]*2+3,i*7+7,nt+3)}cx.lineTo(W,nt+7);cx.lineTo(0,nt+7);cx.closePath();cx.fillStyle='rgba(255,255,255,.97)';cx.fill();cx.strokeStyle='rgba(100,140,200,.8)';cx.stroke()}}
-function start(){if(cv)return;cv=document.createElement('canvas');cv.id='snowcv';cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:9997';document.body.appendChild(cv);cx=cv.getContext('2d');size();last=performance.now();raf=requestAnimationFrame(frame)}
+ }
+function start(){if(cv)return;cv=document.createElement('canvas');cv.id='snowcv';cv.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:9997;max-width:none;max-height:none';document.body.appendChild(cv);cx=cv.getContext('2d');size();last=performance.now();raf=requestAnimationFrame(frame)}
 function stop(){cancelAnimationFrame(raf);if(cv){cv.remove();cv=null}fl=[]}
 function btnState(b){b.style.opacity=on?'1':'.5';b.title=on?'Snow: on (tap to turn off)':'Snow: off (tap to turn on)';b.setAttribute('aria-pressed',on?'true':'false')}
 function ensureBtn(){const h=document.querySelector('header');if(!h||h.querySelector('#snowbtn'))return;const b=document.createElement('button');b.id='snowbtn';b.type='button';b.textContent='❄️';b.style.cssText='flex:none;width:32px;height:32px;margin-left:6px;border-radius:50%;border:1px solid rgba(110,150,210,.5);background:rgba(120,165,235,.14);font-size:16px;line-height:1;padding:0;cursor:pointer';btnState(b);
