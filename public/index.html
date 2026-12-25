@@ -2001,7 +2001,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest&&e.target.
 },true);
 
 /* ---------- auto update check ---------- */
-const BUILD_ID='6b2e5053';
+const BUILD_ID='6b2e5293';
 async function verCheck(){try{if(!CLOUD||BUILD_ID.startsWith('__'))return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const x=await r.text();const m=x.match(/BUILD_ID='([0-9a-z]+)'/);if(m&&m[1]!==BUILD_ID&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.style.cssText='position:fixed;left:10px;right:10px;bottom:70px;z-index:99998;background:#111;color:#dff3ea;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.innerHTML='<span style="flex:1;font-size:14px">New version available</span><button class="btn" id="updgo">Update</button>';document.body.appendChild(b);b.querySelector('#updgo').onclick=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(verCheck,300000);setTimeout(verCheck,8000);
 
@@ -5461,6 +5461,25 @@ const bkFail=()=>{const g=window.__GD;return g?Object.values(g).filter(x=>x&&!/^
 function viewBackup(){const bk=setBack();if(!gdOn())return bk+`<div class="card mut">${L2('Backup is available in the live (cloud) version.','ബാക്കപ്പ് ലൈവ് (ക്ലൗഡ്) പതിപ്പിൽ ലഭ്യമാണ്.')}</div>`;
  const L=S.comps.filter(c=>c.id!=='c1797715120589791'||true);
  return bk+`<h2>\u2601 ${L2('Backup','ബാക്കപ്പ്')}</h2><div class="mut" style="font-size:12.5px;margin-bottom:8px">${L2('Every company is backed up to its own Google Drive automatically. Use "Back up now" any time.','ഓരോ കമ്പനിയും സ്വന്തം ഗൂഗിൾ ഡ്രൈവിലേക്ക് ഓട്ടോമാറ്റിക്കായി ബാക്കപ്പ് ആകുന്നു. വേണമെങ്കിൽ "ഇപ്പോൾ ബാക്കപ്പ്" അമർത്താം.')}</div>`+(L.map(c=>`<div class="card"><b>\ud83c\udfe2 ${esc(c.name)}</b>${gdBlock(c.id)}</div>`).join('')||`<div class="card mut">\u2014</div>`)}
+
+/*QBSPLIT_V1: split payment (cash + card etc.) in Quick bill*/
+function qbspBox(){const q=S.qb;if(!q||!Array.isArray(q.pays))return '';const c=qbCalc();
+ return `<div class="card" id="qbspbox"><b>÷ ${L2('Split payment','സ്പ്ലിറ്റ് പേയ്മെന്റ്')}</b>${spMods().map(m=>{const e=q.pays.find(x=>x.m===m);return `<div class="row" style="margin:6px 0"><b class="sp">${esc(m)}</b><input data-qbspm="${esc(m)}" type="number" inputmode="numeric" placeholder="₹0" value="${e&&e.a!==''?e.a:''}" style="width:120px"></div>`}).join('')}<div class="mut" id="qbsprem" style="margin-top:6px">${qbspRem()}</div></div>`}
+function qbspRem(){const q=S.qb,c=qbCalc(),s=(q.pays||[]).reduce((a,x)=>a+num(x.a),0),rm=Math.round((c.tot-s)*100)/100;return rm===0?'✓ '+L2('Matches the bill','ബില്ലിന് ശരിയാണ്'):(rm>0?L2('Balance','ബാക്കി')+' ₹'+rm:L2('Over by','കൂടുതൽ')+' ₹'+(-rm))}
+{const _vq=viewQuick;viewQuick=function(){let h=_vq.apply(this,arguments);const q=S.qb;if(!q)return h;
+ h=h.replace('<label>Payment</label><div class="chips">','<label>Payment</label><div class="chips"><span class="chip" data-act="qbsp_t" style="font-weight:700;'+spChipSt(Array.isArray(q.pays))+'">÷ '+L2('Split','സ്പ്ലിറ്റ്')+'</span>');
+ h=h.replace('<div class="card" style="position:sticky',qbspBox()+'<div class="card" style="position:sticky');return h}}
+window.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act]');if(!el||!S.qb)return;const a=el.dataset.act,q=S.qb,R2=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+ if(a==='qbsp_t'){e.stopImmediatePropagation();e.preventDefault();if(Array.isArray(q.pays))delete q.pays;else q.pays=[];R2()}
+ else if(a==='qbpay'&&Array.isArray(q.pays))delete q.pays},true);
+window.addEventListener('input',e=>{const m=e.target.dataset&&e.target.dataset.qbspm;if(m===undefined||!S.qb)return;const q=S.qb;if(!Array.isArray(q.pays))q.pays=[];let x=q.pays.find(y=>y.m===m);if(!x){x={m,a:''};q.pays.push(x)}x.a=e.target.value;const r=document.getElementById('qbsprem');if(r)r.textContent=qbspRem()},true);
+{const _qs=qbSave;qbSave=function(print){const q=S.qb;let P=null,pm=null;
+ if(q&&Array.isArray(q.pays)){const c=qbCalc(),err=document.getElementById('qberr');P=q.pays.filter(x=>num(x.a)>0).map(x=>({m:x.m,a:num(x.a)}));const s=P.reduce((a,x)=>a+x.a,0);
+  if(P.length>=2){if(Math.abs(s-c.tot)>=1){if(err)err.textContent=L2('Split total','സ്പ്ലിറ്റ് ആകെ')+' ₹'+s+' ≠ '+L2('bill','ബിൽ')+' ₹'+c.tot;return}pm=P.slice().sort((a,b)=>b.a-a.a)[0].m;q.pay=pm}
+  else if(P.length===1&&Math.abs(P[0].a-c.tot)<1){q.pay=P[0].m;P=null}
+  else{if(err)err.textContent=L2('Enter amounts for at least 2 payment modes','കുറഞ്ഞത് 2 പേയ്മെന്റ് മോഡിൽ തുക കൊടുക്കുക');return}}
+ const n=R().length;_qs.call(this,print);
+ if(P&&R().length>n){const d=R()[R().length-1];d.pays=P;d.pay=pm;save()}}}
 
 </script>
 <script>(function(){try{var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(!ios||sa||localStorage.getItem("sd.iosHint")==="1")return;var d=document.createElement("div");d.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#0f3d2f;color:#fff;border-radius:14px;padding:12px 14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center";d.innerHTML='<div style="flex:1">iPhone-ൽ ആപ്പ് ആയി ഇൻസ്റ്റാൾ ചെയ്യാൻ Safari-യിൽ <b>Share ⬆︎</b> അമർത്തി <b>Add to Home Screen</b> തിരഞ്ഞെടുക്കുക.<br><small style="opacity:.8">Install: tap Share, then Add to Home Screen.</small></div><button style="border:0;background:#ffffff22;color:#fff;border-radius:10px;padding:8px 12px;font:inherit">OK</button>';d.querySelector("button").onclick=function(){try{localStorage.setItem("sd.iosHint","1")}catch(e){}d.remove()};window.addEventListener("load",function(){setTimeout(function(){document.body.appendChild(d)},2500)})}catch(e){}})();</script></body>
