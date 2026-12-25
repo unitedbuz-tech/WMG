@@ -1,0 +1,45 @@
+<!doctype html><html lang=ml><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1"><title>Hair Try-On (test)</title>
+<style>html,body{margin:0;height:100%;background:#111;color:#fff;font:14px system-ui}#st{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}video{transform:scaleX(-1)}canvas{transform:scaleX(-1)}
+#ui{position:absolute;left:0;right:0;bottom:0;padding:10px 10px 18px;background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}button.s,button.c{border:2px solid #fff6;background:#0008;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px}button.on{border-color:#fff;background:#fff3}
+button.c{width:34px;height:34px;padding:0;border-radius:50%}button.snap{width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:#fff4}
+#msg{position:absolute;top:12px;left:12px;right:12px;text-align:center;text-shadow:0 1px 3px #000}</style></head><body><div id=st><video id=v playsinline muted></video><canvas id=c></canvas><div id=msg>ക്യാമറ ഓൺ ചെയ്യുന്നു… / Starting camera…</div>
+<div id=ui><div class=row id=sty></div><div class=row id=clr></div><button class=snap id=snap title=photo></button></div></div>
+<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type=module>
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import {FilesetResolver,FaceLandmarker} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+const $=id=>document.getElementById(id),msg=$('msg'),v=$('v'),cv=$('c');
+const STY=[['bob','ബോബ് / Bob',{k:19,y:13.5}],['quiff','ക്വിഫ് / Quiff',{k:19.5,y:14}]];
+const CLR=[['#14100d'],['#2e1c12'],['#553320'],['#6b3a1e'],['#a0693a'],['#c9a45c'],['#8a8a8a'],['#9b1c2e']];
+let cur='bob',col='#553320',models={},hair=null,tint=new THREE.Color(col);
+try{
+const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+v.srcObject=stream;await v.play();
+const W=v.videoWidth,H=v.videoHeight;cv.width=W;cv.height=H;
+const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+const lm=await FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1,outputFacialTransformationMatrixes:true});
+const r3=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r3.setPixelRatio(1);r3.setSize(W,H,false);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(63,W/H,1,2000);
+const anchor=new THREE.Group();anchor.matrixAutoUpdate=false;anchor.visible=false;sc.add(anchor);
+sc.add(new THREE.HemisphereLight(0xffffff,0x665544,1.6));const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(.3,1,1);sc.add(dl);
+const bm=new THREE.MeshBasicMaterial({colorWrite:false});
+const mk=(a,b,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),bm);m.scale.set(a,b,c);m.position.set(x,y,z);m.renderOrder=-1;anchor.add(m)};
+mk(7,9.5,9,0,4,-1.5);mk(6.6,8.5,8.2,0,-3.5,-.5);mk(4.6,9,5,0,-9,-1.5);
+const mat=new THREE.MeshStandardMaterial({color:col,roughness:.5,metalness:0,side:THREE.DoubleSide});
+const L=new GLTFLoader();
+async function pick(id){msg.textContent='';if(!models[id]){models[id]=(await L.loadAsync('/hair/'+id+'.glb')).scene;const p=STY.find(s=>s[0]===id)[2];models[id].scale.setScalar(p.k);models[id].position.set(0,p.y,-2);models[id].traverse(o=>{if(o.isMesh){o.material=mat;o.renderOrder=1}})}
+if(hair)anchor.remove(hair);hair=models[id];anchor.add(hair);cur=id;[...$('sty').children].forEach(b=>b.classList.toggle('on',b.dataset.i===id))}
+for(const [id,name] of STY){const b=document.createElement('button');b.className='s';b.textContent=name;b.dataset.i=id;b.onclick=()=>pick(id);$('sty').appendChild(b)}
+for(const [c] of CLR){const b=document.createElement('button');b.className='c';b.style.background=c;b.onclick=()=>{col=c;mat.color.set(c)};$('clr').appendChild(b)}
+await pick('bob');
+let last=-1;
+function loop(){if(v.currentTime!==last&&v.readyState>=2){last=v.currentTime;const r=lm.detectForVideo(v,performance.now());
+ if(r.facialTransformationMatrixes&&r.facialTransformationMatrixes.length){anchor.matrix.fromArray(r.facialTransformationMatrixes[0].data);anchor.visible=true;msg.textContent=''}else{anchor.visible=false;msg.textContent='മുഖം ക്യാമറയിൽ കാണിക്കൂ / Show your face'}
+ r3.render(sc,cam)}requestAnimationFrame(loop)}
+loop();
+$('snap').onclick=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');x.translate(W,0);x.scale(-1,1);x.drawImage(v,0,0,W,H);x.drawImage(cv,0,0);x.setTransform(1,0,0,1,0,0);x.fillStyle='#fffc';x.font='bold '+Math.round(H/28)+'px sans-serif';x.fillText('L12',14,H-14);const a=document.createElement('a');a.href=o.toDataURL('image/jpeg',.92);a.download='hair-tryon.jpg';a.click()};
+}catch(e){msg.textContent='Camera/AI could not start: '+(e&&e.message||e)}
+</script></body></html>
