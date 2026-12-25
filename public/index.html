@@ -1203,7 +1203,7 @@ const EXPS=()=>S.expenses.filter(x=>x.salon===S.salon);
 const mLabel=m=>new Date(m+'-01T00:00:00').toLocaleDateString(S.lang==='ml'?'ml-IN':'en-IN',{month:'long',year:'numeric'});
 const addM=(m,n)=>{const d=new Date(m+'-01T00:00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+pad2(d.getMonth()+1)};
 const bills=x=>(PH['exp:'+x.id]||[]).length;
-function viewExpenses(){const m=S.xmon,A=EXPS().filter(x=>x.date.slice(0,7)===m),cf=S.xcat||'All',L=A.filter(x=>cf==='All'||x.cat===cf).sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)),tot=A.reduce((a,x)=>a+num(x.amount),0),td=EXPS().filter(x=>x.date===TODAY).reduce((a,x)=>a+num(x.amount),0),cat={};A.forEach(x=>cat[x.cat]=(cat[x.cat]||0)+num(x.amount));
+function viewExpenses(){const m=S.xmon,A=EXPS().filter(x=>x.date.slice(0,7)===m),cf=S.xcat||'All',L=A.filter(x=>cf==='All'||x.cat===cf).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||''))),tot=A.reduce((a,x)=>a+num(x.amount),0),td=EXPS().filter(x=>x.date===TODAY).reduce((a,x)=>a+num(x.amount),0),cat={};A.forEach(x=>cat[x.cat]=(cat[x.cat]||0)+num(x.amount));
  const days=[...new Set(L.map(x=>x.date))];
  return `<div class="row" style="margin-top:12px"><button class="pill" data-act="xmon" data-n="-1">‹</button><b class="sp" style="text-align:center">${mLabel(m)}</b><button class="pill" data-act="xmon" data-n="1">›</button></div>
 <div class="kpis">${kpi(inr(tot),t('expMonth'))}${kpi(inr(td),t('expToday'))}${kpi(A.length,t('expCount'))}</div>
@@ -1213,13 +1213,13 @@ ${days.map(d=>`<div class="mut" style="margin:12px 2px 4px;font-weight:700">${d.
 function expCard(){const m=TODAY.slice(0,7),A=EXPS().filter(x=>x.date.slice(0,7)===m);if(!A.length)return '';return `<h2>${t('expenses')}</h2><div class="kpis">${kpi(inr(A.reduce((a,x)=>a+num(x.amount),0)),t('expMonth'))}${kpi(inr(EXPS().filter(x=>x.date===TODAY).reduce((a,x)=>a+num(x.amount),0)),t('expToday'))}${kpi(A.length,t('expCount'))}</div>`}
 function expEditor(){const e=S.xedit,d=e.draft,isNew=e.id==null,chips=(f,Lx,lab)=>`<div class="chips">${Lx.map(x=>`<span class="chip ${d[f]===x?'on':''}" data-act="xset" data-id="${f}:${esc(x)}">${esc(lab(x))}</span>`).join('')}</div>`;
  return `<div class="ov" data-act="xovx"><div class="sheet"><div class="row"><h1 class="sp">${isNew?t('expNew'):t('expEdit')}</h1><button class="pill" data-act="xclose">✕</button></div>
-<div class="sec"><h3>${t('expCat')}</h3>${chips('cat',S.lists.exp,x=>tl('xc_',x))}</div>
-<div class="sec"><div class="g2"><div><label style="margin-top:0">${t('amountL')} ₹</label><input data-xe="amount" type="number" inputmode="decimal" value="${d.amount||''}"></div><div><label style="margin-top:0">${t('dateL2')}</label><input data-xe="date" type="date" value="${d.date}"></div></div>
-<label>${t('expNote')}</label><input data-xe="note" value="${esc(d.note||'')}" placeholder="${t('expNoteEx')}"><label>${t('vendorL')}</label><input data-xe="vendor" value="${esc(d.vendor||'')}"><label>${t('billNoL')}</label><input data-xe="billNo" value="${esc(d.billNo||'')}"></div>
+<div class="sec"><div class="g2"><div><label style="margin-top:0">${t('amountL')} ₹</label><input data-xe="amount" type="number" inputmode="decimal" value="${d.amount||''}"></div><div><label style="margin-top:0">${t('dateL2')}</label><input data-xe="date" type="date" value="${d.date}"></div></div></div>
+<div class="sec" id="xcatsec"><h3>${t('expCat')}</h3>${chips('cat',S.lists.exp,x=>tl('xc_',x))}</div>
+<div class="sec"><label>${t('expNote')}</label><input data-xe="note" value="${esc(d.note||'')}" placeholder="${t('expNoteEx')}"><label>${t('vendorL')}</label><input data-xe="vendor" value="${esc(d.vendor||'')}"><label>${t('billNoL')}</label><input data-xe="billNo" value="${esc(d.billNo||'')}"></div>
 <div class="sec"><h3>${t('pay')}</h3>${chips('pay',S.pay,x=>x)}</div>
 <div class="sec"><h3>🧾 ${t('ph_bill')}</h3>${photoBlock(isNew?'tmp:'+e.tmp:'exp:'+e.id,['bill'])}</div>
 <div id="err" class="mut" style="color:var(--bad)"></div><div class="ebar">${!isNew&&can('exp_delete')?`<button class="btn d" data-act="xdel">${t('del')}</button>`:''}<button class="btn g" data-act="xclose">${t('cancel')}</button><button class="btn" data-act="xsave">${t('save')}</button></div></div></div>`}
-function expSave(){const e=S.xedit,d=e.draft,err=document.getElementById('err');d.amount=num(d.amount);if(!d.cat){err.textContent=t('expNeedCat');return}if(!(d.amount>0)){err.textContent=t('needAmt');return}if(!d.date)d.date=TODAY;
+function expSave(){const e=S.xedit,d=e.draft,err=document.getElementById('err');d.amount=num(d.amount);const bad=(m,q)=>{if(err)err.textContent=m;stToast('⚠ '+m,true);const n=document.querySelector(q);if(n){n.scrollIntoView({block:'center'});n.style.outline='2px solid var(--bad)';n.style.outlineOffset='2px';if(n.tagName==='INPUT')n.focus()}};if(!(d.amount>0)){bad(L2('Enter the amount first','ആദ്യം തുക ടൈപ്പ് ചെയ്യുക'),'[data-xe=amount]');return}if(!d.cat){bad(t('expNeedCat'),'#xcatsec');return}if(!d.date)d.date=TODAY;
  if(e.id==null){d.id='ex'+(nid());d.salon=S.salon;d.createdAt=new Date().toISOString();d.by=S.user.name;S.expenses.push(d);phMove('tmp:'+e.tmp,'exp:'+d.id)}else{const o=S.expenses.find(x=>x.id===e.id);Object.assign(o,d)}
  logAdd({name:'Expense: '+d.cat+' ₹'+d.amount},e.id==null?'created':'updated',[]);S.xmon=d.date.slice(0,7);S.xedit=null;save();render();stToast('✓ '+L2('Expense saved','എക്സ്പെൻസ് സേവ് ആയി')+' · '+inr(d.amount))}
 /* ---------- google reviews ---------- */
@@ -1598,7 +1598,7 @@ else if(a==='fmode'){S.fmode=id;render()}else if(a==='payopen'){S.pay2={i:+id,m:
 
  else if(a==='cview'){S.cview=id;render()}
  else if(a==='dclose'){S.dclose=true;render()}
- else if(a==='addexp'){if(typeof dcClosing==='function'&&dcClosing()){stToast('Day is closed',true);return}const amt=num(document.getElementById('eamt').value);if(!(amt>0)){stToast(L2('Enter the amount first','ആദ്യം തുക ടൈപ്പ് ചെയ്യുക'),true);return}if(amt>0){S.expenses.push({id:'e'+(nid()),salon:S.salon,date:TODAY,amount:amt,cat:S.pick.exp||EXP[0],note:(document.getElementById('enote').value||'').trim(),user:S.user.name});save();render();stToast('✓ '+L2('Expense saved','എക്സ്പെൻസ് സേവ് ആയി')+' · '+inr(amt))}}
+ else if(a==='addexp'){if(typeof dcClosing==='function'&&dcClosing()){stToast('Day is closed',true);return}const amt=num(document.getElementById('eamt').value);if(!(amt>0)){stToast(L2('Enter the amount first','ആദ്യം തുക ടൈപ്പ് ചെയ്യുക'),true);return}if(amt>0){S.expenses.push({id:'e'+(nid()),salon:S.salon,date:TODAY,amount:amt,cat:S.pick.exp||EXP[0],note:(document.getElementById('enote').value||'').trim(),user:S.user.name,by:S.user.name,createdAt:new Date().toISOString()});save();render();stToast('✓ '+L2('Expense saved','എക്സ്പെൻസ് സേവ് ആയി')+' · '+inr(amt))}}
  else if(a==='delexp'){if(typeof dcClosing==='function'&&dcClosing()){stToast('Day is closed',true);return}S.expenses=S.expenses.filter(e=>e.id!==id);save();render()}
  else if(a==='saveclose'){const v=document.getElementById('dcc').value;if(v==='')return;const L=R().filter(r=>r.date===TODAY&&r.pay==='Cash'||payAmt(r,'Cash')>0),cash=L.reduce((x,r)=>x+payAmt(r,'Cash'),0),exT=S.expenses.filter(e=>e.salon===S.salon&&e.date===TODAY).reduce((x,e)=>x+num(e.amount),0),exp=cash-exT,c=num(v);S.closings.unshift({id:'d'+(nid()),salon:S.salon,date:TODAY,expected:exp,counted:c,variance:c-exp,note:(document.getElementById('dcn').value||'').trim(),user:S.user.name,at:new Date().toISOString()});save();render()}
  else if(a==='rprev'){S.rpt=S.rpt===id?'':id;render()}
@@ -5155,7 +5155,7 @@ header .qkh{min-height:42px;border-radius:12px;padding:0 16px}
 @media(max-width:340px){header .row>.pill[data-act=langopen]{display:none}}
 .sheet{max-height:92vh;max-height:92dvh}
 @media(max-height:520px){nav{padding-top:4px;padding-bottom:4px}nav button{padding:6px 8px;font-size:11px}.sheet{max-height:98dvh}header{padding-top:6px!important;padding-bottom:6px!important}}
-@media(min-width:900px){html{zoom:1.1}}
+@media(min-width:900px){html{zoom:1.1}.ov>.sheet{max-height:92%}}
 @media(min-width:1280px){html{zoom:1.2}}
 @media(min-width:1700px){html{zoom:1.35}}
 @media(min-width:2200px){html{zoom:1.6}}
