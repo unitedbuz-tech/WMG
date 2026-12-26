@@ -5779,6 +5779,14 @@ const SD_CAMP=[['l12-trivandrum','L12 Trivandrum'],['l12-thrissur','L12 Thrissur
 {const _db=dbBanners;dbBanners=function(){const L=_db.apply(this,arguments);return SD_CAMP.concat(L.filter(x=>!x.noad||x.image_url))}}
 {const st=document.createElement('style');st.textContent='.dbad.camp,.dbc .dbx.camp{aspect-ratio:12/5;min-height:0!important;padding:0!important}.dbad.camp .dbb{display:none!important}.dbad.camp .dbt{display:none}';document.head.appendChild(st)}
 setInterval(()=>{try{if(S.tab!=='dash')return;const c=document.querySelector('.dbcs');if(!c||document.hidden||c.matches(':hover'))return;const n=c.children.length;if(n<2)return;const w=c.clientWidth;let i=Math.round(c.scrollLeft/w)+1;if(i>=n)i=0;c.scrollTo({left:i*w,behavior:'smooth'})}catch(e){}},5000);
+/*BANSZ_V1*/
+/* Dashboard banner size: S / M / L chosen with a small button on the banner, remembered per device */
+try{const z=localStorage.getItem('sd.bansz');document.documentElement.dataset.bsz=(z==='0'||z==='2')?z:'1'}catch(e){document.documentElement.dataset.bsz='1'}
+{const st=document.createElement('style');st.textContent='.dbc{max-width:440px}html[data-bsz="0"] .dbc{max-width:300px}html[data-bsz="2"] .dbc{max-width:100%}.dbc .bszb{position:absolute;top:6px;right:6px;z-index:3;border:0;border-radius:9px;padding:3px 8px;font-size:11px;font-weight:700;background:#000a;color:#fff;cursor:pointer;backdrop-filter:blur(4px)}.dbc .bszb:hover{background:#000d}';document.head.appendChild(st)}
+function bszLbl(){const z=document.documentElement.dataset.bsz;return '⤢ '+(z==='0'?L2('Small','ചെറുത്'):z==='2'?L2('Large','വലുത്'):L2('Medium','ഇടത്തരം'))}
+function bszApply(){try{document.querySelectorAll('.dbc').forEach(c=>{let b=c.querySelector('.bszb');if(!b){b=document.createElement('button');b.className='bszb';b.dataset.act='bsz';c.appendChild(b)}b.textContent=bszLbl()})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=bsz]');if(!b)return;e.preventDefault();e.stopPropagation();const n=({'0':'1','1':'2','2':'0'})[document.documentElement.dataset.bsz||'1'];document.documentElement.dataset.bsz=n;try{localStorage.setItem('sd.bansz',n)}catch(x){}bszApply()},true);
+{const _rb=render;render=function(){const r=_rb.apply(this,arguments);bszApply();return r}}
 /*DCMT_V1*/document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=mt_tog]');if(!t)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),k=t.dataset.k;dr.mtc=dr.mtc||[];const i=dr.mtc.indexOf(k);if(i>=0)dr.mtc.splice(i,1);else dr.mtc.push(k);t.classList.toggle('on',i<0);dcSaveDraft()},true);
 /*DCIMG_V1*/
 function dcFullTxt(c){const rep=dcReport(c),sum=dcSum(c).split('\n'),i0=sum.indexOf('CASH'),ex=[];let skip=false;
