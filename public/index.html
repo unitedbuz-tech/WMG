@@ -5804,6 +5804,9 @@ function sdFocusHtml(){const cl=dcClosing(),vr=cl?num(cl.variance):0,canc=R().fi
  c.push(`<div class="fch" data-act="tab" data-id="today">📅 ${L2('Today','ഇന്ന്')}</div>`);
  if(q)c.push(`<div class="fch go" data-act="tab" data-id="quick">⚡ ${L2('Quick bill','ക്വിക്ക് ബിൽ')}</div>`);
  return `<div class="dbfs">${c.join('')}</div>`}
+function sdFold(title,els,k){const d=document.createElement('div');d.className='fold';d.innerHTML=`<button class="foldh" data-act="fold">${title}<span>▾</span></button>`;const bd=document.createElement('div');bd.className='foldb';els.forEach(x=>bd.appendChild(x));d.appendChild(bd);return d}
+function sdSpark(from,to){try{const days=[];for(let d=from,n=0;d<=to&&n<1830;d=addDays(d,1),n++)days.push(d);if(days.length<2)return '';const GM={};R().forEach(r=>{if(r.date>=from&&r.date<=to)(GM[r.date]||(GM[r.date]=[])).push(r)});let v=days.map(d=>stats(GM[d]||[],d).billed);let lb=days;if(v.length>45){const k=Math.ceil(v.length/45),w=[];for(let i=0;i<v.length;i+=k)w.push(v.slice(i,i+k).reduce((a,b)=>a+b,0));v=w}
+ const mx=Math.max(...v,1),W=320,H=64,bw=W/v.length,avg=v.reduce((a,b)=>a+b,0)/v.length;const bars=v.map((x,i)=>{const h=Math.max(2,x/mx*(H-8));return `<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${x>=avg?'#1f8f6b':'#d9c9a7'}"/>`}).join('');return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bars}<line x1="0" x2="${W}" y1="${(H-avg/mx*(H-8)).toFixed(1)}" y2="${(H-avg/mx*(H-8)).toFixed(1)}" stroke="#34211b55" stroke-dasharray="3 3"/></svg>`}catch(e){return ''}}
 function sdDashLay(){if(S.tab!=='dash')return;const m=document.querySelector('.wrap.main');if(!m||m.querySelector('.dbl2'))return;
  const hero=m.querySelector('.hero2');if(!hero)return;const ban=m.querySelector('#dbadc');if(ban)ban.style.display='none';
  const cmp=hero.nextElementSibling,tg=cmp&&cmp.nextElementSibling,kp=tg&&tg.nextElementSibling;if(!kp||!kp.classList.contains('kpis'))return;
@@ -5812,11 +5815,26 @@ function sdDashLay(){if(S.tab!=='dash')return;const m=document.querySelector('.w
  const W=[];let e=dl.nextElementSibling;while(e){if(e.tagName==='H2'){const a=e.nextElementSibling,b=a&&a.nextElementSibling;if(b&&b.classList.contains('cardgrid'))break}W.push(e);e=e.nextElementSibling}
  const root=document.createElement('div');root.className='dbl2';
  if(g2&&vrow&&dverr){const bar=document.createElement('div');bar.className='dbbar';bar.append(g2,vrow,dverr);root.appendChild(bar)}
+ /* groups: [row+card] / [h2+card] / single */
+ const grp=[];for(let i=0;i<W.length;i++){const x=W[i];if((x.tagName==='H2'||x.classList.contains('row'))&&W[i+1]&&W[i+1].classList.contains('card')||(x.tagName==='H2'&&W[i+1])){grp.push([x,W[i+1]]);i++}else grp.push([x])}
+ const isTop=g=>g[0].tagName==='H2'&&/🏆/.test(g[0].textContent);const isPlan=g=>g[0].classList.contains('row')&&g.length===2;
+ const top=grp.find(isTop),plan=grp.find(isPlan);
+ if(top){const t=document.createElement('div');t.className='dbtop';top.forEach(x=>t.appendChild(x));root.appendChild(t)}
  root.insertAdjacentHTML('beforeend',sdFocusHtml());
+ const sp=sdSpark(S.from,S.to);if(sp){const dt=[...hero.children].find(x=>x.classList.contains('mut')&&/\d\d\/\d\d/.test(x.textContent));const h=document.createElement('div');h.className='spkw';h.innerHTML=sp;(dt||hero.lastElementChild).after(h)}
  const g1=document.createElement('div');g1.className='dbg1';const L=document.createElement('div'),Rr=document.createElement('div');L.append(hero,kp,cmp,tg);h2.style.display='none';Rr.append(gr);g1.append(L,Rr);root.appendChild(g1);
- const g3=document.createElement('div');g3.className='dbg3';const cols=[];const grp=[];for(let i=0;i<W.length;i++){const x=W[i];if(x.tagName==='H2'&&W[i+1]){const d=document.createElement('div');d.append(x,W[i+1]);i++;grp.push(d)}else if(x.classList.contains('row')&&W[i+1]&&W[i+1].classList.contains('card')){const d=document.createElement('div');d.append(x,W[i+1]);i++;grp.push(d)}else{const d=document.createElement('div');d.append(x);grp.push(d)}}
- grp.forEach(d=>g3.appendChild(d));g3.prepend(dl.parentNode===m?(()=>{const d=document.createElement('div');d.append(dl);return d})():document.createElement('div'));
+ const folds=document.createElement('div');folds.className='folds';
+ if(plan)folds.appendChild(sdFold('🎯 '+L2('Today\'s plan','ഇന്നത്തെ പ്ലാൻ'),plan));
+ folds.appendChild(sdFold('⬇ '+L2('Download sales','സെയിൽസ് ഡൗൺലോഡ്'),[dl]));root.appendChild(folds);
+ const g3=document.createElement('div');g3.className='dbg3';
+ grp.forEach(g=>{if(g===top||g===plan)return;const d=document.createElement('div');g.forEach(x=>d.appendChild(x));g3.appendChild(d)});
  root.appendChild(g3);m.insertBefore(root,m.firstChild)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=fold]');if(!b)return;e.preventDefault();e.stopPropagation();const f=b.parentNode;f.classList.toggle('open');b.querySelector('span').textContent=f.classList.contains('open')?'▴':'▾'},true);
+{const st=document.createElement('style');st.textContent=`.dbl2 .spkw{margin:6px 0 2px}.dbl2 .spk{display:block;width:100%;height:58px}
+.dbl2 .dbtop{margin:12px 0 0}.dbl2 .dbtop>h2{margin:0 0 8px!important}.dbl2 .dbtop>.card{margin:0!important}
+.dbl2 .folds{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}@media(min-width:1000px){.dbl2 .folds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dbl2 .fold{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(40,25,20,.07);overflow:hidden}.dbl2 .foldh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:inherit;cursor:pointer;text-align:left}.dbl2 .foldh span{opacity:.6}
+.dbl2 .foldb{display:none;padding:0 12px 12px}.dbl2 .fold.open .foldb{display:block}.dbl2 .foldb>*{margin:8px 0 0!important}.dbl2 .foldb>.card{box-shadow:none;border:0;padding-left:0;padding-right:0}`;document.head.appendChild(st)}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{sdDashLay()}catch(e){console.error('dashlay',e)}return r}}
 /*DCMT_V1*/document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=mt_tog]');if(!t)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),k=t.dataset.k;dr.mtc=dr.mtc||[];const i=dr.mtc.indexOf(k);if(i>=0)dr.mtc.splice(i,1);else dr.mtc.push(k);t.classList.toggle('on',i<0);dcSaveDraft()},true);
 /*DCIMG_V1*/
