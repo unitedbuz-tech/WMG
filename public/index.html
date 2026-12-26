@@ -5647,10 +5647,10 @@ if(typeof CLOUD!=='undefined'&&CLOUD)setInterval(()=>{try{if(pqCan())pqLoad().th
 
 /*PAYALERT_V1*/
 /* Pay slip requests show in the bell alerts for the salon manager (step 1) and the owner (step 2) */
-SAT.pay={c:'#0369a1',bg:'#eef7ff',l:'Pay slip request',m:'പേ സ്ലിപ്പ് റിക്വസ്റ്റ്'};
+SAT.pay={c:'#0369a1',bg:'#eef7ff',l:'Pay slip request',m:'പേ സ്ലിപ്പ് റിക്വസ്റ്റ്'};SAT.lv={c:'#b45309',bg:'#fff8ec',l:'Leave request',m:'ലീവ് അപേക്ഷ'};
 {const _sl=saList;saList=function(){const out=_sl.apply(this,arguments);try{if(typeof pqMine==='function'&&typeof pqCan==='function'&&pqCan()){const z=saStore(),ids=mySalons().map(x=>x.id);
  pqMine().filter(r=>ids.includes(r.salon)).forEach(r=>{const key='pq|'+r.id+'|'+r.status;if((z.z[key]&&z.z[key]>Date.now())||z.d[key])return;
-  out.unshift({key,sid:r.salon,sn:salonName(r.salon),sev:'crit',ty:'pay',ic:'📄',t:(r.staff_name||'Staff')+' requested a pay slip',s:r.months+' '+(r.months>1?'months':'month')+' · '+(r.status==='pending_org'?'waiting for your final approval':'waiting for your approval'),tab:'settings',age:0})})}}catch(e){}return out}}
+  out.unshift({key,sid:r.salon,sn:salonName(r.salon),sev:'crit',ty:'pay',ic:'📄',t:(r.staff_name||'Staff')+' requested a pay slip',s:r.months+' '+(r.months>1?'months':'month')+' · '+(r.status==='pending_org'?'waiting for your final approval':'waiting for your approval'),tab:'settings',age:0})})}}catch(e){}try{if(typeof SF!=='undefined'&&SF.leaves){const z2=saStore(),ids2=mySalons().map(x=>x.id),kn={casual:'Casual',sick:'Sick',emergency:'Emergency',comp:'Weekly-off swap'};SF.leaves.filter(l=>ids2.includes(l.salon)).forEach(l=>{const key='lv|'+l.id;if((z2.z[key]&&z2.z[key]>Date.now())||z2.d[key])return;out.unshift({key,sid:l.salon,sn:salonName(l.salon),sev:'warn',ty:'lv',ic:'🌴',t:(l.staff_name||'Staff')+' applied for leave',s:(kn[l.kind]||l.kind)+' · '+l.from_date+(l.to_date!==l.from_date?' to '+l.to_date:'')+(l.half?' (half day)':'')+(l.reason?' · '+l.reason:''),tab:'attendance',age:0})})}}catch(e){}return out}}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act=sa_go]');if(!el||!/^pq\|/.test(el.dataset.id||''))return;S.sub='payreq';S.tab='settings';render();scrollTo(0,0)},true);
 if(typeof CLOUD!=='undefined'&&CLOUD){const pqTick=()=>{try{if(S.user&&pqCan())pqLoad().then(()=>{try{saRefresh()}catch(e){}})}catch(e){}};setInterval(pqTick,30000);setTimeout(pqTick,6000)}
 
