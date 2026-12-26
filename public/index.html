@@ -4829,6 +4829,7 @@ function dcClosedView(c){const s=c.sales||{};const vv=c.variance;
  ${c.note?`<div class="note">${esc(c.note)}</div>`:''}
  <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="dc_print" data-id="${c.date}">🖨 ${L2('PDF / Print','PDF / പ്രിൻ്റ്')}</button><button class="btn g" style="flex:1" data-act="dc_share" data-id="${c.date}">📤 ${L2('Share','ഷെയർ')}</button></div>
  <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-act="dc_rep" data-id="${c.date}">📋 ${L2('Daily report (copy)','ഡെയ്‌ലി റിപ്പോർട്ട് (കോപ്പി)')}</button><button class="btn g" style="flex:1" data-act="dc_repwa" data-id="${c.date}">💬 ${L2('Report to WhatsApp','റിപ്പോർട്ട് വാട്സാപ്പിൽ')}</button></div>
+ <button class="btn" style="width:100%;margin-top:8px;background:#25D366;color:#fff" data-act="dc_img" data-id="${c.date}">🖼 ${L2('Report as image — share to WhatsApp / save','റിപ്പോർട്ട് ഇമേജ് — വാട്സാപ്പിൽ ഷെയർ / സേവ്')}</button>
  ${S.user&&S.user.role==='owner'&&c.date===TODAY?`<button class="btn g" style="width:100%;margin-top:8px" data-act="dc_reopen">🔓 ${L2('Re-open day (owner)','ദിവസം വീണ്ടും തുറക്കുക (ഉടമ)')}</button>`:''}`}
 function dcHistView(){const L=(S.closings||[]).filter(c=>c.salon===S.salon).sort((a,b)=>a.date<b.date?1:-1).slice(0,45);
  if(DC.view){const c=L.find(x=>x.date===DC.view);if(c)return `<button class="pill" data-act="dc_hback">← ${L2('Back','തിരികെ')}</button><h2>${c.date.split('-').reverse().join('/')}</h2>`+dcClosedView(c)}
@@ -4892,7 +4893,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
   if(c.variance!==0&&!(dr.note||'').trim()){stToast(L2('Cash is not tallying — write a note','ക്യാഷ് ടാലി ആയില്ല — നോട്ട് എഴുതുക'),true);const n=document.getElementById('dcn');if(n)n.focus();return}
   if(c.deposit<0){stToast(L2('Tomorrow’s opening cash is more than the cash counted','നാളത്തെ ഫ്ലോട്ട് എണ്ണിയ ക്യാഷിനേക്കാൾ കൂടുതൽ'),true);return}
   const doc=dcBuild(c,dr);S.closings.unshift(doc);try{actLog('Day close',`Closed ${TODAY}: counted ${inr(doc.counted)}, variance ${doc.variance}`+(doc.unfinished?`, ${doc.unfinished} unfinished`:''))}catch(x){}
-  try{localStorage.removeItem(dcKey())}catch(x){}delete DC.d[dcKey()];save();render()}},true);
+  try{localStorage.removeItem(dcKey())}catch(x){}delete DC.d[dcKey()];save();render();setTimeout(()=>{try{dcImgShow(doc)}catch(e){}},500)}},true);
 document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.dc;if(!k||!S.dclose)return;const dr=dcDraft(),v=e.target.value;
  if(/^d\d+$/.test(k))dr.den[k.slice(1)]=v;else if(k==='coins')dr.coins=v;else if(k==='of')dr.of=v;else if(k==='nf')dr.nf=v;else if(k==='note')dr.note=v;else if(k==='fb')dr.fb=v;else if(k==='mt')dr.mt=v;else if(k.startsWith('r:'))dr.real[k.slice(2)]=v;dcSaveDraft();dcLive()},true);
 document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.dc;if(!k||!S.dclose)return;const dr=dcDraft();if(/^k\d+$/.test(k))dr.ck[k.slice(1)]=e.target.checked;else if(k==='force')dr.force=e.target.checked;else return;dcSaveDraft()},true);
@@ -5731,6 +5732,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=dc_ckall]');if(!b)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),all=DC_CK.every((x,i)=>dr.ck[i]),v=!all;DC_CK.forEach((x,i)=>{dr.ck[i]=v});dcSaveDraft();document.querySelectorAll('input[data-dc^="k"]').forEach(c=>{if(/^k\d+$/.test(c.dataset.dc))c.checked=v});b.textContent=v?'☐ '+L2('Untick all','എല്ലാം ഒഴിവാക്കുക'):'☑ '+L2('Tick all','എല്ലാം ടിക്ക്')},true);
 
 /*DCMT_V1*/document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=mt_tog]');if(!t)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),k=t.dataset.k;dr.mtc=dr.mtc||[];const i=dr.mtc.indexOf(k);if(i>=0)dr.mtc.splice(i,1);else dr.mtc.push(k);t.classList.toggle('on',i<0);dcSaveDraft()},true);
+/*DCIMG_V1*/
+function dcImgMake(c){return new Promise(res=>{const W=1000,P=52,cv=document.createElement('canvas'),g=cv.getContext('2d'),F='-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';
+ const raw=dcReport(c).split('\n').filter(x=>!/^(•\s*)?(📅|📍|👤)/.test(x.trim()));if(/^DAILY REPORT/.test(raw[0]||''))raw.shift();
+ const L=[];g.font='30px '+F;const wrap=(t,w,font)=>{g.font=font;const o=[];let cur='';t.split(' ').forEach(wd=>{const n=cur?cur+' '+wd:wd;if(g.measureText(n).width>w&&cur){o.push(cur);cur=wd}else cur=n});if(cur)o.push(cur);return o.length?o:['']};
+ raw.forEach(t=>{t=t.replace(/\s+$/,'');if(!t.trim()){L.push({k:'gap'});return}if(/^•/.test(t.trim())){wrap(t.trim().replace(/^•\s*/,''),W-2*P-34,'30px '+F).forEach((x,i)=>L.push({k:'b',t:x,first:!i}))}else L.push({k:'h',t:t.trim()})});
+ let H=330;L.forEach(l=>H+=l.k==='gap'?14:l.k==='h'?66:44);H+=110;cv.width=W;cv.height=H;
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#4b1d6b';g.fillRect(0,0,W,12);
+ const nm=(typeof salonName==='function'&&salonName(c.salon))||c.salon,d=c.date.split('-').reverse().join('/');
+ g.fillStyle='#4b1d6b';g.font='700 54px '+F;let y=96;wrap(nm,W-2*P,'700 54px '+F).forEach(x=>{g.fillText(x,P,y);y+=62});
+ g.fillStyle='#222';g.font='600 34px '+F;g.fillText('Daily Report · '+d,P,y+8);y+=58;
+ g.fillStyle='#666';g.font='28px '+F;g.fillText('Closed by: '+(c.user||'—')+(c.at?'  ·  '+new Date(c.at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}):''),P,y+4);y+=30;
+ g.fillStyle='#e6dcee';g.fillRect(P,y,W-2*P,3);y+=44;
+ L.forEach(l=>{if(l.k==='gap'){y+=14;return}if(l.k==='h'){y+=10;g.fillStyle='#4b1d6b';g.font='700 32px '+F;g.fillText(l.t,P,y+30);y+=56;return}
+  g.fillStyle='#222';g.font='30px '+F;if(l.first){g.fillStyle='#b58bd0';g.fillText('●',P,y+30);}g.fillStyle='#222';g.fillText(l.t,P+34,y+30);y+=44});
+ g.fillStyle='#e6dcee';g.fillRect(P,H-86,W-2*P,2);g.fillStyle='#999';g.font='24px '+F;g.fillText('Salon Desk',P,H-42);
+ cv.toBlob(b=>res(b),'image/png')})}
+async function dcImgShow(c){const blob=await dcImgMake(c);if(!blob)return;const url=URL.createObjectURL(blob),nm='Day-report-'+c.date+'.png',tx=dcReport(c);
+ const ov=document.createElement('div');ov.className='ov';ov.id='dcimgov';ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+ ov.innerHTML=`<div class="sheet" style="background:#fff;width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px"><div class="row"><b class="sp">${L2('Today’s report image','ഇന്നത്തെ റിപ്പോർട്ട് ഇമേജ്')}</b><button class="pill" id="dcimgx">✕</button></div><img src="${url}" style="width:100%;border:1px solid #eee;border-radius:10px;margin:10px 0" alt="report"><button class="btn" id="dcimgwa" style="width:100%;background:#25D366;color:#fff">💬 ${L2('Share to WhatsApp','വാട്സാപ്പിൽ ഷെയർ ചെയ്യുക')}</button><a class="btn g" id="dcimgdl" href="${url}" download="${nm}" style="display:block;text-align:center;margin-top:8px;text-decoration:none">⬇ ${L2('Save image (computer: then attach as photo)','ഇമേജ് സേവ് ചെയ്യുക (കമ്പ്യൂട്ടർ: ഫോട്ടോ ആയി അറ്റാച്ച്)')}</a></div>`;
+ document.body.appendChild(ov);ov.querySelector('#dcimgx').onclick=()=>{ov.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+ ov.querySelector('#dcimgwa').onclick=async()=>{try{const f=new File([blob],nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}catch(e){if(e&&e.name==='AbortError')return}
+  window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank');stToast(L2('Image sharing is not supported here — text opened in WhatsApp. Save the image and attach it.','ഇവിടെ ഇമേജ് ഷെയർ ഇല്ല — ടെക്സ്റ്റ് വാട്സാപ്പിൽ തുറന്നു. ഇമേജ് സേവ് ചെയ്ത് അറ്റാച്ച് ചെയ്യുക.'))}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=dc_img]');if(!t)return;e.preventDefault();e.stopPropagation();const c=(S.closings||[]).find(x=>x.salon===S.salon&&x.date===t.dataset.id);if(c)dcImgShow(c)},true);
+/* not-tallying banner above the note */
+{const _d=dayCloseView;dayCloseView=function(){let h=_d.apply(this,arguments);try{if(h.indexOf('id="dcn"')>-1){h=h.replace('<label>'+t('note'),'<div id="dcnt"></div><label>'+t('note'));setTimeout(dcNt,0)}}catch(e){}return h}}
+function dcNt(){const e=document.getElementById('dcnt');if(!e)return;const c=dcCalc(),v=c.variance;if(!v){e.innerHTML='';return}e.innerHTML=`<div style="margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:#fdecec;border:1px solid #f3b4b4;color:#b3261e;font-weight:600">⚠ ${L2('Not tallying','ടാലി ആയില്ല')}: ${v<0?L2('cash SHORT by','ക്യാഷ് കുറവ്'):L2('cash EXCESS by','ക്യാഷ് കൂടുതൽ')} ${inr(Math.abs(v))}<div style="font-weight:400;font-size:13px;margin-top:3px">${L2('Type the reason in the note below, then close the day.','കാരണം താഴെ നോട്ടിൽ ടൈപ്പ് ചെയ്ത ശേഷം ദിവസം ക്ലോസ് ചെയ്യുക.')}</div></div>`;}
+{const _l=dcLive;dcLive=function(){const r=_l.apply(this,arguments);try{dcNt()}catch(e){}return r}}
 /*DCEXP_V1*/
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=dc_exopen],[data-act=dc_exclose]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.act==='dc_exopen'){DC.exo=true;try{DC.exn=dcCalc().ex.length}catch(x){DC.exn=0}}else DC.exo=false;render()},true);
 
