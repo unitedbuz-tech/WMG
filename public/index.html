@@ -5731,6 +5731,47 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const _d=dayCloseView;dayCloseView=function(){let h=_d.apply(this,arguments);try{if(h.indexOf('data-dc="k0"')>-1){const all=DC_CK.every((x,i)=>dcDraft().ck[i]);h=h.replace(/<label style="margin-top:8px">([^<]*)<\/label>(<div class="card"><label class="row" style="padding:5px 0;gap:8px;align-items:center"><input type="checkbox" data-dc="k0")/,(m,t,rest)=>`<div class="row" style="margin-top:8px;align-items:center"><label class="sp" style="margin:0">${t}</label><button class="pill" id="dcckall" data-act="dc_ckall">${all?'☐ '+L2('Untick all','എല്ലാം ഒഴിവാക്കുക'):'☑ '+L2('Tick all','എല്ലാം ടിക്ക്')}</button></div>`+rest)}}catch(e){}return h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=dc_ckall]');if(!b)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),all=DC_CK.every((x,i)=>dr.ck[i]),v=!all;DC_CK.forEach((x,i)=>{dr.ck[i]=v});dcSaveDraft();document.querySelectorAll('input[data-dc^="k"]').forEach(c=>{if(/^k\d+$/.test(c.dataset.dc))c.checked=v});b.textContent=v?'☐ '+L2('Untick all','എല്ലാം ഒഴിവാക്കുക'):'☑ '+L2('Tick all','എല്ലാം ടിക്ക്')},true);
 
+/*ORGLOGO_V1*/
+/* Each outlet / organization can have its own logo. Header shows it big, with a small "SALON DESK" line underneath. */
+function sdLogoOf(sid){const c=(S.cfg&&S.cfg[sid])||{};if(c.logo)return c.logo;const o=SALONS.find(x=>x.id===sid),q=((o&&o.parents)||(o&&o.parent?[o.parent]:[])).slice(),seen={};while(q.length){const id=q.shift();if(seen[id])continue;seen[id]=1;const cp=(S.comps||[]).find(x=>x.id===id);if(!cp)continue;if(cp.logo)return cp.logo;if(cp.parent)q.push(cp.parent)}return ''}
+function sdLogoScale(file){return stFileToDataURL(file).then(u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width,240/im.height),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);let d=cv.toDataURL('image/png');if(d.length>220000)d=cv.toDataURL('image/webp',.9);res(d)};im.onerror=()=>rej(new Error('Could not read this image'));im.src=u}))}
+function sdLogoCard(kind,id){const o=kind==='c'?(S.comps||[]).find(x=>x.id===id):CFG(),lg=o&&o.logo;
+ return `<div class="card" style="margin-top:12px"><b>🖼 ${L2('Logo','ലോഗോ')}</b><div class="mut" style="font-size:12px;margin:4px 0 8px">${L2('Shown at the top of the app instead of the Salon Desk logo. “Salon Desk” stays as a small line underneath.','ആപ്പിന്റെ മുകളിൽ Salon Desk ലോഗോയ്ക്ക് പകരം ഇത് കാണിക്കും. "Salon Desk" താഴെ ചെറിയ വരിയായി മാത്രം.')}</div>
+ ${lg?`<div style="background:#f4f1f7;border-radius:12px;padding:10px;text-align:center"><img src="${lg}" style="max-height:70px;max-width:100%;object-fit:contain" alt=""></div>`:`<div class="mut" style="padding:8px 0">${L2('No logo yet','ലോഗോ ഇല്ല')}</div>`}
+ <div class="row" style="gap:8px;margin-top:8px"><button class="btn" style="flex:1" data-act="sdlogo_up" data-kind="${kind}" data-id="${esc(id||'')}">⬆ ${lg?L2('Change logo','ലോഗോ മാറ്റുക'):L2('Upload logo','ലോഗോ അപ്‌ലോഡ്')}</button>${lg?`<button class="btn g" data-act="sdlogo_rm" data-kind="${kind}" data-id="${esc(id||'')}">${L2('Remove','ഒഴിവാക്കുക')}</button>`:''}</div>
+ <div class="mut" style="font-size:12px;margin-top:6px">JPG · PNG · PDF · TIFF</div></div>`}
+{const _vm=viewMore;viewMore=function(){let h=_vm.apply(this,arguments);try{if(S.more==='bill'&&can('set_billing'))h+=sdLogoCard('o')}catch(e){}return h}}
+{const _vo2=viewOrgPage;viewOrgPage=function(id){let h=_vo2.apply(this,arguments);try{if(S.user&&((S.user.salons||[]).includes('*')||(S.user.salons||[]).includes(id)))h+=sdLogoCard('c',id)}catch(e){}return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=sdlogo_up],[data-act=sdlogo_rm]');if(!b||!S.user)return;e.preventDefault();e.stopPropagation();const kind=b.dataset.kind,id=b.dataset.id,o=kind==='c'?(S.comps||[]).find(x=>x.id===id):CFG();if(!o)return;
+ if(b.dataset.act==='sdlogo_rm'){delete o.logo;try{actLog('Settings','Logo removed',[])}catch(x){}save();render();stToast(L2('Logo removed','ലോഗോ ഒഴിവാക്കി'));return}
+ const f=document.createElement('input');f.type='file';f.accept='image/*,.pdf,.tif,.tiff,application/pdf';f.onchange=async()=>{const fl=f.files&&f.files[0];if(!fl)return;try{o.logo=await sdLogoScale(fl);try{actLog('Settings','Logo updated',[])}catch(x){}save();render();stToast('✓ '+L2('Logo saved','ലോഗോ സേവ് ചെയ്തു'))}catch(x){stToast((x&&x.message)||'Failed',true)}};f.click()},true);
+function sdApplyLogo(){try{if(!S.user||S.adm)return;const lg=sdLogoOf(S.salon),hd=document.querySelector('header .row');if(!lg||!hd)return;const im=hd.querySelector('.logoimg');if(!im||hd.querySelector('.orgbrand'))return;const w=document.createElement('div');w.className='orgbrand';w.innerHTML='<img class="orglogo" alt=""><span class="sdsub">SALON DESK</span>';w.firstChild.src=lg;im.replaceWith(w);const bn=hd.querySelector('.bname');if(bn)bn.remove()}catch(e){}}
+{const _rl=render;render=function(){const r=_rl.apply(this,arguments);sdApplyLogo();return r}}
+{const st=document.createElement('style');st.textContent='.orgbrand{display:flex;flex-direction:column;align-items:stretch;gap:2px;flex:0 0 auto;max-width:150px}.orglogo{height:32px;max-width:150px;object-fit:contain;background:#fff;border-radius:8px;padding:2px 8px}.sdsub{font-size:8px;font-weight:800;letter-spacing:2.4px;color:#e8d29a;border-top:1px solid #ffffff55;padding-top:2px;text-align:center}';document.head.appendChild(st)}
+/*NAVRAIL_V1*/
+/* Collapsible left menu (desktop): ☰ in the header or the arrow on the menu folds it to an icon rail; hovering the rail peeks the full labels. Choice is remembered. */
+try{if(localStorage.getItem('sd.navc')==='1')document.documentElement.classList.add('navc')}catch(e){}
+{const st=document.createElement('style');st.textContent=`.hamb,.navtog{display:none}
+@media(min-width:900px){
+.hamb{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:1px solid #ffffff2e;background:#ffffff14;color:#e8d29a;font-size:20px;cursor:pointer;flex:0 0 auto;padding:0}.hamb:hover{background:#ffffff26}
+nav .navtog{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;width:100%;margin:0 0 6px;padding:8px 10px;border-radius:10px;border:1px solid #ffffff1f;background:#ffffff0d;color:#cdae9f;font-size:12px;cursor:pointer}nav .navtog::before{content:none!important}nav .navtog:hover{background:#ffffff1c}
+nav{transition:width .18s ease;overflow-x:hidden}.wrap.main{transition:margin .18s ease}
+html.navc nav{width:68px!important}
+html.navc nav:hover{width:216px!important;box-shadow:10px 0 34px rgba(0,0,0,.4)}
+html.navc nav button:not(.navtog){font-size:0!important;justify-content:center!important;gap:0!important;padding-left:0!important;padding-right:0!important}
+html.navc nav button:not(.navtog)::before{font-size:20px!important;width:auto!important}
+html.navc nav:hover button:not(.navtog){font-size:14px!important;justify-content:flex-start!important;gap:10px!important;padding-left:10px!important;padding-right:10px!important}
+html.navc nav:hover button:not(.navtog)::before{font-size:17px!important;width:22px!important}
+html.navc nav .navtog .nt{display:none}html.navc nav:hover .navtog .nt{display:inline}
+html.navc .wrap.main{margin-left:68px!important;max-width:none!important;padding-left:32px}
+html.navc nav button.on{background:#ffffff14;box-shadow:inset 3px 0 0 #e8d29a}
+}
+@media(min-width:1500px){html.navc .wrap.main{margin:0 0 0 68px!important;padding-left:40px;max-width:none!important}}`;document.head.appendChild(st)}
+function sdNavApply(){try{if(!S.user)return;const hd=document.querySelector('header .row'),nv=document.querySelector('body nav');const c=document.documentElement.classList.contains('navc');
+ if(hd&&!hd.querySelector('.hamb')){const b=document.createElement('button');b.className='hamb';b.dataset.act='navtog';b.title=L2('Menu','മെനു');b.textContent='☰';hd.insertBefore(b,hd.firstChild)}
+ if(nv){let t=nv.querySelector('.navtog');if(!t){t=document.createElement('button');t.className='navtog';t.dataset.act='navtog';nv.insertBefore(t,nv.firstChild)}t.innerHTML=c?'<span>›</span>':'<span class="nt">'+L2('Collapse menu','മെനു ചുരുക്കുക')+'</span><span>‹</span>';if(c)t.title=L2('Expand menu','മെനു വിടർത്തുക');nv.querySelectorAll('button:not(.navtog)').forEach(b=>{b.title=b.textContent.trim()})}}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=navtog]');if(!b)return;e.preventDefault();e.stopPropagation();const r=document.documentElement.classList.toggle('navc');try{localStorage.setItem('sd.navc',r?'1':'0')}catch(x){}sdNavApply()},true);
+{const _rn=render;render=function(){const r=_rn.apply(this,arguments);sdNavApply();return r}}
 /*DCMT_V1*/document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=mt_tog]');if(!t)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),k=t.dataset.k;dr.mtc=dr.mtc||[];const i=dr.mtc.indexOf(k);if(i>=0)dr.mtc.splice(i,1);else dr.mtc.push(k);t.classList.toggle('on',i<0);dcSaveDraft()},true);
 /*DCIMG_V1*/
 function dcFullTxt(c){const rep=dcReport(c),sum=dcSum(c).split('\n'),i0=sum.indexOf('CASH'),ex=[];let skip=false;
