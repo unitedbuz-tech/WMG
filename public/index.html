@@ -5846,6 +5846,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .dbl2 .fold{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(40,25,20,.07);overflow:hidden}.dbl2 .foldh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border:0;background:transparent;font:inherit;font-weight:800;font-size:15px;color:inherit;cursor:pointer;text-align:left}.dbl2 .foldh span{opacity:.6}
 .dbl2 .foldb{display:none;padding:0 12px 12px}.dbl2 .fold.open .foldb{display:block}.dbl2 .foldb>*{margin:8px 0 0!important}.dbl2 .foldb>.card{box-shadow:none;border:0;padding-left:0;padding-right:0}`;document.head.appendChild(st)}
 {const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{sdDashLay()}catch(e){console.error('dashlay',e)}return r}}
+/*SKINFIT_V1*/
+/* Skin analyser: everything on one screen (camera height follows the screen), sticky scan button, live seconds counter while scanning */
+{const st=document.createElement('style');st.textContent=`#aiov{--ch:clamp(200px,calc(100vh - 480px),62vh);--ch:clamp(200px,calc(100dvh - 480px),62dvh)}#aiov .aicam{aspect-ratio:3/4!important;height:auto!important;max-height:none!important;min-height:0!important;width:min(calc(100% - 28px),calc(var(--ch)*.75))!important;max-width:none!important;margin:0 auto!important}
+#aiov .aicam video,#aiov .aicam canvas{width:100%;height:100%;object-fit:cover}
+#aiov .sk{padding-top:8px}#aiov .sk-tip{margin:0 0 8px;font-size:12px}#aiov .sk .sk-in{margin:0 0 8px}#aiov .sk-cons{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:12.5px;line-height:1.4}
+#aiov .sk .aibtns{position:sticky;bottom:0;z-index:3;padding:10px 14px calc(10px + env(safe-area-inset-bottom));margin:0 -14px;background:linear-gradient(to bottom,#0b090700,#0b0907 28%)}
+#aiov .aifoot{padding:6px 16px 12px}
+@media(max-height:700px){#aiov{--ch:clamp(170px,calc(100dvh - 400px),62dvh)}#aiov .sk-tip{display:none}}`;document.head.appendChild(st)}
+{const _sk=skScan;skScan=async function(){SKN.t0=Date.now();const iv=setInterval(()=>{try{const b=document.getElementById('skgo');if(!SKN.busy){clearInterval(iv);return}if(!b)return;const raw=b.textContent.replace(/\s·\s\d+s$/,'');b.textContent=raw+' · '+Math.floor((Date.now()-SKN.t0)/1000)+'s'}catch(e){}},250);try{return await _sk.apply(this,arguments)}finally{setTimeout(()=>{if(!SKN.busy)clearInterval(iv)},1500)}}}
 /*DCMT_V1*/document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=mt_tog]');if(!t)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),k=t.dataset.k;dr.mtc=dr.mtc||[];const i=dr.mtc.indexOf(k);if(i>=0)dr.mtc.splice(i,1);else dr.mtc.push(k);t.classList.toggle('on',i<0);dcSaveDraft()},true);
 /*DCIMG_V1*/
 function dcFullTxt(c){const rep=dcReport(c),sum=dcSum(c).split('\n'),i0=sum.indexOf('CASH'),ex=[];let skip=false;
