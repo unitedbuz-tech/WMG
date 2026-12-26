@@ -5783,6 +5783,33 @@ setInterval(()=>{try{if(S.tab!=='dash')return;const c=document.querySelector('.d
 /* Dashboard banner slider: always full width; every slide the same 12:5 shape so nothing jumps or resizes between slides */
 {const st=document.createElement('style');st.textContent='.dbc{max-width:100%!important}.dbc .bszb{display:none!important}.dbc .dbx{aspect-ratio:12/5;min-height:0!important;box-sizing:border-box;display:flex;align-items:center}.dbc .dbx:not(.camp){padding:14px 18px!important}.dbc .dbx.camp{display:block}@media(max-width:600px){.dbc .dbx:not(.camp){padding:10px 46px 10px 14px!important}.dbc .dbh{font-size:15px}.dbc .dbs{font-size:11.5px}}';document.head.appendChild(st)}
 try{document.querySelectorAll('.bszb').forEach(e=>e.remove())}catch(e){}
+/*DASHLAY_V1*/
+/* Dashboard re-layout: banners hidden (code kept), focus strip + KPI/graph side by side on wide screens, small cards in a grid. Pure DOM re-ordering after render: no data or logic touched. */
+{const st=document.createElement('style');st.textContent=`.dbbar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}.dbbar>.g2{flex:1 1 280px;margin:0!important}.dbbar>.row{flex:0 0 130px;margin:0!important}.dbbar>.row .btn{width:100%;padding:11px 8px}.dbbar>.mut{flex:1 0 100%}
+.dbfs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}.dbfs .fch{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:13px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(40,25,20,.07);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.dbfs .fch.ok{border-color:#1f8f6b66;color:#1f8f6b}.dbfs .fch.wn{border-color:#d9822b88;color:#b9650f;background:#fff7ec}.dbfs .fch.bd{border-color:#c0392b77;color:#c0392b;background:#fff3f1}.dbfs .fch.go{background:#34211b;color:#f6e7c8;border-color:#34211b}
+.dbg1,.dbg3{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.dbg1 .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dbg1>div,.dbg3>div{display:flex;flex-direction:column;gap:12px;min-width:0}.dbg1>div>*,.dbg3>div>*{margin:0!important}.dbg3{margin-top:12px}.dbg3>div{display:block}.dbg3>div>*{margin-bottom:8px!important}
+@media(max-width:999px){.dbg1>div:first-child{display:contents}.dbg1>div:first-child>.hero2{order:1}.dbg1>div:last-child{order:2}.dbg1>div:first-child>.kpis{order:3}.dbg1>div:first-child>.card{order:4}}
+@media(min-width:1000px){.dbg1{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.dbg1 .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dbg1 .kpi b{font-size:15px}.dbg1 .kpi span{font-size:11px}.dbg3{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}.wrap.main:has(.dbl2){max-width:1280px!important}}`;document.head.appendChild(st)}
+function sdFocusHtml(){const cl=dcClosing(),vr=cl?num(cl.variance):0,canc=R().filter(r=>r.date===TODAY&&r.status==='Cancelled').length,q=!!document.querySelector('.qkh');
+ const c=[];c.push(cl?`<div class="fch ${vr?'wn':'ok'}" data-act="dclose">${vr?'⚠ '+L2('Closed · not tallying','ക്ലോസ് ചെയ്തു · ടാലി ആയില്ല')+' ₹'+Math.abs(Math.round(vr)):'✅ '+L2('Day closed','ഡേ ക്ലോസ് ചെയ്തു')}</div>`:`<div class="fch bd" data-act="dclose">⏳ ${L2('Day not closed yet','ഡേ ക്ലോസ് ചെയ്തിട്ടില്ല')}</div>`);
+ if(canc)c.push(`<div class="fch wn" data-act="tab" data-id="today">🔴 ${canc} ${L2('cancelled today','ഇന്ന് ക്യാൻസൽ')}</div>`);
+ c.push(`<div class="fch" data-act="tab" data-id="today">📅 ${L2('Today','ഇന്ന്')}</div>`);
+ if(q)c.push(`<div class="fch go" data-act="tab" data-id="quick">⚡ ${L2('Quick bill','ക്വിക്ക് ബിൽ')}</div>`);
+ return `<div class="dbfs">${c.join('')}</div>`}
+function sdDashLay(){if(S.tab!=='dash')return;const m=document.querySelector('.wrap.main');if(!m||m.querySelector('.dbl2'))return;
+ const hero=m.querySelector('.hero2');if(!hero)return;const ban=m.querySelector('#dbadc');if(ban)ban.style.display='none';
+ const cmp=hero.nextElementSibling,tg=cmp&&cmp.nextElementSibling,kp=tg&&tg.nextElementSibling;if(!kp||!kp.classList.contains('kpis'))return;
+ const h2=kp.nextElementSibling;if(!h2||h2.tagName!=='H2')return;const gr=h2.nextElementSibling,dl=gr&&gr.nextElementSibling;if(!dl)return;
+ const dverr=hero.previousElementSibling,vrow=dverr&&dverr.previousElementSibling,g2=vrow&&vrow.previousElementSibling;
+ const W=[];let e=dl.nextElementSibling;while(e){if(e.tagName==='H2'){const a=e.nextElementSibling,b=a&&a.nextElementSibling;if(b&&b.classList.contains('cardgrid'))break}W.push(e);e=e.nextElementSibling}
+ const root=document.createElement('div');root.className='dbl2';
+ if(g2&&vrow&&dverr){const bar=document.createElement('div');bar.className='dbbar';bar.append(g2,vrow,dverr);root.appendChild(bar)}
+ root.insertAdjacentHTML('beforeend',sdFocusHtml());
+ const g1=document.createElement('div');g1.className='dbg1';const L=document.createElement('div'),Rr=document.createElement('div');L.append(hero,kp,cmp,tg);h2.style.display='none';Rr.append(gr);g1.append(L,Rr);root.appendChild(g1);
+ const g3=document.createElement('div');g3.className='dbg3';const cols=[];const grp=[];for(let i=0;i<W.length;i++){const x=W[i];if(x.tagName==='H2'&&W[i+1]){const d=document.createElement('div');d.append(x,W[i+1]);i++;grp.push(d)}else if(x.classList.contains('row')&&W[i+1]&&W[i+1].classList.contains('card')){const d=document.createElement('div');d.append(x,W[i+1]);i++;grp.push(d)}else{const d=document.createElement('div');d.append(x);grp.push(d)}}
+ grp.forEach(d=>g3.appendChild(d));g3.prepend(dl.parentNode===m?(()=>{const d=document.createElement('div');d.append(dl);return d})():document.createElement('div'));
+ root.appendChild(g3);m.insertBefore(root,m.firstChild)}
+{const _rd=render;render=function(){const r=_rd.apply(this,arguments);try{sdDashLay()}catch(e){console.error('dashlay',e)}return r}}
 /*DCMT_V1*/document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act=mt_tog]');if(!t)return;e.preventDefault();e.stopPropagation();const dr=dcDraft(),k=t.dataset.k;dr.mtc=dr.mtc||[];const i=dr.mtc.indexOf(k);if(i>=0)dr.mtc.splice(i,1);else dr.mtc.push(k);t.classList.toggle('on',i<0);dcSaveDraft()},true);
 /*DCIMG_V1*/
 function dcFullTxt(c){const rep=dcReport(c),sum=dcSum(c).split('\n'),i0=sum.indexOf('CASH'),ex=[];let skip=false;
