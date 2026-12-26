@@ -284,6 +284,23 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw'){const b=document.querySelector('[data-a=login]');if(b)b.click()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 setInterval(()=>{if(sess&&S.pr&&!document.hidden&&!$('pov')&&!S.ckSlot&&S.bk==null)load().then(()=>{if(!document.activeElement||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))draw()}).catch(()=>{})},90000);
+/*PQNOTE_V1*/
+/* Tell the stylist when a pay slip request is approved or rejected (banner + phone notification while the app is open) */
+{const _ld=load;load=async function(){const r=await _ld.apply(this,arguments);try{pqNote()}catch(e){}return r}}
+function pqNote(){if(!sess||!S.pr||!S.pq)return;let seen=null;try{seen=JSON.parse(localStorage.getItem('wms.pqseen')||'null')}catch(e){}
+ const first=!seen;seen=seen||{};const fresh=[];
+ S.pq.forEach(r=>{if(r.status!=='approved'&&r.status!=='rejected')return;const k=r.id+'|'+r.status;if(seen[k])return;seen[k]=1;
+  if(first&&!(r.org_at&&Date.now()-new Date(r.org_at)<2*864e5))return;fresh.push(r)});
+ try{localStorage.setItem('wms.pqseen',JSON.stringify(seen))}catch(e){}
+ if(!fresh.length)return;const ok=fresh.some(r=>r.status==='approved');
+ const ttl=ok?L('Your pay slip is ready','നിങ്ങളുടെ പേ സ്ലിപ്പ് തയ്യാർ'):L('Pay slip request not approved','പേ സ്ലിപ്പ് റിക്വസ്റ്റ് അംഗീകരിച്ചില്ല'),sub=ok?L('Approved. Tap to download it.','അനുമതി ലഭിച്ചു. ഡൗൺലോഡ് ചെയ്യാൻ തൊടുക.'):L('Ask your manager for details.','വിവരങ്ങൾക്ക് മാനേജരോട് ചോദിക്കുക.');
+ try{if(window.Notification&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(g=>{if(g&&g.showNotification)g.showNotification(ttl,{body:sub,tag:'pq-'+fresh[0].id,vibrate:[200,100,200]});else new Notification(ttl,{body:sub})}).catch(()=>{});else new Notification(ttl,{body:sub})}}catch(e){}
+ try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+ const old=document.getElementById('pqbn');if(old)old.remove();const d=document.createElement('div');d.id='pqbn';d.innerHTML=`<div class="card row" data-a="tab" data-k="pay" style="cursor:pointer;margin:0;border:2px solid ${ok?'var(--em)':'var(--bad,#b3261e)'}"><span class="mi">${ok?'📄':'⚠️'}</span><div class="sp"><b>${ttl}</b><div class="mut" style="font-size:12.5px">${sub}</div></div><button class="pill" data-pqx="1" aria-label="close">✕</button></div>`;
+ d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:95;box-shadow:0 8px 28px #0004;border-radius:16px;background:var(--card,#fff)';document.body.appendChild(d);
+ if(ok&&S.tab!=='pay')S.pqGo=1}
+document.addEventListener('click',e=>{const b=document.getElementById('pqbn');if(!b)return;if(e.target.closest&&e.target.closest('[data-pqx]')){e.stopPropagation();b.remove();return}if(b.contains(e.target)){setTimeout(()=>{const x=document.getElementById('pqbn');if(x)x.remove()},50)}},true);
+if(window.Notification)document.addEventListener('click',()=>{try{if(Notification.permission==='default')Notification.requestPermission()}catch(e){}},{once:true});
 /*RECOVER_V1*/const _draw=draw;
 function recoverPanel(e){const a=$('app');if(!a)return;a.innerHTML='<div style="padding:34px 20px;text-align:center"><h2 style="margin:0 0 8px">Something went wrong</h2><p style="color:#6a7771;font-size:13px;word-break:break-word">'+esc(String(e&&e.message||e||'Unknown error'))+'</p><button class="btn" style="margin-top:14px;padding:12px 22px;border:0;border-radius:12px;background:#0b5d46;color:#fff;font:inherit;font-weight:700" onclick="try{localStorage.removeItem(\'wms.feed\');localStorage.removeItem(\'wms.sess\')}catch(e){};(navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}):Promise.resolve()).then(function(){location.reload()})">Reset and reload</button></div>'}
 draw=function(){try{_draw()}catch(e){try{localStorage.removeItem('wms.feed')}catch(_){}if(!window.__rtry){window.__rtry=1;S.feed=null;try{_draw();return}catch(e2){e=e2}}recoverPanel(e)}};
